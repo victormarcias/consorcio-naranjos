@@ -23,13 +23,17 @@ usa en el paso 7 y aparece en el panel del proyecto.
 Arriba a la izquierda de la consola tiene que estar elegido este proyecto
 en todos los pasos que siguen.
 
-## 3. Apps Script API del proyecto de Cloud
+## 3. APIs del proyecto de Cloud
 
-Habilitar la **Apps Script API** en el proyecto de Cloud. Sin esto, el
-push falla con "Apps Script API has not been used in project … or it is
-disabled".
+Habilitar en el proyecto de Cloud la **Apps Script API**, la **People
+API** y la **Google Sheets API**. Sin la primera, el push falla con "Apps
+Script API has not been used in project … or it is disabled"; sin las
+otras dos, el resumen de expensas no puede leer los contactos ni la
+planilla.
 
 - <https://console.cloud.google.com/apis/library/script.googleapis.com>
+- <https://console.cloud.google.com/apis/library/people.googleapis.com>
+- <https://console.cloud.google.com/apis/library/sheets.googleapis.com>
 
 ## 4. Pantalla de consentimiento OAuth
 

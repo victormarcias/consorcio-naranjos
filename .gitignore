@@ -3,5 +3,6 @@ Config.gs
 deploy.conf
 credenciales.json
 .gas-sync/
+scripts/comun/Logo.html
 jsconfig.json
 .vscode/

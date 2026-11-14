@@ -1,19 +1,77 @@
-// Manda un mail a la cuenta que corre el script, con la versión HTML
-// armada sobre comun/Layout.html y una versión en texto plano.
+// Mails de las tareas, con la versión HTML armada sobre comun/Layout.html y
+// una versión en texto plano. Los dos reciben:
 // - asunto, titulo: asunto del mail y título del encabezado.
 // - plantilla: ruta del contenido HTML de la tarea, sin extensión.
 // - datos: objeto que recibe la plantilla.
+
+// Manda el mail a para, o a la cuenta que corre el script si no se pasa.
 // - texto: cuerpo en texto plano.
-function enviarMail_({asunto, titulo, plantilla, datos, texto}) {
+function enviarMail_({para, asunto, titulo, plantilla, datos, texto}) {
+  const contenido = evaluarPlantilla_(plantilla, datos);
+  MailApp.sendEmail(para || cuentaPropia_(), asunto, texto, {
+    htmlBody: armarHtml_(titulo, contenido),
+  });
+}
+
+// Deja el mail en los borradores de la cuenta que corre el script, dirigido
+// a esa cuenta, para revisarlo y mandarlo a mano. El texto plano sale del
+// HTML de la plantilla.
+// - cco: mails que van en copia oculta.
+// - adjuntos: blobs adjuntos.
+// La plantilla puede mostrar el logo con <img src="cid:logo">.
+function crearBorrador_({asunto, titulo, plantilla, datos, cco, adjuntos}) {
+  const contenido = evaluarPlantilla_(plantilla, datos);
+  const texto = titulo + '\n\n' + textoPlano_(contenido);
+  GmailApp.createDraft(cuentaPropia_(), asunto, texto, {
+    htmlBody: armarHtml_(titulo, contenido),
+    inlineImages: {logo: logo_()},
+    bcc: cco.join(','),
+    attachments: adjuntos,
+  });
+}
+
+function evaluarPlantilla_(plantilla, datos) {
   const contenido = HtmlService.createTemplateFromFile(plantilla);
   contenido.datos = datos;
+  return contenido.evaluate().getContent();
+}
 
+function armarHtml_(titulo, contenido) {
   const layout = HtmlService.createTemplateFromFile('comun/Layout');
   layout.titulo = titulo;
-  layout.contenido = contenido.evaluate().getContent();
+  layout.contenido = contenido;
+  return layout.evaluate().getContent();
+}
 
-  const destinatario = Session.getEffectiveUser().getEmail();
-  MailApp.sendEmail(destinatario, asunto, texto, {
-    htmlBody: layout.evaluate().getContent(),
-  });
+// Una línea por fila, párrafo o salto, con las celdas de cada fila
+// separadas por un espacio.
+function textoPlano_(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/<\/?(br|tr|div)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .split('\n')
+    .map((linea) => linea.replace(/\s+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+}
+
+// Logo de la firma de los borradores. deploy.sh lo pasa a base64 desde
+// comun/logo.png, porque clasp solo sube archivos .gs y .html.
+function logo_() {
+  const base64 = HtmlService.createHtmlOutputFromFile('comun/Logo')
+    .getContent().trim();
+  return Utilities.newBlob(Utilities.base64Decode(base64), 'image/png',
+    'logo.png');
+}
+
+function cuentaPropia_() {
+  return Session.getEffectiveUser().getEmail();
 }

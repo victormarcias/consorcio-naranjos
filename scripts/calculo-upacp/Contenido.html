@@ -1,6 +1,6 @@
 <!-- Filas de la tarjeta de comun/Layout.html para el mail del sueldo. -->
 <tr>
-  <td style="padding:28px 28px 8px;text-align:center;">
+  <td style="padding:24px 20px 8px;text-align:center;">
     <div style="font-size:13px;color:#9a7b62;">Total a pagar</div>
     <div style="font-size:36px;font-weight:800;color:#d9701a;
       margin-top:4px;">
@@ -12,12 +12,12 @@
   </td>
 </tr>
 <tr>
-  <td style="padding:16px 28px 8px;">
+  <td style="padding:16px 20px 8px;">
     <table role="presentation" width="100%" cellpadding="0"
       cellspacing="0" style="font-size:15px;">
       <? datos.filas.forEach(function (fila) { ?>
       <tr>
-        <td style="padding:12px 0;border-bottom:1px solid #f3e6d8;">
+        <td style="padding:12px 12px 12px 0;border-bottom:1px solid #f3e6d8;">
           <div style="font-weight:600;"><?= fila.concepto ?></div>
           <div style="font-size:13px;color:#9a7b62;margin-top:2px;">
             <?= fila.detalle ?>
@@ -41,7 +41,7 @@
   </td>
 </tr>
 <tr>
-  <td style="padding:16px 28px 24px;background:#fbf3ea;font-size:12px;
+  <td style="padding:16px 20px 24px;background:#fbf3ea;font-size:12px;
     color:#9a7b62;line-height:1.5;">
     Escala UPACP vigente <?= datos.vigencia.toLowerCase() ?>.<br>
     Fuente:

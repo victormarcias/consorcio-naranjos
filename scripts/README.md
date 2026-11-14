@@ -8,8 +8,9 @@ en el editor, y `test.sh` corre una función para probarla. Las dos usan
 ## Estructura
 
 - `comun/`: lo que comparten las tareas. `Tareas.gs` registra las tareas e
-  instala sus triggers con `configurar()`; `Mail.gs` manda los mails sobre
-  `Layout.html`; `Formato.gs` tiene los formatos de pesos y fechas.
+  instala sus triggers con `configurar()`; `Mail.gs` manda los mails o
+  deja borradores sobre `Layout.html`, con `logo.png` para la firma de los
+  borradores; `Formato.gs` tiene los formatos de pesos y fechas.
 - `<tarea>/`: una carpeta por tarea, con su lógica en un objeto propio
   (todos los archivos comparten el scope global) y el contenido de su mail
   en `Contenido.html`.
@@ -17,6 +18,10 @@ en el editor, y `test.sh` corre una función para probarla. Las dos usan
   plantilla `Config.example.gs`.
 - `calculo-upacp/`: sueldo mensual del encargado de limpieza de los espacios
   comunes según la escala de UPACP, enviado por mail el día 1 de cada mes.
+- `resumen-expensas/`: gastos del mes anterior de la planilla de expensas,
+  con el bloque del mes en PDF, en un borrador de Gmail con los
+  propietarios en copia oculta, creado el día 5 de cada mes, o un aviso si
+  la planilla está incompleta.
 
 ## Agregar una tarea
 

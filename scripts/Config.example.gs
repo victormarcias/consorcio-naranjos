@@ -1,8 +1,16 @@
 // Copiar a Config.gs y completar. Config.gs está en el .gitignore.
 // Datos privados de cada tarea, agrupados por tarea.
 const CONFIG = {
+  // Mail del administrador, que recibe los avisos de las tareas.
+  mailAdmin: 'admin@ejemplo.com',
   calculoUpacp: {
     // Fecha de ingreso del encargado, en formato AAAA-MM-DD.
     fechaDeIngreso: 'AAAA-MM-DD',
+  },
+  resumenExpensas: {
+    // ID de la planilla: la parte de la URL entre /d/ y /edit.
+    idPlanilla: 'ID_DE_LA_PLANILLA',
+    // Etiqueta de Google Contacts con los mails que van en CCO.
+    grupoContactos: 'NOMBRE_DE_LA_ETIQUETA',
   },
 };

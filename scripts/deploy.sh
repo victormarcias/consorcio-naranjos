@@ -53,6 +53,8 @@ deploy() {
   verificar_cuenta
   [[ -f .clasp.json ]] || crear_proyecto
 
+  # clasp solo sube .gs y .html: el logo va en base64, ver comun/Mail.gs.
+  base64 -i comun/logo.png >comun/Logo.html
   echo "▶ Subiendo el proyecto"
   "${CLASP[@]}" push --force
   asegurar_implementacion

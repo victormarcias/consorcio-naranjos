@@ -12,11 +12,17 @@ function redondear_(valor) {
   return Math.round(valor * 100) / 100;
 }
 
+const MESES_ = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
 // Mes y año en palabras, en minúscula.
 function nombreDelMes_(fecha) {
-  const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  return meses[fecha.getMonth()] + ' ' + fecha.getFullYear();
+  return MESES_[fecha.getMonth()] + ' ' + fecha.getFullYear();
+}
+
+// Primera letra en mayúscula.
+function capitalizar_(texto) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 // Mes y año como MM/AAAA.
