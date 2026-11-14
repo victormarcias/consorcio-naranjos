@@ -3,7 +3,8 @@
 // generales), con retiro, valor hora. Con menos de 24 horas semanales el
 // sueldo se liquida por hora, así que el total del mes es el valor hora
 // por las horas trabajadas en el mes, más el adicional por antigüedad.
-// La fecha de ingreso está en CONFIG.calculoUpacp (Config.gs).
+// El mail va a CONFIG.mailAdmin y la fecha de ingreso está en
+// CONFIG.calculoUpacp (Config.gs).
 
 // Punto de entrada del trigger.
 function calculoUpacp() {
@@ -52,6 +53,7 @@ const CalculoUpacp = {
       fuente: this.URL_ESCALA,
     };
     enviarMail_({
+      para: CONFIG.mailAdmin,
       asunto: 'Sueldo de limpieza — ' + etiquetaDelMes_(hoy) + ': $' + total,
       titulo: 'Sueldo de ' + nombreDelMes_(hoy),
       plantilla: 'calculo-upacp/Contenido',

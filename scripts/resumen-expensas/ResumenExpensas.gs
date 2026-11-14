@@ -9,7 +9,9 @@
 // es un bloque que empieza con el nombre del mes en la columna A: primero
 // los propietarios hasta la fila "Subtotal", después los gastos hasta
 // "Subtotal gastos", y al final el saldo y "Balance total". Los gastos de
-// cada tipo de expensa son las filas con importe en su columna.
+// cada tipo de expensa son las filas con importe en su columna. La
+// columna Saldo tiene lo que debe cada propietario, y su total en la fila
+// "Subtotal".
 // La planilla y la etiqueta de Contactos están en CONFIG.resumenExpensas
 // (Config.gs).
 
@@ -27,6 +29,7 @@ const ResumenExpensas = {
     {titulo: 'Expensas A', indice: 4},
     {titulo: 'Expensas B', indice: 5},
   ],
+  COLUMNA_SALDO: 6,
   // Columnas que van al PDF, de la A a la Saldo. Las de balance que siguen
   // solo sirven para los totales anuales.
   COLUMNAS_PDF: 7,
@@ -51,6 +54,7 @@ const ResumenExpensas = {
     const datos = {
       mes: MESES_[mes.getMonth()] + ' de ' + mes.getFullYear(),
       secciones: this.COLUMNAS.map((c) => this.seccion(bloque, c)),
+      morosidad: this.morosidad(bloque),
     };
     const titulo = 'Expensas de ' + capitalizar_(nombreDelMes_(mes));
     const asunto = 'Resumen de Expensas - ' +
@@ -121,6 +125,21 @@ const ResumenExpensas = {
       saldo: buscar(/^saldo/),
       saldoTotal: buscar(/^balance total$/),
     };
+  },
+
+  // Total adeudado y unidades con saldo mayor a cero, con el número entre
+  // paréntesis del principio de la columna A. Null si nadie debe.
+  morosidad(bloque) {
+    const saldo = (fila) => Number(fila[this.COLUMNA_SALDO]) || 0;
+    const unidades = bloque.filas
+      .slice(bloque.inicio + 1, bloque.subtotal)
+      .filter((f) => saldo(f) > 0)
+      .map((f) => String(f[0]).match(/^\((\d+)\)/))
+      .filter(Boolean)
+      .map((m) => m[1]);
+    const total = saldo(bloque.filas[bloque.subtotal]);
+    if (!unidades.length && total <= 0) return null;
+    return {total: formatearPesos_(total), unidades: unidades.join(', ')};
   },
 
   // Error de planilla incompleta, que crear() convierte en aviso. Los
