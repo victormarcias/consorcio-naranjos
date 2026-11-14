@@ -2,3 +2,6 @@
 Config.gs
 deploy.conf
 credenciales.json
+.gas-sync/
+jsconfig.json
+.vscode/

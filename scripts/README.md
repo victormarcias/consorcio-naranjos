@@ -32,19 +32,9 @@ en el editor, y `test.sh` corre una función para probarla. Las dos usan
 
 1. Copiar `deploy.example.conf` a `deploy.conf` con la cuenta de Google
    dueña del proyecto, y `Config.example.gs` a `Config.gs`.
-2. Con esa cuenta, activar la Google Apps Script API en
-   <https://script.google.com/home/usersettings>.
-3. En <https://console.cloud.google.com>, crear un proyecto de Google Cloud,
-   habilitar la Apps Script API, configurar la pantalla de consentimiento
-   OAuth (externa, con la cuenta como usuario de prueba) y crear un cliente
-   OAuth de tipo app de escritorio. Bajar su JSON como
-   `scripts/credenciales.json`.
-4. Correr `./deploy.sh --login` y aceptar todos los permisos.
-5. En el editor de Apps Script (⚙️ Configuración del proyecto → Proyecto de
-   Google Cloud), asociar el script al proyecto de Google Cloud de
-   `credenciales.json` con su número de proyecto: la API de ejecución solo
-   corre funciones de scripts asociados al mismo proyecto que el cliente
-   OAuth.
+2. Seguir los pasos de [GOOGLE.md](GOOGLE.md): Apps Script API, proyecto de
+   Google Cloud, cliente OAuth en `credenciales.json`, login de clasp y
+   asociación del script al proyecto de Cloud.
 
 ## Deploy
 
