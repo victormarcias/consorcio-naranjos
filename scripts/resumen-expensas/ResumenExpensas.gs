@@ -1,9 +1,9 @@
 // Resumen mensual de expensas para los propietarios: deja un borrador en
 // Gmail con los gastos del mes anterior, separados en expensas A y B, y el
-// bloque del mes de la planilla en PDF. Los propietarios van en copia
-// oculta y el borrador se manda a mano. Si la planilla no tiene el mes o
-// sus gastos de expensas A están en cero, en lugar del borrador manda un
-// aviso a CONFIG.mailAdmin.
+// bloque del mes de la planilla seguido del documento de novedades, unidos
+// en un solo PDF. Los propietarios van en copia oculta y el borrador se
+// manda a mano. Si la planilla no tiene el mes o sus gastos de expensas A
+// están en cero, en lugar del borrador manda un aviso a CONFIG.mailAdmin.
 //
 // La planilla tiene una pestaña por año, con el año como nombre. Cada mes
 // es un bloque que empieza con el nombre del mes en la columna A: primero
@@ -59,17 +59,22 @@ const ResumenExpensas = {
     const titulo = 'Expensas de ' + capitalizar_(nombreDelMes_(mes));
     const asunto = 'Resumen de Expensas - ' +
       capitalizar_(nombreDelMes_(mes));
-    crearBorrador_({
+    const nombrePdf = 'RESUMEN DE EXPENSAS - ' + Utilities.formatDate(mes,
+      Session.getScriptTimeZone(), 'yyyy.MM') + '.pdf';
+    const cco = this.leerCco();
+    unirPdfs_([
+      this.exportarPdf(id, bloque),
+      this.exportarNovedades(CONFIG.resumenExpensas.idNewsletterDoc),
+    ]).then((pdf) => crearBorrador_({
       asunto: asunto,
       titulo: titulo,
       plantilla: 'resumen-expensas/Contenido',
       datos: datos,
-      cco: this.leerCco(),
-      adjuntos: [
-        this.exportarPdf(id, bloque)
-          .setName('RESUMEN DE EXPENSAS - ' + Utilities.formatDate(mes,
-            Session.getScriptTimeZone(), 'yyyy.MM') + '.pdf'),
-      ],
+      cco: cco,
+      adjuntos: [pdf.setName(nombrePdf)],
+    })).catch((error) => {
+      console.error(error);
+      this.avisar(mes, 'No se pudo armar el borrador: ' + error.message);
     });
   },
 
@@ -208,6 +213,15 @@ const ResumenExpensas = {
     const url = 'https://docs.google.com/spreadsheets/d/' + id +
       '/export?' + Object.entries(parametros)
       .map(([clave, valor]) => clave + '=' + valor).join('&');
+    return UrlFetchApp.fetch(url, {
+      headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken()},
+    }).getBlob();
+  },
+
+  // Exporta a PDF el documento de novedades.
+  exportarNovedades(id) {
+    const url = 'https://docs.google.com/document/d/' + id +
+      '/export?format=pdf';
     return UrlFetchApp.fetch(url, {
       headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken()},
     }).getBlob();
