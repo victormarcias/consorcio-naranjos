@@ -19,13 +19,13 @@ usan `funciones.sh`, y `login.sh` loguea a `clasp`.
 - `calculo-upacp/`: sueldo mensual del encargado de limpieza de los espacios
   comunes según la escala de UPACP, enviado por mail el día 1 de cada mes.
 - `resumen-expensas/`: gastos del mes anterior de la planilla de expensas,
-  con el bloque del mes en PDF. El día 1 llega por mail al administrador
-  y queda en un borrador de Gmail con los propietarios en copia oculta,
-  para mandarlo después de revisarlo. Si la planilla está incompleta,
-  manda un aviso.
+  con el bloque del mes en PDF. El día 1 llega por mail a la cuenta del
+  consorcio, con el administrador en copia, y queda en un borrador de
+  Gmail con los propietarios en copia oculta, para mandarlo después de
+  revisarlo. Si la planilla está incompleta, manda un aviso.
 - `recordatorio-expensas-b/`: el día 25 manda un mail a cada propietario
   que no pagó las expensas B del mes, con lo que le falta este mes y su
-  deuda total. Lleva copia oculta a la cuenta del consorcio y al
+  deuda total. Lleva copia a la cuenta del consorcio y al
   administrador. El mail sale al contacto de Propietarios cuya unidad
   funcional (número del título de la organización) es la de su fila en la
   planilla.
@@ -60,6 +60,6 @@ usan `funciones.sh`, y `login.sh` loguea a `clasp`.
 ```sh
 ./test.sh <func>   # por ejemplo calculoUpacp, sobre lo último deployado
 ./test.sh resumenExpensas 11   # resume el mes 11 en vez del anterior
-./test.sh recordatorioExpensasBTest   # los mails, al administrador
-./test.sh all   # todos los mails del mes actual, solo al administrador
+./test.sh recordatorioExpensasBTest   # los mails, sin propietarios
+./test.sh all   # todos los mails del mes actual, sin propietarios
 ```

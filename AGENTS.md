@@ -14,7 +14,12 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `scripts/calculo-upacp/`: sueldo mensual del encargado de limpieza de los
   espacios comunes, enviado por mail el día 1 de cada mes.
 - `scripts/resumen-expensas/`: gastos del mes anterior de la planilla de
-  expensas. El día 1 llega por mail al administrador y queda en un borrador
-  de Gmail para los propietarios, que se manda a mano.
+  expensas. El día 1 llega por mail a la cuenta del consorcio y queda en un
+  borrador de Gmail para los propietarios, que se manda a mano.
 - `scripts/recordatorio-expensas-b/`: el día 25, recordatorio por mail a
   quienes no pagaron las expensas B del mes.
+
+Todo mail automático que sale a alguien lleva copia a
+`CONFIG.systemEmails` (la cuenta del consorcio y el administrador).
+`enviarMail_` lo hace solo. Los mails sin propietario como destino van a la
+cuenta del consorcio y llegan al administrador en esa copia.

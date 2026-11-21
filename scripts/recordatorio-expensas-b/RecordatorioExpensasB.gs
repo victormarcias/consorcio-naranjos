@@ -1,6 +1,5 @@
 // Recordatorio de las expensas B a quienes no las pagaron en el mes actual,
-// el día 25 de cada mes. Un mail por propietario, con copia oculta a la
-// cuenta del consorcio y a CONFIG.mailAdmin.
+// el día 25 de cada mes. Un mail por propietario.
 //
 // Usa la planilla del resumen de expensas: en el bloque del mes, la fila de
 // cada propietario empieza con su unidad entre paréntesis, la columna de
@@ -17,8 +16,8 @@ function recordatorioExpensasB() {
   RecordatorioExpensasB.recordar(false);
 }
 
-// Prueba: los mismos mails, pero todos a CONFIG.mailAdmin y sin copia
-// oculta.
+// Prueba: los mismos mails, pero todos a la cuenta del consorcio y no a los
+// propietarios.
 function recordatorioExpensasBTest() {
   RecordatorioExpensasB.recordar(true);
 }
@@ -43,8 +42,8 @@ const RecordatorioExpensasB = {
     const sinContacto = [];
     const cuota = this.cuotaB(bloque);
     this.deudores(bloque).forEach((deudor) => {
-      const destino = prueba ? CONFIG.mailAdmin : mails[deudor.unidad];
-      if (!destino) return sinContacto.push(deudor.unidad);
+      const destino = prueba ? null : mails[deudor.unidad];
+      if (!prueba && !destino) return sinContacto.push(deudor.unidad);
       const titulo = 'Recordatorio de Expensas Extraordinarias';
       enviarMail_({
         para: destino,
@@ -59,7 +58,6 @@ const RecordatorioExpensasB = {
           total: deudor.deuda > 0 ?
             formatearPesos_(deudor.deuda + cuota) : null,
         },
-        cco: prueba ? [] : [cuentaPropia_(), CONFIG.mailAdmin],
       });
     });
     if (sinContacto.length) {

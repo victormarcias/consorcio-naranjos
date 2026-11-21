@@ -4,19 +4,22 @@
 // - plantilla: ruta del contenido HTML de la tarea, sin extensión.
 // - datos: objeto que recibe la plantilla.
 
-// Manda el mail a para, o a la cuenta que corre el script si no se pasa.
+// Manda el mail a para, o a la cuenta del consorcio, que corre el script, si
+// no se pasa.
 // - texto: cuerpo en texto plano. Si falta, sale del HTML.
 // - adjuntos: blobs adjuntos.
-// - cco: mails que van en copia oculta.
+// CONFIG.systemEmails van en copia en todos los mails, para ver que salieron.
 function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
-  adjuntos, cco}) {
+  adjuntos}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
-  MailApp.sendEmail(para || cuentaPropia_(), asunto,
+  const destino = para || cuentaPropia_();
+  const copia = CONFIG.systemEmails.filter((mail) => mail !== destino);
+  MailApp.sendEmail(destino, asunto,
     texto || titulo + '\n\n' + textoPlano_(contenido), {
       htmlBody: armarHtml_(titulo, contenido),
       inlineImages: {logo: logo_()},
       attachments: adjuntos,
-      bcc: (cco || []).join(','),
+      cc: copia.join(','),
     });
 }
 

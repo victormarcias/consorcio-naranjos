@@ -5,9 +5,9 @@
 // CONFIG.resumenExpensas.idCarpetaResumenes si no hay uno con ese nombre.
 // Los propietarios van en copia oculta y el borrador se manda a mano, el
 // día que se elija después de revisarlo. El mismo resumen llega por mail a
-// CONFIG.mailAdmin. Si la planilla no tiene el mes o sus gastos de
-// expensas A están en cero, en lugar del resumen manda un aviso a
-// CONFIG.mailAdmin.
+// la cuenta del consorcio, con CONFIG.systemEmails en copia. Si la
+// planilla no tiene el mes o sus gastos de expensas A están en cero, en
+// lugar del resumen manda un aviso de la misma forma.
 //
 // La planilla tiene una pestaña por año, con el año como nombre. Cada mes
 // es un bloque que empieza con el nombre del mes en la columna A: primero
@@ -88,7 +88,6 @@ const ResumenExpensas = {
       };
       this.guardarEnDrive(pdf);
       enviarMail_(Object.assign({}, mail, {
-        para: CONFIG.mailAdmin,
         asunto: 'Vista previa: ' + asunto,
       }));
       if (!adminPreview) {
@@ -117,7 +116,6 @@ const ResumenExpensas = {
       CONFIG.resumenExpensas.idPlanilla + '/edit';
     const pasos = 'Cuando esté completa, correr resumenExpensas a mano.';
     enviarMail_({
-      para: CONFIG.mailAdmin,
       asunto: 'Expensas — ' + etiquetaDelMes_(mes) + ': faltan datos',
       titulo: titulo,
       plantilla: 'resumen-expensas/Aviso',
