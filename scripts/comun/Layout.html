@@ -1,7 +1,7 @@
-<!-- Layout de todos los mails: tarjeta con encabezado naranja y el contenido
-     de la tarea abajo, y el pie de la automatización afuera. Los clientes
-     de mail ignoran CSS externo y <style>, así que todo va con estilos
-     inline y tablas. -->
+<!-- Layout de todos los mails: tarjeta con encabezado naranja, el contenido
+     de la tarea, la firma con el logo y, afuera, el pie de la
+     automatización. Los clientes de mail ignoran CSS externo y <style>,
+     así que todo va con estilos inline y tablas. -->
 <div style="margin:0;padding:16px 6px;background:#ffffff;
   font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   color:#3d2c1e;overflow-wrap:anywhere;word-break:break-word;">
@@ -21,6 +21,26 @@
       </td>
     </tr>
     <?!= contenido ?>
+    <tr>
+      <td style="padding:20px 20px 24px;">
+        <table role="presentation" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding-right:16px;vertical-align:middle;">
+              <img src="cid:logo" width="90" height="90"
+                alt="Los Naranjos" style="display:block;">
+            </td>
+            <td style="vertical-align:middle;font-size:15px;
+              line-height:1.5;">
+              Saludos cordiales.<br>
+              Atte.
+              <div style="margin-top:8px;font-weight:700;color:#9a7b62;">
+                Administración
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
   </table>
   <div style="max-width:480px;margin:0 auto;padding:12px 20px 0;
     font-size:11px;color:#aaaaaa;text-align:center;">
