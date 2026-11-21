@@ -1,27 +1,13 @@
 #!/usr/bin/env bash
 # Deploya el proyecto de Apps Script del consorcio (todas las tareas).
 #
-#   ./deploy.sh --login    login de clasp con los scopes del manifest
-#                          (una vez, o cuando appsscript.json suma scopes)
-#   ./deploy.sh            push y configurar(), que instala los triggers
+#   ./deploy.sh    login (./login.sh), push y configurar(), que instala
+#                  los triggers
 #
 # Si no hay .clasp.json, crea el proyecto en la cuenta logueada.
 set -euo pipefail
 
 source "$(dirname "$0")/funciones.sh"
-
-login() {
-  [[ -f "$RAIZ/credenciales.json" ]] ||
-    fallar "Falta scripts/credenciales.json (cliente OAuth del proyecto" \
-      "de Google Cloud). Ver scripts/README.md."
-  local scopes
-  scopes="$(node -e '
-    const m = JSON.parse(require("fs").readFileSync(process.argv[1]));
-    console.log((m.oauthScopes || []).join(","));
-  ' "$RAIZ/appsscript.json")"
-  "${CLASP[@]}" login --creds "$RAIZ/credenciales.json" \
-    --extra-scopes "$scopes"
-}
 
 crear_proyecto() {
   local manifest
@@ -50,7 +36,7 @@ deploy() {
   [[ -f Config.gs ]] ||
     fallar "Falta scripts/Config.gs: copiá Config.example.gs."
 
-  verificar_cuenta
+  "$RAIZ/login.sh"
   [[ -f .clasp.json ]] || crear_proyecto
 
   # clasp solo sube .gs y .html: el logo va en base64, ver comun/Mail.gs.
@@ -65,11 +51,7 @@ deploy() {
 
 case "${1:-}" in
   -h | --help)
-    sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
-    ;;
-  --login)
-    leer_conf
-    login
+    sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *)
     leer_conf

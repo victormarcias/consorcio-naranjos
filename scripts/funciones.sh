@@ -16,12 +16,16 @@ leer_conf() {
   [[ -n "${CUENTA:-}" ]] || fallar "Falta CUENTA en deploy.conf."
 }
 
+usuario_de_clasp() {
+  "${CLASP[@]}" show-authorized-user 2>&1 | head -1
+}
+
 verificar_cuenta() {
   local usuario
-  usuario="$("${CLASP[@]}" show-authorized-user 2>&1 | head -1)"
+  usuario="$(usuario_de_clasp)"
   [[ "$usuario" == *"logged in as $CUENTA."* ]] ||
     fallar "clasp no está logueado con $CUENTA ($usuario)." \
-      "Corré ./deploy.sh --login."
+      "Corré ./login.sh."
 }
 
 correr() {

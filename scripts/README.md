@@ -31,7 +31,7 @@ en el editor, y `test.sh` corre una función para probarla. Las dos usan
 2. Sumar el objeto a `tareas_()` en `comun/Tareas.gs`.
 3. Si usa datos privados, agregarlos a `Config.gs` y `Config.example.gs`.
 4. Si necesita scopes nuevos, sumarlos a `appsscript.json` y correr
-   `./deploy.sh --login`.
+   `./login.sh --forzar`.
 
 ## Preparación, una vez
 

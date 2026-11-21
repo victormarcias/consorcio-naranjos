@@ -55,7 +55,7 @@ como `scripts/credenciales.json` (está en el `.gitignore`).
 ## 6. Login de clasp
 
 ```sh
-./deploy.sh --login
+./login.sh --forzar
 ```
 
 Abre el navegador. Elegir la cuenta, entrar a **Avanzado → Ir a … (no
