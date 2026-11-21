@@ -2,17 +2,25 @@
 # Corre una función del proyecto ya deployado, para probarla. No sube
 # código: corre lo último que subió deploy.sh.
 #
-#   ./test.sh <func> [n]   por ejemplo, ./test.sh calculoUpacp
-#                          o ./test.sh resumenExpensas 11 (resume noviembre)
+#   ./test.sh <func> [param]   por ejemplo, ./test.sh calculoUpacp
+#                              o ./test.sh resumenExpensas 11 (noviembre)
+#   ./test.sh all              todos los mails del mes actual, solo al
+#                              administrador
 set -euo pipefail
 
 source "$(dirname "$0")/funciones.sh"
 
 [[ $# -ge 1 && $# -le 2 && "$1" != -* ]] || {
-  sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 }
 leer_conf
 verificar_cuenta
 cd "$PROYECTO"
-correr "$1" "${2:-}"
+if [[ "$1" == all ]]; then
+  correr calculoUpacp
+  correr resumenExpensas "$((10#$(date +%m))),true"
+  correr recordatorioExpensasBTest
+else
+  correr "$1" "${2:-}"
+fi

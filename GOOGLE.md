@@ -55,7 +55,7 @@ como `credenciales.json` (está en el `.gitignore`).
 ## 6. Login de clasp
 
 ```sh
-./login.sh --forzar
+./login.sh --force
 ```
 
 Abre el navegador. Elegir la cuenta, entrar a **Avanzado → Ir a … (no
