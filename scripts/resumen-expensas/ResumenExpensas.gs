@@ -21,7 +21,7 @@
 
 // Punto de entrada del trigger, que resume el mes anterior. Para probar, el
 // número de mes (1 a 12) resume ese mes: el más reciente que no sea futuro,
-// y con adminPreview en true solo manda la vista previa al administrador.
+// y con adminPreview en true no crea el borrador.
 function resumenExpensas(nroMes, adminPreview) {
   ResumenExpensas.crear(typeof nroMes === 'number' ? nroMes : null,
     adminPreview === true);
@@ -41,8 +41,8 @@ const ResumenExpensas = {
   // solo sirven para los totales anuales.
   COLUMNAS_PDF: 7,
 
-  // Con adminPreview solo manda la vista previa al administrador: no guarda
-  // el PDF en Drive ni crea el borrador.
+  // Con adminPreview no crea el borrador: guarda el PDF en Drive y manda la
+  // vista previa al administrador.
   crear(nroMes, adminPreview) {
     const hoy = new Date();
     const mes = nroMes ?
@@ -86,7 +86,7 @@ const ResumenExpensas = {
         datos: datos,
         adjuntos: [pdf],
       };
-      if (!adminPreview) this.guardarEnDrive(pdf);
+      this.guardarEnDrive(pdf);
       enviarMail_(Object.assign({}, mail, {
         para: CONFIG.mailAdmin,
         asunto: 'Vista previa: ' + asunto,
