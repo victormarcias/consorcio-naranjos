@@ -4,7 +4,7 @@
 // Es una función y no una constante porque Apps Script carga los archivos
 // en orden y los objetos de cada tarea todavía no existen en este punto.
 function tareas_() {
-  return [CalculoUpacp, ResumenExpensas];
+  return [CalculoUpacp, ResumenExpensas, RecordatorioExpensasB];
 }
 
 // La corre deploy.sh después de cada push: borra los triggers del proyecto

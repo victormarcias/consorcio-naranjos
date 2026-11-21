@@ -1,0 +1,35 @@
+<!-- Filas de la tarjeta de comun/Layout.html para el recordatorio de
+     expensas B. -->
+<tr>
+  <td style="padding:24px 20px 8px;font-size:15px;line-height:1.5;">
+    Estimado/a Propietario/a
+    <?= datos.nombre ?>,
+    <div style="margin-top:12px;">
+      Le recordamos que a la fecha no registramos el pago de las expensas
+      extraordinarias de <?= datos.mes ?>.
+    </div>
+  </td>
+</tr>
+<tr>
+  <td style="padding:8px 20px 16px;text-align:center;">
+    <div style="font-size:13px;color:#9a7b62;">Saldo pendiente de este mes</div>
+    <div style="font-size:36px;font-weight:800;color:#d9701a;
+      margin-top:4px;">
+      $<?= datos.mensual ?>
+    </div>
+    <? if (datos.total) { ?>
+    <div style="font-size:13px;color:#9a7b62;margin-top:10px;">
+      Deuda total
+      <strong style="font-size:16px;color:#3d2c1e;">
+        $<?= datos.total ?></strong>
+    </div>
+    <? } ?>
+  </td>
+</tr>
+<tr>
+  <td style="padding:16px 20px 24px;background:#fbf3ea;font-size:13px;
+    color:#9a7b62;line-height:1.5;">
+    Si ya efectuó el pago, le solicitamos que nos lo informe para actualizar
+    nuestros registros.
+  </td>
+</tr>

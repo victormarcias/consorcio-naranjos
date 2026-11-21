@@ -23,6 +23,12 @@ usan `funciones.sh`, y `login.sh` loguea a `clasp`.
   y queda en un borrador de Gmail con los propietarios en copia oculta,
   para mandarlo después de revisarlo. Si la planilla está incompleta,
   manda un aviso.
+- `recordatorio-expensas-b/`: el día 25 manda un mail a cada propietario
+  que no pagó las expensas B del mes, con lo que le falta este mes y su
+  deuda total. Lleva copia oculta a la cuenta del consorcio y al
+  administrador. El mail sale al contacto de Propietarios cuya unidad
+  funcional (número del título de la organización) es la de su fila en la
+  planilla.
 
 ## Agregar una tarea
 
@@ -33,7 +39,7 @@ usan `funciones.sh`, y `login.sh` loguea a `clasp`.
 3. Si usa datos privados, agregarlos a `scripts/Config.gs` y
    `scripts/Config.example.gs`.
 4. Si necesita scopes nuevos, sumarlos a `scripts/appsscript.json` y correr
-   `./login.sh --forzar`.
+   `./login.sh --force`.
 
 ## Preparación, una vez
 
@@ -54,4 +60,6 @@ usan `funciones.sh`, y `login.sh` loguea a `clasp`.
 ```sh
 ./test.sh <func>   # por ejemplo calculoUpacp, sobre lo último deployado
 ./test.sh resumenExpensas 11   # resume el mes 11 en vez del anterior
+./test.sh recordatorioExpensasBTest   # los mails, al administrador
+./test.sh all   # todos los mails del mes actual, solo al administrador
 ```

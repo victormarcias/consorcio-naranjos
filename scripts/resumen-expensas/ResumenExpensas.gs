@@ -20,9 +20,11 @@
 // (Config.gs).
 
 // Punto de entrada del trigger, que resume el mes anterior. Para probar, el
-// número de mes (1 a 12) resume ese mes: el más reciente que no sea futuro.
-function resumenExpensas(nroMes) {
-  ResumenExpensas.crear(typeof nroMes === 'number' ? nroMes : null);
+// número de mes (1 a 12) resume ese mes: el más reciente que no sea futuro,
+// y con adminPreview en true solo manda la vista previa al administrador.
+function resumenExpensas(nroMes, adminPreview) {
+  ResumenExpensas.crear(typeof nroMes === 'number' ? nroMes : null,
+    adminPreview === true);
 }
 
 const ResumenExpensas = {
@@ -39,7 +41,9 @@ const ResumenExpensas = {
   // solo sirven para los totales anuales.
   COLUMNAS_PDF: 7,
 
-  crear(nroMes) {
+  // Con adminPreview solo manda la vista previa al administrador: no guarda
+  // el PDF en Drive ni crea el borrador.
+  crear(nroMes, adminPreview) {
     const hoy = new Date();
     const mes = nroMes ?
       new Date(hoy.getFullYear() - (nroMes > hoy.getMonth() + 1 ? 1 : 0),
@@ -69,7 +73,7 @@ const ResumenExpensas = {
       capitalizar_(nombreDelMes_(mes));
     const nombrePdf = 'RESUMEN DE EXPENSAS - ' + Utilities.formatDate(mes,
       Session.getScriptTimeZone(), 'yyyy.MM') + '.pdf';
-    const cco = this.leerCco();
+    const cco = adminPreview ? [] : this.leerCco();
     unirPdfs_([
       this.exportarPdf(id, bloque),
       this.exportarNovedades(CONFIG.resumenExpensas.idNewsletterDoc),
@@ -82,12 +86,14 @@ const ResumenExpensas = {
         datos: datos,
         adjuntos: [pdf],
       };
-      this.guardarEnDrive(pdf);
+      if (!adminPreview) this.guardarEnDrive(pdf);
       enviarMail_(Object.assign({}, mail, {
         para: CONFIG.mailAdmin,
         asunto: 'Vista previa: ' + asunto,
       }));
-      crearBorrador_(Object.assign({}, mail, {cco: cco}));
+      if (!adminPreview) {
+        crearBorrador_(Object.assign({}, mail, {cco: cco}));
+      }
     }).catch((error) => {
       console.error(error);
       this.avisar(mes, 'No se pudo armar el borrador: ' + error.message);
@@ -194,28 +200,9 @@ const ResumenExpensas = {
     };
   },
 
-  // Mails de los contactos con la etiqueta de la config, el primero de
-  // cada contacto.
+  // Mails de los propietarios, para la copia oculta.
   leerCco() {
-    const nombre = CONFIG.resumenExpensas.grupoContactos;
-    const grupo = (People.ContactGroups.list({pageSize: 1000})
-      .contactGroups || []).find((g) => g.name === nombre);
-    if (!grupo) {
-      throw new Error('No está la etiqueta ' + nombre + ' en Contactos.');
-    }
-    const miembros = People.ContactGroups
-      .get(grupo.resourceName, {maxMembers: 1000})
-      .memberResourceNames || [];
-    if (!miembros.length) {
-      throw new Error('La etiqueta ' + nombre + ' no tiene contactos.');
-    }
-    return People.People.getBatchGet({
-      resourceNames: miembros,
-      personFields: 'emailAddresses',
-    }).responses
-      .map((r) => (r.person.emailAddresses || [])[0])
-      .filter(Boolean)
-      .map((m) => m.value);
+    return contactosPropietarios_().map((c) => c.mail);
   },
 
   // Exporta a PDF las filas del bloque, con las columnas de COLUMNAS_PDF y

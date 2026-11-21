@@ -7,14 +7,16 @@
 // Manda el mail a para, o a la cuenta que corre el script si no se pasa.
 // - texto: cuerpo en texto plano. Si falta, sale del HTML.
 // - adjuntos: blobs adjuntos.
+// - cco: mails que van en copia oculta.
 function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
-  adjuntos}) {
+  adjuntos, cco}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
   MailApp.sendEmail(para || cuentaPropia_(), asunto,
     texto || titulo + '\n\n' + textoPlano_(contenido), {
       htmlBody: armarHtml_(titulo, contenido),
       inlineImages: {logo: logo_()},
       attachments: adjuntos,
+      bcc: (cco || []).join(','),
     });
 }
 
@@ -23,7 +25,6 @@ function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
 // HTML de la plantilla.
 // - cco: mails que van en copia oculta.
 // - adjuntos: blobs adjuntos.
-// La plantilla puede mostrar el logo con <img src="cid:logo">.
 function crearBorrador_({asunto, titulo, plantilla, datos, cco, adjuntos}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
   const texto = titulo + '\n\n' + textoPlano_(contenido);
