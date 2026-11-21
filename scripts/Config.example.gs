@@ -12,6 +12,8 @@ const CONFIG = {
     idPlanilla: 'ID_DE_LA_PLANILLA',
     // ID del documento de novedades, que va en PDF después del resumen.
     idNewsletterDoc: 'ID_DEL_DOCUMENTO',
+    // ID de la carpeta de Drive donde se guarda el PDF de cada mes.
+    idCarpetaResumenes: 'ID_DE_LA_CARPETA',
     // Etiqueta de Google Contacts con los mails que van en CCO.
     grupoContactos: 'NOMBRE_DE_LA_ETIQUETA',
   },

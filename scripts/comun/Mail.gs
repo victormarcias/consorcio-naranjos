@@ -5,12 +5,17 @@
 // - datos: objeto que recibe la plantilla.
 
 // Manda el mail a para, o a la cuenta que corre el script si no se pasa.
-// - texto: cuerpo en texto plano.
-function enviarMail_({para, asunto, titulo, plantilla, datos, texto}) {
+// - texto: cuerpo en texto plano. Si falta, sale del HTML.
+// - adjuntos: blobs adjuntos.
+function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
+  adjuntos}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
-  MailApp.sendEmail(para || cuentaPropia_(), asunto, texto, {
-    htmlBody: armarHtml_(titulo, contenido),
-  });
+  MailApp.sendEmail(para || cuentaPropia_(), asunto,
+    texto || titulo + '\n\n' + textoPlano_(contenido), {
+      htmlBody: armarHtml_(titulo, contenido),
+      inlineImages: {logo: logo_()},
+      attachments: adjuntos,
+    });
 }
 
 // Deja el mail en los borradores de la cuenta que corre el script, dirigido

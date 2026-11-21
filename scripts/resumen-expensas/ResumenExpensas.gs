@@ -1,9 +1,13 @@
 // Resumen mensual de expensas para los propietarios: deja un borrador en
 // Gmail con los gastos del mes anterior, separados en expensas A y B, y el
 // bloque del mes de la planilla seguido del documento de novedades, unidos
-// en un solo PDF. Los propietarios van en copia oculta y el borrador se
-// manda a mano. Si la planilla no tiene el mes o sus gastos de expensas A
-// están en cero, en lugar del borrador manda un aviso a CONFIG.mailAdmin.
+// en un solo PDF, que también se guarda en la carpeta de Drive de
+// CONFIG.resumenExpensas.idCarpetaResumenes si no hay uno con ese nombre.
+// Los propietarios van en copia oculta y el borrador se manda a mano, el
+// día que se elija después de revisarlo. El mismo resumen llega por mail a
+// CONFIG.mailAdmin. Si la planilla no tiene el mes o sus gastos de
+// expensas A están en cero, en lugar del resumen manda un aviso a
+// CONFIG.mailAdmin.
 //
 // La planilla tiene una pestaña por año, con el año como nombre. Cada mes
 // es un bloque que empieza con el nombre del mes en la columna A: primero
@@ -15,14 +19,15 @@
 // La planilla y la etiqueta de Contactos están en CONFIG.resumenExpensas
 // (Config.gs).
 
-// Punto de entrada del trigger.
-function resumenExpensas() {
-  ResumenExpensas.crear();
+// Punto de entrada del trigger, que resume el mes anterior. Para probar, el
+// número de mes (1 a 12) resume ese mes: el más reciente que no sea futuro.
+function resumenExpensas(nroMes) {
+  ResumenExpensas.crear(typeof nroMes === 'number' ? nroMes : null);
 }
 
 const ResumenExpensas = {
   funcion: 'resumenExpensas',
-  programar: (trigger) => trigger.onMonthDay(5).atHour(9),
+  programar: (trigger) => trigger.onMonthDay(1).atHour(9),
 
   // Columnas de la planilla, contadas desde 0.
   COLUMNAS: [
@@ -34,9 +39,12 @@ const ResumenExpensas = {
   // solo sirven para los totales anuales.
   COLUMNAS_PDF: 7,
 
-  crear() {
+  crear(nroMes) {
     const hoy = new Date();
-    const mes = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+    const mes = nroMes ?
+      new Date(hoy.getFullYear() - (nroMes > hoy.getMonth() + 1 ? 1 : 0),
+        nroMes - 1, 1) :
+      new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
     const id = CONFIG.resumenExpensas.idPlanilla;
     let bloque;
     try {
@@ -65,17 +73,35 @@ const ResumenExpensas = {
     unirPdfs_([
       this.exportarPdf(id, bloque),
       this.exportarNovedades(CONFIG.resumenExpensas.idNewsletterDoc),
-    ]).then((pdf) => crearBorrador_({
-      asunto: asunto,
-      titulo: titulo,
-      plantilla: 'resumen-expensas/Contenido',
-      datos: datos,
-      cco: cco,
-      adjuntos: [pdf.setName(nombrePdf)],
-    })).catch((error) => {
+    ]).then((pdf) => {
+      pdf.setName(nombrePdf);
+      const mail = {
+        asunto: asunto,
+        titulo: titulo,
+        plantilla: 'resumen-expensas/Contenido',
+        datos: datos,
+        adjuntos: [pdf],
+      };
+      this.guardarEnDrive(pdf);
+      enviarMail_(Object.assign({}, mail, {
+        para: CONFIG.mailAdmin,
+        asunto: 'Vista previa: ' + asunto,
+      }));
+      crearBorrador_(Object.assign({}, mail, {cco: cco}));
+    }).catch((error) => {
       console.error(error);
       this.avisar(mes, 'No se pudo armar el borrador: ' + error.message);
     });
+  },
+
+  // Guarda el PDF en la carpeta de resúmenes, salvo que ya haya un archivo
+  // con ese nombre, por ejemplo uno subido a mano.
+  guardarEnDrive(pdf) {
+    const carpeta = DriveApp.getFolderById(
+      CONFIG.resumenExpensas.idCarpetaResumenes);
+    if (!carpeta.getFilesByName(pdf.getName()).hasNext()) {
+      carpeta.createFile(pdf);
+    }
   },
 
   // Aviso al administrador de que la planilla está incompleta.
