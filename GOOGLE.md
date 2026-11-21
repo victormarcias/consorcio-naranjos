@@ -48,7 +48,7 @@ Configurarla como **Externa**, en modo de prueba, y agregar la cuenta como
 ## 5. Cliente OAuth
 
 Crear un cliente OAuth de tipo **App de escritorio** y descargar su JSON
-como `scripts/credenciales.json` (está en el `.gitignore`).
+como `credenciales.json` (está en el `.gitignore`).
 
 - <https://console.cloud.google.com/auth/clients>
 

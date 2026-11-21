@@ -18,6 +18,6 @@ if [[ "${1:-}" == --forzar || "$usuario" != *"logged in as $CUENTA."* ]]; then
     --extra-scopes "$(node -e '
       const m = JSON.parse(require("fs").readFileSync(process.argv[1]));
       console.log((m.oauthScopes || []).join(","));
-    ' "$RAIZ/appsscript.json")"
+    ' "$PROYECTO/appsscript.json")"
 fi
 verificar_cuenta

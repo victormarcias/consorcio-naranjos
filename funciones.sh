@@ -1,6 +1,7 @@
 # Funciones compartidas por deploy.sh y test.sh. Se carga con source.
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROYECTO="$RAIZ/scripts"
 CLASP=(npx --yes @google/clasp@3.4.1)
 
 fallar() {
@@ -10,7 +11,7 @@ fallar() {
 
 leer_conf() {
   [[ -f "$RAIZ/deploy.conf" ]] ||
-    fallar "Falta scripts/deploy.conf: copiá deploy.example.conf."
+    fallar "Falta deploy.conf: copiá deploy.example.conf."
   # shellcheck source=/dev/null
   source "$RAIZ/deploy.conf"
   [[ -n "${CUENTA:-}" ]] || fallar "Falta CUENTA en deploy.conf."
@@ -28,10 +29,15 @@ verificar_cuenta() {
       "Corré ./login.sh."
 }
 
+# correr <función> [parámetro]: el parámetro, si hay, se pasa a la función.
 correr() {
   local funcion="$1" salida
-  echo "▶ Corriendo $funcion"
-  if ! salida="$("${CLASP[@]}" run "$funcion" 2>&1)" ||
+  local parametros=()
+  [[ -z "${2:-}" ]] || parametros=(--params "[$2]")
+  echo "▶ Corriendo $funcion ${2:-}"
+  # ${x[@]+...}: el bash de macOS falla con un array vacío bajo set -u.
+  if ! salida="$("${CLASP[@]}" run "$funcion" \
+    ${parametros[@]+"${parametros[@]}"} 2>&1)" ||
     grep -qiE 'error|exception|unable' <<<"$salida"; then
     echo "$salida" >&2
     if grep -q 'do not have permission' <<<"$salida"; then
@@ -40,7 +46,7 @@ correr() {
     fi
     fallar "No se pudo correr $funcion. La primera vez, el proyecto tiene" \
       "que usar el proyecto de Google Cloud de credenciales.json: ver" \
-      "scripts/README.md."
+      "README.md."
   fi
   echo "$salida"
 }

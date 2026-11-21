@@ -32,9 +32,9 @@ asegurar_implementacion() {
 }
 
 deploy() {
-  cd "$RAIZ"
+  cd "$PROYECTO"
   [[ -f Config.gs ]] ||
-    fallar "Falta scripts/Config.gs: copiá Config.example.gs."
+    fallar "Falta scripts/Config.gs: copiá scripts/Config.example.gs."
 
   "$RAIZ/login.sh"
   [[ -f .clasp.json ]] || crear_proyecto
