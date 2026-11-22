@@ -1,16 +1,17 @@
 # consorcio-naranjos
 
 Automatizaciones del consorcio, en un solo proyecto de Google Apps Script
-(`scripts/`). `deploy.sh` lo sube con `clasp` e instala los triggers, sin
+(`source/`). `deploy.sh` lo sube con `clasp` e instala los triggers, sin
 pasos en el editor, y `test.sh` corre una función para probarla. Las dos
 usan `funciones.sh`, y `login.sh` loguea a `clasp`.
 
-## Estructura de `scripts/`
+## Estructura de `source/`
 
-- `comun/`: lo que comparten las tareas. `Tareas.gs` registra las tareas e
+- `utils/`: lo que comparten las tareas. `Tareas.gs` registra las tareas e
   instala sus triggers con `configurar()`; `Mail.gs` manda los mails o
-  deja borradores sobre `Layout.html`, con `logo.png` para la firma de los
-  borradores; `Formato.gs` tiene los formatos de pesos y fechas.
+  deja borradores; `Formato.gs` tiene los formatos de pesos y fechas.
+- `layout/`: `Layout.html` es la tarjeta de todos los mails, y `logo.png`
+  es el logo de la firma de los borradores.
 - `<tarea>/`: una carpeta por tarea, con su lógica en un objeto propio
   (todos los archivos comparten el scope global) y el contenido de su mail
   en `Contenido.html`.
@@ -32,19 +33,19 @@ usan `funciones.sh`, y `login.sh` loguea a `clasp`.
 
 ## Agregar una tarea
 
-1. Crear `scripts/<tarea>/<Tarea>.gs` con un objeto que tenga `funcion`
+1. Crear `source/<tarea>/<Tarea>.gs` con un objeto que tenga `funcion`
    (la función global que corre el trigger) y `programar(trigger)` (su
    horario), y esa función global.
-2. Sumar el objeto a `tareas_()` en `scripts/comun/Tareas.gs`.
-3. Si usa datos privados, agregarlos a `scripts/Config.gs` y
-   `scripts/Config.example.gs`.
-4. Si necesita scopes nuevos, sumarlos a `scripts/appsscript.json` y correr
+2. Sumar el objeto a `tareas_()` en `source/utils/Tareas.gs`.
+3. Si usa datos privados, agregarlos a `source/Config.gs` y
+   `source/Config.example.gs`.
+4. Si necesita scopes nuevos, sumarlos a `source/appsscript.json` y correr
    `./login.sh --force`.
 
 ## Preparación, una vez
 
 1. Copiar `deploy.example.conf` a `deploy.conf` con la cuenta de Google
-   dueña del proyecto, y `scripts/Config.example.gs` a `scripts/Config.gs`.
+   dueña del proyecto, y `source/Config.example.gs` a `source/Config.gs`.
 2. Seguir los pasos de [GOOGLE.md](GOOGLE.md): Apps Script API, proyecto de
    Google Cloud, cliente OAuth en `credenciales.json`, login de clasp y
    asociación del script al proyecto de Cloud.

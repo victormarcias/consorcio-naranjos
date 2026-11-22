@@ -34,13 +34,13 @@ asegurar_implementacion() {
 deploy() {
   cd "$PROYECTO"
   [[ -f Config.gs ]] ||
-    fallar "Falta scripts/Config.gs: copiá scripts/Config.example.gs."
+    fallar "Falta source/Config.gs: copiá source/Config.example.gs."
 
   "$RAIZ/login.sh"
   [[ -f .clasp.json ]] || crear_proyecto
 
-  # clasp solo sube .gs y .html: el logo va en base64, ver comun/Mail.gs.
-  base64 -i comun/logo.png >comun/Logo.html
+  # clasp solo sube .gs y .html: el logo va en base64, ver utils/Mail.gs.
+  base64 -i layout/logo.png >layout/Logo.html
   echo "▶ Subiendo el proyecto"
   "${CLASP[@]}" push --force
   asegurar_implementacion

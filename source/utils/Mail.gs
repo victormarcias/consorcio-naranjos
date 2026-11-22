@@ -1,4 +1,4 @@
-// Mails de las tareas, con la versión HTML armada sobre comun/Layout.html y
+// Mails de las tareas, con la versión HTML armada sobre layout/Layout.html y
 // una versión en texto plano. Los dos reciben:
 // - asunto, titulo: asunto del mail y título del encabezado.
 // - plantilla: ruta del contenido HTML de la tarea, sin extensión.
@@ -46,7 +46,7 @@ function evaluarPlantilla_(plantilla, datos) {
 }
 
 function armarHtml_(titulo, contenido) {
-  const layout = HtmlService.createTemplateFromFile('comun/Layout');
+  const layout = HtmlService.createTemplateFromFile('layout/Layout');
   layout.titulo = titulo;
   layout.contenido = contenido;
   return layout.evaluate().getContent();
@@ -73,9 +73,9 @@ function textoPlano_(html) {
 }
 
 // Logo de la firma de los borradores. deploy.sh lo pasa a base64 desde
-// comun/logo.png, porque clasp solo sube archivos .gs y .html.
+// layout/logo.png, porque clasp solo sube archivos .gs y .html.
 function logo_() {
-  const base64 = HtmlService.createHtmlOutputFromFile('comun/Logo')
+  const base64 = HtmlService.createHtmlOutputFromFile('layout/Logo')
     .getContent().trim();
   return Utilities.newBlob(Utilities.base64Decode(base64), 'image/png',
     'logo.png');

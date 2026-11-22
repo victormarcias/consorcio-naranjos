@@ -9,7 +9,7 @@
 // B, y la deuda total de expensas B, que suma la Deuda B. La cuota B es el
 // importe más repetido entre los pagos de quienes no arrastran deuda B. El
 // mail sale al contacto de Propietarios cuya unidad funcional es la de la
-// fila (ver comun/Contactos.gs).
+// fila (ver utils/Contactos.gs).
 
 // Punto de entrada del trigger.
 function recordatorioExpensasB() {

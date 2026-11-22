@@ -1,7 +1,7 @@
 # Funciones compartidas por deploy.sh y test.sh. Se carga con source.
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROYECTO="$RAIZ/scripts"
+PROYECTO="$RAIZ/source"
 CLASP=(npx --yes @google/clasp@3.4.1)
 
 fallar() {
