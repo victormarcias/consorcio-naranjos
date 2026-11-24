@@ -2,7 +2,10 @@
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROYECTO="$RAIZ/source"
-CLASP=(npx --yes @google/clasp@3.4.1)
+# Usuario con nombre propio de clasp: la sesión no se pisa con la de otras
+# cuentas logueadas en la misma máquina.
+CLASP_USUARIO=consorcio-naranjos
+CLASP=(npx --yes @google/clasp@3.4.1 --user "$CLASP_USUARIO")
 
 fallar() {
   echo "❌ $*" >&2

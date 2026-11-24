@@ -3,7 +3,9 @@
 Automatizaciones del consorcio, en un solo proyecto de Google Apps Script
 (`source/`). `deploy.sh` lo sube con `clasp` e instala los triggers, sin
 pasos en el editor, y `test.sh` corre una función para probarla. Las dos
-usan `funciones.sh`, y `login.sh` loguea a `clasp`.
+usan `funciones.sh`, y `login.sh` loguea a `clasp`. Todos los comandos de
+`clasp` van con el usuario `consorcio-naranjos`, así que loguear otra cuenta
+de `clasp` en la máquina no cierra la sesión de este proyecto.
 
 ## Estructura de `source/`
 
