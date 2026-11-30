@@ -5,7 +5,7 @@
 // CONFIG.resumenExpensas.idCarpetaResumenes si no hay uno con ese nombre.
 // Los propietarios van en copia oculta y el borrador se manda a mano, el
 // día que se elija después de revisarlo. El mismo resumen llega por mail a
-// la cuenta del consorcio, con CONFIG.systemEmails en copia. Si la
+// la cuenta del consorcio, con CONFIG.systemEmails en copia oculta. Si la
 // planilla no tiene el mes o sus gastos de expensas A están en cero, en
 // lugar del resumen manda un aviso de la misma forma.
 //

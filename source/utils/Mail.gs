@@ -8,7 +8,8 @@
 // no se pasa.
 // - texto: cuerpo en texto plano. Si falta, sale del HTML.
 // - adjuntos: blobs adjuntos.
-// CONFIG.systemEmails van en copia en todos los mails, para ver que salieron.
+// CONFIG.systemEmails van en copia oculta en todos los mails, para ver que
+// salieron.
 function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
   adjuntos}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
@@ -19,7 +20,7 @@ function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
       htmlBody: armarHtml_(titulo, contenido),
       inlineImages: {logo: logo_()},
       attachments: adjuntos,
-      cc: copia.join(','),
+      bcc: copia.join(','),
     });
 }
 

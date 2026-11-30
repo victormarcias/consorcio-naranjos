@@ -1,8 +1,8 @@
 // Copiar a Config.gs y completar. Config.gs está en el .gitignore.
 // Datos privados de cada tarea, agrupados por tarea.
 const CONFIG = {
-  // Mails que reciben en copia todo mail automático: la cuenta del
-  // consorcio, que corre los scripts, y el administrador.
+  // Mails que reciben en copia oculta todo mail automático: la cuenta
+  // del consorcio, que corre los scripts, y el administrador.
   systemEmails: ['consorcio@ejemplo.com', 'admin@ejemplo.com'],
   calculoUpacp: {
     // Fecha de ingreso del encargado, en formato AAAA-MM-DD.
