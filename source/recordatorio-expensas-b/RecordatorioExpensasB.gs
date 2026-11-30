@@ -44,11 +44,11 @@ const RecordatorioExpensasB = {
     this.deudores(bloque).forEach((deudor) => {
       const destino = prueba ? null : mails[deudor.unidad];
       if (!prueba && !destino) return sinContacto.push(deudor.unidad);
-      const titulo = 'Recordatorio de Expensas Extraordinarias';
+      const titulo = 'Aviso de expensas extraordinarias';
       enviarMail_({
         para: destino,
-        asunto: (prueba ? 'Prueba: ' : '') + titulo + ' - ' +
-          capitalizar_(nombreDelMes_(mes)),
+        asunto: (prueba ? 'Prueba: ' : '') + 'Expensas extraordinarias de ' +
+          capitalizar_(nombreDelMes_(mes)) + ' - Consorcio Los Naranjos',
         titulo: titulo,
         plantilla: 'recordatorio-expensas-b/Contenido',
         datos: {
