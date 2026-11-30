@@ -28,8 +28,8 @@ de `clasp` en la máquina no cierra la sesión de este proyecto.
   revisarlo. Si la planilla está incompleta, manda un aviso.
 - `recordatorio-expensas-b/`: el día 25 manda un mail a cada propietario
   que no pagó las expensas B del mes, con lo que le falta este mes y su
-  deuda total. Lleva copia oculta a la cuenta del consorcio y al
-  administrador. El mail sale al contacto de Propietarios cuya unidad
+  deuda total. Lleva copia oculta al administrador y a quien mantiene la
+  automatización. El mail sale al contacto de Propietarios cuya unidad
   funcional (número del título de la organización) es la de su fila en la
   planilla.
 

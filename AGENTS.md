@@ -20,7 +20,8 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `source/recordatorio-expensas-b/`: el día 25, recordatorio por mail a
   quienes no pagaron las expensas B del mes.
 
-Todo mail automático que sale a alguien lleva copia oculta a
-`CONFIG.systemEmails` (la cuenta del consorcio y el administrador).
-`enviarMail_` lo hace solo. Los mails sin propietario como destino van a la
-cuenta del consorcio y llegan al administrador en esa copia oculta.
+Todo mail automático lleva copia oculta a `CONFIG.systemEmails`, las
+cuentas que supervisan los mails: el administrador y quien mantiene la
+automatización. `enviarMail_` lo hace solo. Los mails sin propietario como
+destino van a la cuenta del consorcio, que los manda y los guarda en
+Enviados.
