@@ -4,8 +4,8 @@
 #
 #   ./test.sh <func> [param]   por ejemplo, ./test.sh calculoUpacp
 #                              o ./test.sh resumenExpensas 11 (noviembre)
-#   ./test.sh all              todos los mails del mes actual, solo al
-#                              administrador
+#   ./test.sh all              todos los mails del mes actual, sin
+#                              mandar nada a los propietarios
 set -euo pipefail
 
 source "$(dirname "$0")/funciones.sh"

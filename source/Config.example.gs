@@ -4,6 +4,8 @@ const CONFIG = {
   // Mails que reciben en copia oculta todo mail automático: el
   // administrador y quien mantiene la automatización.
   systemEmails: ['admin@ejemplo.com', 'mantenimiento@ejemplo.com'],
+  // Único destino de los mails de prueba.
+  testEmail: 'mantenimiento@ejemplo.com',
   calculoUpacp: {
     // Fecha de ingreso del encargado, en formato AAAA-MM-DD.
     fechaDeIngreso: 'AAAA-MM-DD',

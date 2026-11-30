@@ -16,8 +16,8 @@ function recordatorioExpensasB() {
   RecordatorioExpensasB.recordar(false);
 }
 
-// Prueba: los mismos mails, pero todos a la cuenta del consorcio y no a los
-// propietarios.
+// Prueba: los mismos mails, pero todos a CONFIG.testEmail, sin copia, y no a
+// los propietarios.
 function recordatorioExpensasBTest() {
   RecordatorioExpensasB.recordar(true);
 }
@@ -47,6 +47,7 @@ const RecordatorioExpensasB = {
       const titulo = 'Aviso de expensas extraordinarias';
       enviarMail_({
         para: destino,
+        prueba: prueba,
         asunto: (prueba ? 'Prueba: ' : '') + 'Expensas extraordinarias de ' +
           capitalizar_(nombreDelMes_(mes)) + ' - Consorcio Los Naranjos',
         titulo: titulo,

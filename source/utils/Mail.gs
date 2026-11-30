@@ -8,13 +8,15 @@
 // no se pasa.
 // - texto: cuerpo en texto plano. Si falta, sale del HTML.
 // - adjuntos: blobs adjuntos.
+// - prueba: va solo a CONFIG.testEmail, sin copia.
 // CONFIG.systemEmails van en copia oculta en todos los mails, para ver que
 // salieron.
 function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
-  adjuntos}) {
+  adjuntos, prueba}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
-  const destino = para || cuentaPropia_();
-  const copia = CONFIG.systemEmails.filter((mail) => mail !== destino);
+  const destino = prueba ? CONFIG.testEmail : para || cuentaPropia_();
+  const copia = prueba ? [] :
+    CONFIG.systemEmails.filter((mail) => mail !== destino);
   MailApp.sendEmail(destino, asunto,
     texto || titulo + '\n\n' + textoPlano_(contenido), {
       htmlBody: armarHtml_(titulo, contenido),
