@@ -1,5 +1,7 @@
-// Recibos de expensas A de uno o más meses, en un PDF A4 apaisado con
-// cuatro recibos por hoja, que llega por mail a CONFIG.recibosExpensas.para.
+// Recibos de expensas A de uno o más meses, en un PDF A4 apaisado por mes
+// con cuatro recibos por hoja. Los PDF llegan en un mail a
+// CONFIG.recibosExpensas.para y se guardan en la carpeta de Drive de
+// CONFIG.recibosExpensas.idCarpetaRecibos si no hay uno con ese nombre.
 //
 // Hay un recibo por cada unidad con pago de expensas A en el bloque del mes
 // de la planilla del resumen de expensas. Lleva el habitante de la unidad
@@ -62,25 +64,43 @@ const RecibosExpensas = {
     });
     const fecha = Utilities.formatDate(new Date(),
       Session.getScriptTimeZone(), 'dd/MM/yy');
-    const recibos = meses.flatMap((mes) =>
-      this.leerRecibos(mes, habitantes, fecha));
-    if (!recibos.length) {
+    const porMes = meses
+      .map((mes) => ({mes: mes,
+        recibos: this.leerRecibos(mes, habitantes, fecha)}))
+      .filter((m) => m.recibos.length);
+    if (!porMes.length) {
       throw new Error('Nadie pagó expensas A en esos meses.');
     }
-    const nombres = meses.map((m) => capitalizar_(nombreDelMes_(m)));
-    return this.armarPdf(recibos).then((pdf) => {
-      pdf.setName('RECIBOS DE EXPENSAS - ' + meses.map((m) =>
-        Utilities.formatDate(m, Session.getScriptTimeZone(), 'yyyy.MM'))
-        .join(', ') + '.pdf');
+    const nombres = porMes
+      .map((m) => capitalizar_(nombreDelMes_(m.mes))).join(', ');
+    const cantidad = porMes
+      .reduce((total, m) => total + m.recibos.length, 0);
+    return Promise.all(porMes.map((m) =>
+      this.armarPdf(m.recibos).then((pdf) => {
+        pdf.setName('RECIBOS - ' + Utilities.formatDate(m.mes,
+          Session.getScriptTimeZone(), 'yyyy.MM') + '.pdf');
+        this.guardarEnDrive(pdf);
+        return pdf;
+      }))).then((pdfs) => {
       enviarMail_({
         para: CONFIG.recibosExpensas.para,
-        asunto: 'Recibos de expensas - ' + nombres.join(', '),
+        asunto: 'Recibos de expensas - ' + nombres,
         titulo: 'Recibos de expensas',
         plantilla: 'recibos-expensas/Contenido',
-        datos: {meses: nombres.join(', '), cantidad: recibos.length},
-        adjuntos: [pdf],
+        datos: {meses: nombres, cantidad: cantidad},
+        adjuntos: pdfs,
       });
     });
+  },
+
+  // Guarda el PDF en la carpeta de recibos, salvo que ya haya un archivo
+  // con ese nombre, por ejemplo uno subido a mano.
+  guardarEnDrive(pdf) {
+    const carpeta = DriveApp.getFolderById(
+      CONFIG.recibosExpensas.idCarpetaRecibos);
+    if (!carpeta.getFilesByName(pdf.getName()).hasNext()) {
+      carpeta.createFile(pdf);
+    }
   },
 
   // Datos de cada recibo del mes, con los importes ya formateados y sin

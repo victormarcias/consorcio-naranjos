@@ -34,9 +34,10 @@ de `clasp` en la máquina no cierra la sesión de este proyecto.
   planilla.
 - `recibos-expensas/`: el día 5 manda al administrador un PDF A4
   apaisado con cuatro recibos de expensas A por hoja, uno por unidad que
-  pagó el mes anterior. El nombre es el del contacto de Habitantes con
-  esa unidad (número del título de la organización), o el de la fila de la
-  planilla si no hay uno. El recibo en blanco es `plantilla.png`.
+  pagó el mes anterior, y lo guarda en la carpeta de recibos de Drive. El
+  nombre es el del contacto de Habitantes con esa unidad (número del
+  título de la organización), o el de la fila de la planilla si no hay
+  uno. El recibo en blanco es `plantilla.png`.
 
 ## Agregar una tarea
 

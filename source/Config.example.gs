@@ -25,5 +25,7 @@ const CONFIG = {
     para: 'admin@ejemplo.com',
     // Etiqueta de Google Contacts con los habitantes de cada unidad.
     grupoContactos: 'NOMBRE_DE_LA_ETIQUETA',
+    // ID de la carpeta de Drive donde se guarda el PDF de cada mes.
+    idCarpetaRecibos: 'ID_DE_LA_CARPETA',
   },
 };
