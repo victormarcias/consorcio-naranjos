@@ -75,13 +75,18 @@ function textoPlano_(html) {
     .trim();
 }
 
-// Logo de la firma de los borradores. deploy.sh lo pasa a base64 desde
-// layout/logo.png, porque clasp solo sube archivos .gs y .html.
+// Logo de la firma de los borradores.
 function logo_() {
-  const base64 = HtmlService.createHtmlOutputFromFile('layout/Logo')
+  return imagen_('layout/Logo', 'logo.png');
+}
+
+// PNG subido como .html en base64: clasp solo sube archivos .gs y .html, y
+// deploy.sh convierte cada imagen.
+function imagen_(archivo, nombre) {
+  const base64 = HtmlService.createHtmlOutputFromFile(archivo)
     .getContent().trim();
   return Utilities.newBlob(Utilities.base64Decode(base64), 'image/png',
-    'logo.png');
+    nombre);
 }
 
 function cuentaPropia_() {

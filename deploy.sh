@@ -39,8 +39,11 @@ deploy() {
   "$RAIZ/login.sh"
   [[ -f .clasp.json ]] || crear_proyecto
 
-  # clasp solo sube .gs y .html: el logo va en base64, ver utils/Mail.gs.
+  # clasp solo sube .gs y .html: las imágenes van en base64, ver imagen_()
+  # en utils/Mail.gs.
   base64 -i layout/logo.png >layout/Logo.html
+  base64 -i recibos-expensas/plantilla.png \
+    >recibos-expensas/Plantilla.html
   echo "▶ Subiendo el proyecto"
   "${CLASP[@]}" push --force
   asegurar_implementacion

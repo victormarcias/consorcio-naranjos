@@ -45,9 +45,7 @@ const ResumenExpensas = {
   // vista previa al administrador.
   crear(nroMes, adminPreview) {
     const hoy = new Date();
-    const mes = nroMes ?
-      new Date(hoy.getFullYear() - (nroMes > hoy.getMonth() + 1 ? 1 : 0),
-        nroMes - 1, 1) :
+    const mes = nroMes ? mesMasReciente_(nroMes) :
       new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
     const id = CONFIG.resumenExpensas.idPlanilla;
     let bloque;

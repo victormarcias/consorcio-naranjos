@@ -19,6 +19,8 @@ incluidos los nombres en el código, los mensajes y los commits.
   borrador de Gmail para los propietarios, que se manda a mano.
 - `source/recordatorio-expensas-b/`: el día 25, recordatorio por mail a
   quienes no pagaron las expensas B del mes.
+- `source/recibos-expensas/`: el día 5, recibos de expensas A del mes
+  anterior, cuatro por hoja en un PDF, por mail al administrador.
 
 Todo mail automático lleva copia oculta a `CONFIG.systemEmails`, las
 cuentas que supervisan los mails: el administrador y quien mantiene la

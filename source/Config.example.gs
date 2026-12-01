@@ -20,4 +20,10 @@ const CONFIG = {
     // Etiqueta de Google Contacts con los mails que van en CCO.
     grupoContactos: 'NOMBRE_DE_LA_ETIQUETA',
   },
+  recibosExpensas: {
+    // Destino del mail con los recibos.
+    para: 'admin@ejemplo.com',
+    // Etiqueta de Google Contacts con los habitantes de cada unidad.
+    grupoContactos: 'NOMBRE_DE_LA_ETIQUETA',
+  },
 };

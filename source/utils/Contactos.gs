@@ -2,7 +2,36 @@
 // .grupoContactos): el primer mail de cada uno y su unidad funcional, que
 // es el número del título de la organización del contacto.
 function contactosPropietarios_() {
-  const nombre = CONFIG.resumenExpensas.grupoContactos;
+  return contactosDeEtiqueta_(CONFIG.resumenExpensas.grupoContactos,
+    'emailAddresses,organizations')
+    .filter((p) => (p.emailAddresses || []).length)
+    .map((p) => ({unidad: unidad_(p), mail: p.emailAddresses[0].value}));
+}
+
+// Contactos de la etiqueta de habitantes (CONFIG.recibosExpensas
+// .grupoContactos) con unidad funcional, que es el número del título de la
+// organización del contacto, y su nombre. Quien comparte la unidad con otro
+// habitante no tiene título y queda afuera.
+function contactosHabitantes_() {
+  return contactosDeEtiqueta_(CONFIG.recibosExpensas.grupoContactos,
+    'names,organizations')
+    .map((p) => ({
+      unidad: unidad_(p),
+      nombre: ((p.names || [])[0] || {}).displayName || '',
+    }))
+    .filter((c) => c.unidad);
+}
+
+// Número del título de la organización del contacto, o null si no tiene.
+function unidad_(persona) {
+  const titulo = ((persona.organizations || [])[0] || {}).title || '';
+  const numero = titulo.match(/\d+/);
+  return numero ? Number(numero[0]) : null;
+}
+
+// Personas de una etiqueta de Google Contacts, con los campos de la People
+// API pedidos.
+function contactosDeEtiqueta_(nombre, campos) {
   const grupo = (People.ContactGroups.list({pageSize: 1000})
     .contactGroups || []).find((g) => g.name === nombre);
   if (!grupo) {
@@ -16,16 +45,6 @@ function contactosPropietarios_() {
   }
   return People.People.getBatchGet({
     resourceNames: miembros,
-    personFields: 'emailAddresses,organizations',
-  }).responses
-    .map((r) => r.person)
-    .filter((p) => (p.emailAddresses || []).length)
-    .map((p) => {
-      const titulo = ((p.organizations || [])[0] || {}).title || '';
-      const unidad = titulo.match(/\d+/);
-      return {
-        unidad: unidad ? Number(unidad[0]) : null,
-        mail: p.emailAddresses[0].value,
-      };
-    });
+    personFields: campos,
+  }).responses.map((r) => r.person);
 }

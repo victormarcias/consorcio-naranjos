@@ -15,6 +15,14 @@ function redondear_(valor) {
 const MESES_ = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
+// Primer día del mes con ese número (1 a 12): el más reciente que no sea
+// futuro.
+function mesMasReciente_(nroMes) {
+  const hoy = new Date();
+  return new Date(hoy.getFullYear() - (nroMes > hoy.getMonth() + 1 ? 1 : 0),
+    nroMes - 1, 1);
+}
+
 // Mes y año en palabras, en minúscula.
 function nombreDelMes_(fecha) {
   return MESES_[fecha.getMonth()] + ' ' + fecha.getFullYear();

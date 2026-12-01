@@ -32,6 +32,11 @@ de `clasp` en la máquina no cierra la sesión de este proyecto.
   automatización. El mail sale al contacto de Propietarios cuya unidad
   funcional (número del título de la organización) es la de su fila en la
   planilla.
+- `recibos-expensas/`: el día 5 manda al administrador un PDF A4
+  apaisado con cuatro recibos de expensas A por hoja, uno por unidad que
+  pagó el mes anterior. El nombre es el del contacto de Habitantes con
+  esa unidad (número del título de la organización), o el de la fila de la
+  planilla si no hay uno. El recibo en blanco es `plantilla.png`.
 
 ## Agregar una tarea
 
@@ -64,5 +69,6 @@ de `clasp` en la máquina no cierra la sesión de este proyecto.
 ./test.sh <func>   # por ejemplo calculoUpacp, sobre lo último deployado
 ./test.sh resumenExpensas 11   # resume el mes 11 en vez del anterior
 ./test.sh recordatorioExpensasBTest   # los mails, sin propietarios
+./test.sh recibosExpensas 10,11   # recibos de octubre y noviembre
 ./test.sh all   # todos los mails del mes actual, sin propietarios
 ```
