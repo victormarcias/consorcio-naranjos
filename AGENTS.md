@@ -15,6 +15,7 @@ incluidos los nombres en el código, los mensajes y los commits.
   `scripts/funciones.sh`.
 - `config/`: `deploy.conf` y `credenciales.json`, en el `.gitignore`.
 - `assets/`: las imágenes de los mails y los recibos.
+- `public/`: el favicon y los íconos del proyecto, con su manifest de PWA.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los
   espacios comunes, enviado por mail el día 1 de cada mes, con el
   aguinaldo en junio y diciembre.
