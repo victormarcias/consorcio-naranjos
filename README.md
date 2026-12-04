@@ -20,7 +20,8 @@ de `clasp` en la máquina no cierra la sesión de este proyecto.
 - `Config.gs`: datos privados de cada tarea, en el `.gitignore`, con la
   plantilla `Config.example.gs`.
 - `calculo-upacp/`: sueldo mensual del encargado de limpieza de los espacios
-  comunes según la escala de UPACP, enviado por mail el día 1 de cada mes.
+  comunes según la escala de UPACP, enviado por mail el día 1 de cada mes,
+  con el aguinaldo en junio y diciembre.
 - `resumen-expensas/`: gastos del mes anterior de la planilla de expensas,
   con el bloque del mes en PDF. El día 1 llega por mail a la cuenta del
   consorcio, con el administrador en copia oculta, y queda en un borrador de

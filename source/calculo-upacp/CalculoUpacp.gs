@@ -2,7 +2,10 @@
 // la escala de sueldos mínimos de UPACP: quinta categoría (tareas
 // generales), con retiro, valor hora. Con menos de 24 horas semanales el
 // sueldo se liquida por hora, así que el total del mes es el valor hora
-// por las horas trabajadas en el mes, más el adicional por antigüedad.
+// por las horas trabajadas en el mes, más el adicional por antigüedad. En
+// junio y diciembre se suma el aguinaldo (SAC, Ley 26.844): la mitad de la
+// mejor remuneración mensual del semestre, que es la del mes en curso
+// porque la escala y la antigüedad solo suben.
 // El mail va a la cuenta del consorcio, con CONFIG.systemEmails en copia
 // oculta, y la fecha de ingreso está en CONFIG.calculoUpacp (Config.gs).
 
@@ -25,6 +28,10 @@ const CalculoUpacp = {
   INICIO_ANTIGUEDAD: new Date(2020, 8, 1),
   PORCENTAJE_POR_ANIO: 1,
 
+  // Meses (0 a 11) que llevan aguinaldo, y su porcentaje sobre el sueldo.
+  MESES_CON_SAC: [5, 11],
+  PORCENTAJE_SAC: 50,
+
   enviar() {
     const hoy = new Date();
     const escala = this.leerEscala();
@@ -32,7 +39,10 @@ const CalculoUpacp = {
     const anios = this.aniosDeAntiguedad(hoy);
     const adicional = redondear_(
       basico * anios * this.PORCENTAJE_POR_ANIO / 100);
-    const total = formatearPesos_(redondear_(basico + adicional));
+    const sueldo = redondear_(basico + adicional);
+    const sac = this.MESES_CON_SAC.includes(hoy.getMonth()) ?
+      redondear_(sueldo * this.PORCENTAJE_SAC / 100) : 0;
+    const total = formatearPesos_(redondear_(sueldo + sac));
     const datos = {
       filas: [
         {
@@ -52,6 +62,13 @@ const CalculoUpacp = {
       vigencia: escala.vigencia,
       fuente: this.URL_ESCALA,
     };
+    if (sac) {
+      datos.filas.push({
+        concepto: 'Aguinaldo (SAC)',
+        detalle: this.PORCENTAJE_SAC + '% de $' + formatearPesos_(sueldo),
+        importe: formatearPesos_(sac),
+      });
+    }
     enviarMail_({
       asunto: 'Sueldo de limpieza — ' + etiquetaDelMes_(hoy) + ': $' + total,
       titulo: 'Sueldo de ' + nombreDelMes_(hoy),

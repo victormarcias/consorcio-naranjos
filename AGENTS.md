@@ -13,7 +13,8 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `deploy.sh`, `login.sh` y `test.sh` están en la raíz: deploya, loguea a
   `clasp` y prueba el proyecto. Ver `README.md`.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los
-  espacios comunes, enviado por mail el día 1 de cada mes.
+  espacios comunes, enviado por mail el día 1 de cada mes, con el
+  aguinaldo en junio y diciembre.
 - `source/resumen-expensas/`: gastos del mes anterior de la planilla de
   expensas. El día 1 llega por mail a la cuenta del consorcio y queda en un
   borrador de Gmail para los propietarios, que se manda a mano.
