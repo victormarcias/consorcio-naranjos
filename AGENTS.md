@@ -11,7 +11,10 @@ incluidos los nombres en el código, los mensajes y los commits.
   `.clasp.json` y `Config.gs` están en el `.gitignore`, con sus plantillas
   al lado.
 - `deploy.sh`, `login.sh` y `test.sh` están en la raíz: deploya, loguea a
-  `clasp` y prueba el proyecto. Ver `README.md`.
+  `clasp` y prueba el proyecto. Ver `README.md`. Comparten
+  `scripts/funciones.sh`.
+- `config/`: `deploy.conf` y `credenciales.json`, en el `.gitignore`.
+- `assets/`: las imágenes de los mails y los recibos.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los
   espacios comunes, enviado por mail el día 1 de cada mes, con el
   aguinaldo en junio y diciembre.

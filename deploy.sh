@@ -7,7 +7,7 @@
 # Si no hay .clasp.json, crea el proyecto en la cuenta logueada.
 set -euo pipefail
 
-source "$(dirname "$0")/funciones.sh"
+source "$(dirname "$0")/scripts/funciones.sh"
 
 crear_proyecto() {
   local manifest
@@ -41,8 +41,8 @@ deploy() {
 
   # clasp solo sube .gs y .html: las imágenes van en base64, ver imagen_()
   # en utils/Mail.gs.
-  base64 -i layout/logo.png >layout/Logo.html
-  base64 -i recibos-expensas/plantilla.png \
+  base64 -i "$RAIZ/assets/logo.png" >layout/Logo.html
+  base64 -i "$RAIZ/assets/plantilla.png" \
     >recibos-expensas/Plantilla.html
   echo "▶ Subiendo el proyecto"
   "${CLASP[@]}" push --force

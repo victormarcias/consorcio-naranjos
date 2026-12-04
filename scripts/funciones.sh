@@ -1,6 +1,6 @@
 # Funciones compartidas por deploy.sh y test.sh. Se carga con source.
 
-RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROYECTO="$RAIZ/source"
 # Usuario con nombre propio de clasp: la sesión no se pisa con la de otras
 # cuentas logueadas en la misma máquina.
@@ -13,11 +13,11 @@ fallar() {
 }
 
 leer_conf() {
-  [[ -f "$RAIZ/deploy.conf" ]] ||
-    fallar "Falta deploy.conf: copiá deploy.example.conf."
+  [[ -f "$RAIZ/config/deploy.conf" ]] ||
+    fallar "Falta config/deploy.conf: copiá config/deploy.example.conf."
   # shellcheck source=/dev/null
-  source "$RAIZ/deploy.conf"
-  [[ -n "${CUENTA:-}" ]] || fallar "Falta CUENTA en deploy.conf."
+  source "$RAIZ/config/deploy.conf"
+  [[ -n "${CUENTA:-}" ]] || fallar "Falta CUENTA en config/deploy.conf."
 }
 
 usuario_de_clasp() {
@@ -48,8 +48,8 @@ correr() {
         "./deploy.sh --login y aceptá todos."
     fi
     fallar "No se pudo correr $funcion. La primera vez, el proyecto tiene" \
-      "que usar el proyecto de Google Cloud de credenciales.json: ver" \
-      "README.md."
+      "que usar el proyecto de Google Cloud de config/credenciales.json:" \
+      "ver README.md."
   fi
   echo "$salida"
 }

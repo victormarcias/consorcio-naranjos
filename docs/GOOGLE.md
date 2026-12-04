@@ -1,7 +1,7 @@
 # Configuración en Google
 
 Pasos en Google para que `deploy.sh` y `test.sh` funcionen, con las páginas
-donde se hace cada uno. Todo se hace con la cuenta de `deploy.conf`, la
+donde se hace cada uno. Todo se hace con la cuenta de `config/deploy.conf`, la
 dueña del proyecto. Los pasos se hacen una vez; en cada página se puede
 volver a revisar el estado.
 
@@ -48,7 +48,7 @@ Configurarla como **Externa**, en modo de prueba, y agregar la cuenta como
 ## 5. Cliente OAuth
 
 Crear un cliente OAuth de tipo **App de escritorio** y descargar su JSON
-como `credenciales.json` (está en el `.gitignore`).
+como `config/credenciales.json` (está en el `.gitignore`).
 
 - <https://console.cloud.google.com/auth/clients>
 

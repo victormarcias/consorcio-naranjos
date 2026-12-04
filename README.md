@@ -3,17 +3,19 @@
 Automatizaciones del consorcio, en un solo proyecto de Google Apps Script
 (`source/`). `deploy.sh` lo sube con `clasp` e instala los triggers, sin
 pasos en el editor, y `test.sh` corre una función para probarla. Las dos
-usan `funciones.sh`, y `login.sh` loguea a `clasp`. Todos los comandos de
-`clasp` van con el usuario `consorcio-naranjos`, así que loguear otra cuenta
-de `clasp` en la máquina no cierra la sesión de este proyecto.
+usan `scripts/funciones.sh`, y `login.sh` loguea a `clasp`. Todos los
+comandos de `clasp` van con el usuario `consorcio-naranjos`, así que
+loguear otra cuenta de `clasp` en la máquina no cierra la sesión de este
+proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
+`assets/` las imágenes que `deploy.sh` pasa a base64 dentro de `source/`.
 
 ## Estructura de `source/`
 
 - `utils/`: lo que comparten las tareas. `Tareas.gs` registra las tareas e
   instala sus triggers con `configurar()`; `Mail.gs` manda los mails o
   deja borradores; `Formato.gs` tiene los formatos de pesos y fechas.
-- `layout/`: `Layout.html` es la tarjeta de todos los mails, y `logo.png`
-  es el logo de la firma de los borradores.
+- `layout/`: `Layout.html` es la tarjeta de todos los mails, y
+  `Logo.html` es `assets/logo.png`, el logo de la firma de los borradores.
 - `<tarea>/`: una carpeta por tarea, con su lógica en un objeto propio
   (todos los archivos comparten el scope global) y el contenido de su mail
   en `Contenido.html`.
@@ -38,7 +40,7 @@ de `clasp` en la máquina no cierra la sesión de este proyecto.
   pagó el mes anterior, y lo guarda en la carpeta de recibos de Drive. El
   nombre es el del contacto de Habitantes con esa unidad (número del
   título de la organización), o el de la fila de la planilla si no hay
-  uno. El recibo en blanco es `plantilla.png`.
+  uno. El recibo en blanco es `assets/plantilla.png`.
 
 ## Agregar una tarea
 
@@ -53,11 +55,12 @@ de `clasp` en la máquina no cierra la sesión de este proyecto.
 
 ## Preparación, una vez
 
-1. Copiar `deploy.example.conf` a `deploy.conf` con la cuenta de Google
-   dueña del proyecto, y `source/Config.example.gs` a `source/Config.gs`.
-2. Seguir los pasos de [GOOGLE.md](GOOGLE.md): Apps Script API, proyecto de
-   Google Cloud, cliente OAuth en `credenciales.json`, login de clasp y
-   asociación del script al proyecto de Cloud.
+1. Copiar `config/deploy.example.conf` a `config/deploy.conf` con la
+   cuenta de Google dueña del proyecto, y `source/Config.example.gs` a
+   `source/Config.gs`.
+2. Seguir los pasos de [GOOGLE.md](docs/GOOGLE.md): Apps Script API,
+   proyecto de Google Cloud, cliente OAuth en `config/credenciales.json`,
+   login de clasp y asociación del script al proyecto de Cloud.
 
 ## Deploy
 

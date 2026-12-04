@@ -8,7 +8,7 @@
 #                              mandar nada a los propietarios
 set -euo pipefail
 
-source "$(dirname "$0")/funciones.sh"
+source "$(dirname "$0")/scripts/funciones.sh"
 
 [[ $# -ge 1 && $# -le 2 && "$1" != -* ]] || {
   sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'

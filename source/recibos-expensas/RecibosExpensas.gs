@@ -9,8 +9,8 @@
 // si la unidad no tiene habitante; lo pagado de expensas A; el recargo de
 // la columna Recargos; la suma de los dos; el mes, y la fecha del día.
 //
-// El fondo es plantilla.png, el recibo en blanco, que deploy.sh sube en
-// base64 como Plantilla.html. Los datos se escriben encima, en las
+// El fondo es assets/plantilla.png, el recibo en blanco, que deploy.sh
+// sube en base64 como Plantilla.html. Los datos se escriben encima, en las
 // posiciones de CAMPOS.
 
 // Punto de entrada del trigger, que hace los recibos del mes anterior. A

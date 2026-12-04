@@ -1,7 +1,7 @@
 .clasp.json
 Config.gs
-deploy.conf
-credenciales.json
+config/deploy.conf
+config/credenciales.json
 .gas-sync/
 source/layout/Logo.html
 jsconfig.json
