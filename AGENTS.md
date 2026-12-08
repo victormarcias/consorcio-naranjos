@@ -22,8 +22,9 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `source/resumen-expensas/`: gastos del mes anterior de la planilla de
   expensas. El día 1 llega por mail a la cuenta del consorcio y queda en un
   borrador de Gmail para los propietarios, que se manda a mano.
-- `source/recordatorio-expensas-b/`: el día 25, recordatorio por mail a
-  quienes no pagaron las expensas B del mes.
+- `source/recordatorio-expensas/`: recordatorios por mail de las expensas
+  sin pagar: las A al habitante el día 10 y el último del mes, con
+  sus recargos, y las B al propietario el día 20.
 - `source/recibos-expensas/`: el día 5, recibos de expensas A del mes
   anterior, cuatro por hoja en un PDF, por mail al administrador.
 

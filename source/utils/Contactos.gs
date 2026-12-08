@@ -10,14 +10,15 @@ function contactosPropietarios_() {
 
 // Contactos de la etiqueta de habitantes (CONFIG.recibosExpensas
 // .grupoContactos) con unidad funcional, que es el número del título de la
-// organización del contacto, y su nombre. Quien comparte la unidad con otro
-// habitante no tiene título y queda afuera.
+// organización del contacto, su nombre y su primer mail, si tiene. Quien
+// comparte la unidad con otro habitante no tiene título y queda afuera.
 function contactosHabitantes_() {
   return contactosDeEtiqueta_(CONFIG.recibosExpensas.grupoContactos,
-    'names,organizations')
+    'names,emailAddresses,organizations')
     .map((p) => ({
       unidad: unidad_(p),
       nombre: ((p.names || [])[0] || {}).displayName || '',
+      mail: ((p.emailAddresses || [])[0] || {}).value || null,
     }))
     .filter((c) => c.unidad);
 }

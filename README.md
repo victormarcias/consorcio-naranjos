@@ -29,12 +29,13 @@ proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
   consorcio, con el administrador en copia oculta, y queda en un borrador de
   Gmail con los propietarios en copia oculta, para mandarlo después de
   revisarlo. Si la planilla está incompleta, manda un aviso.
-- `recordatorio-expensas-b/`: el día 25 manda un mail a cada propietario
-  que no pagó las expensas B del mes, con lo que le falta este mes y su
-  deuda total. Lleva copia oculta al administrador y a quien mantiene la
-  automatización. El mail sale al contacto de Propietarios cuya unidad
-  funcional (número del título de la organización) es la de su fila en la
-  planilla.
+- `recordatorio-expensas/`: avisa por mail las expensas del mes que faltan
+  pagar. Las A vencen el día 10 y van al contacto de Habitantes de la
+  unidad, si tiene mail: el día 10 temprano, antes del 20% de recargo, y el
+  último día del mes, con el importe que corresponde desde el mes siguiente
+  con el 50%. Las B van el día 20 al contacto de Propietarios. La unidad
+  funcional es el número del título de la organización del contacto. Lleva
+  copia oculta al administrador y a quien mantiene la automatización.
 - `recibos-expensas/`: el día 5 manda al administrador un PDF A4
   apaisado con cuatro recibos de expensas A por hoja, uno por unidad que
   pagó el mes anterior, y lo guarda en la carpeta de recibos de Drive. El
@@ -73,7 +74,8 @@ proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
 ```sh
 ./test.sh <func>   # por ejemplo calculoUpacp, sobre lo último deployado
 ./test.sh resumenExpensas 11   # resume el mes 11 en vez del anterior
-./test.sh recordatorioExpensasBTest   # los mails, sin propietarios
+./test.sh recordatorioExpensasATest   # avisos de las A, solo de prueba
+./test.sh recordatorioExpensasBTest   # avisos de las B, solo de prueba
 ./test.sh recibosExpensas 10,11   # recibos de octubre y noviembre
 ./test.sh all   # todos los mails del mes actual, sin propietarios
 ```

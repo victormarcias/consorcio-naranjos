@@ -20,6 +20,7 @@ cd "$PROYECTO"
 if [[ "$1" == all ]]; then
   correr calculoUpacp
   correr resumenExpensas "$((10#$(date +%m))),true"
+  correr recordatorioExpensasATest
   correr recordatorioExpensasBTest
 else
   correr "$1" "${2:-}"
