@@ -22,11 +22,16 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `source/resumen-expensas/`: gastos del mes anterior de la planilla de
   expensas. El día 1 llega por mail a la cuenta del consorcio y queda en un
   borrador de Gmail para los propietarios, que se manda a mano.
-- `source/recordatorio-expensas/`: recordatorios por mail de las expensas
-  sin pagar: las A al habitante el día 10 y el último del mes, con
-  sus recargos, y las B al propietario el día 20.
+- `source/recordatorio-expensas-a/`: recordatorio por mail de las expensas
+  A sin pagar, al habitante, el día del vencimiento y el último del mes,
+  con sus recargos.
+- `source/recordatorio-expensas-b/`: una vez por mes, recordatorio por mail de las
+  expensas B sin pagar, al propietario.
 - `source/recibos-expensas/`: el día 5, recibos de expensas A del mes
   anterior, cuatro por hoja en un PDF, por mail al administrador.
+
+Los valores que se ajustan (días, horas, montos, porcentajes, columnas de la
+planilla) van al principio de cada script, en "Valores a ajustar".
 
 Todo mail automático lleva copia oculta a `CONFIG.systemEmails`, las
 cuentas que supervisan los mails: el administrador y quien mantiene la

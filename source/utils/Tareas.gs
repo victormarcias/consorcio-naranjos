@@ -5,7 +5,8 @@
 // en orden y los objetos de cada tarea todavía no existen en este punto.
 function tareas_() {
   return [CalculoUpacp, ResumenExpensas,
-    ...RecordatorioExpensas.tareas(), RecibosExpensas];
+    ...RecordatorioExpensasA.tareas(), RecordatorioExpensasB,
+    RecibosExpensas];
 }
 
 // La corre deploy.sh después de cada push: borra los triggers del proyecto

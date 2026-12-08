@@ -1,3 +1,17 @@
+// ================ VALORES A AJUSTAR ================
+const DIA_AVISO_SUELDO = 1;
+const HORA_AVISO_SUELDO = 9;
+const HORAS_MENSUALES = 32;
+const URL_ESCALA = 'https://upacp.org.ar/sueldos/';
+const CATEGORIA = 'Quinta categoría (tareas generales), con retiro';
+const CATEGORIA_EN_LA_ESCALA = 'QUINTA CATEGORIA';
+// La antigüedad no cuenta antes de esta fecha (los meses van de 0 a 11).
+const INICIO_ANTIGUEDAD = new Date(2020, 8, 1);
+const PORCENTAJE_POR_ANIO = 1;
+const MESES_CON_SAC = [5, 11]; // junio y diciembre
+const PORCENTAJE_SAC = 50;
+// ===================================================
+
 // Sueldo mensual del encargado de limpieza de los espacios comunes, según
 // la escala de sueldos mínimos de UPACP: quinta categoría (tareas
 // generales), con retiro, valor hora. Con menos de 24 horas semanales el
@@ -11,66 +25,59 @@
 
 // Punto de entrada del trigger.
 function calculoUpacp() {
-  CalculoUpacp.enviar();
+  CalculoUpacp.enviar(false);
+}
+
+// Prueba: el mismo mail, solo a CONFIG.testEmail.
+function calculoUpacpTest() {
+  CalculoUpacp.enviar(true);
 }
 
 const CalculoUpacp = {
   funcion: 'calculoUpacp',
-  programar: (trigger) => trigger.onMonthDay(1).atHour(9),
+  programar: (trigger) =>
+    trigger.onMonthDay(DIA_AVISO_SUELDO).atHour(HORA_AVISO_SUELDO),
 
-  URL_ESCALA: 'https://upacp.org.ar/sueldos/',
-  HORAS_MENSUALES: 32,
-  CATEGORIA: 'Quinta categoría (tareas generales), con retiro',
-
-  // Adicional por antigüedad: 1% por año completo, contado desde la fecha
-  // de ingreso pero nunca antes del inicio fijado por la resolución de
-  // UPACP.
-  INICIO_ANTIGUEDAD: new Date(2020, 8, 1),
-  PORCENTAJE_POR_ANIO: 1,
-
-  // Meses (0 a 11) que llevan aguinaldo, y su porcentaje sobre el sueldo.
-  MESES_CON_SAC: [5, 11],
-  PORCENTAJE_SAC: 50,
-
-  enviar() {
+  enviar(prueba) {
     const hoy = new Date();
     const escala = this.leerEscala();
-    const basico = redondear_(escala.valorHora * this.HORAS_MENSUALES);
+    const basico = redondear_(escala.valorHora * HORAS_MENSUALES);
     const anios = this.aniosDeAntiguedad(hoy);
     const adicional = redondear_(
-      basico * anios * this.PORCENTAJE_POR_ANIO / 100);
+      basico * anios * PORCENTAJE_POR_ANIO / 100);
     const sueldo = redondear_(basico + adicional);
-    const sac = this.MESES_CON_SAC.includes(hoy.getMonth()) ?
-      redondear_(sueldo * this.PORCENTAJE_SAC / 100) : 0;
+    const sac = MESES_CON_SAC.includes(hoy.getMonth()) ?
+      redondear_(sueldo * PORCENTAJE_SAC / 100) : 0;
     const total = formatearPesos_(redondear_(sueldo + sac));
     const datos = {
       filas: [
         {
           concepto: 'Básico',
-          detalle: this.HORAS_MENSUALES + ' h × $' +
+          detalle: HORAS_MENSUALES + ' h × $' +
             formatearPesos_(escala.valorHora),
           importe: formatearPesos_(basico),
         },
         {
           concepto: 'Antigüedad',
-          detalle: anios + ' años × ' + this.PORCENTAJE_POR_ANIO + '%',
+          detalle: anios + ' años × ' + PORCENTAJE_POR_ANIO + '%',
           importe: formatearPesos_(adicional),
         },
       ],
       total: total,
-      categoria: this.CATEGORIA,
+      categoria: CATEGORIA,
       vigencia: escala.vigencia,
-      fuente: this.URL_ESCALA,
+      fuente: URL_ESCALA,
     };
     if (sac) {
       datos.filas.push({
         concepto: 'Aguinaldo (SAC)',
-        detalle: this.PORCENTAJE_SAC + '% de $' + formatearPesos_(sueldo),
+        detalle: PORCENTAJE_SAC + '% de $' + formatearPesos_(sueldo),
         importe: formatearPesos_(sac),
       });
     }
     enviarMail_({
-      asunto: 'Sueldo de limpieza — ' + etiquetaDelMes_(hoy) + ': $' + total,
+      prueba: prueba,
+      asunto: (prueba ? 'Prueba: ' : '') + 'Sueldo de limpieza — ' + etiquetaDelMes_(hoy) + ': $' + total,
       titulo: 'Sueldo de ' + nombreDelMes_(hoy),
       plantilla: 'calculo-upacp/Contenido',
       datos: datos,
@@ -96,17 +103,17 @@ const CalculoUpacp = {
   // Lee el bloque de la quinta categoría y devuelve su primer valor hora,
   // que es la columna "con retiro", junto con la vigencia de la escala.
   leerEscala() {
-    const html = UrlFetchApp.fetch(this.URL_ESCALA).getContentText();
+    const html = UrlFetchApp.fetch(URL_ESCALA).getContentText();
     const texto = htmlATexto_(html);
 
-    const inicio = texto.indexOf('QUINTA CATEGORIA');
+    const inicio = texto.indexOf(CATEGORIA_EN_LA_ESCALA);
     if (inicio < 0) {
       throw new Error('No se encontró la quinta categoría en ' +
-        this.URL_ESCALA);
+        URL_ESCALA);
     }
     const valor = texto.slice(inicio).match(/Hora:?\s*\$\s*([\d.,]+)/i);
     if (!valor) {
-      throw new Error('No se encontró el valor hora en ' + this.URL_ESCALA);
+      throw new Error('No se encontró el valor hora en ' + URL_ESCALA);
     }
 
     const vigencia = texto.match(/A PARTIR DEL[^\n|]*?\d{4}/i);
@@ -121,8 +128,8 @@ const CalculoUpacp = {
     const [anio, mes, dia] = CONFIG.calculoUpacp.fechaDeIngreso
       .split('-').map(Number);
     const ingreso = new Date(anio, mes - 1, dia);
-    const inicio = ingreso > this.INICIO_ANTIGUEDAD ?
-      ingreso : this.INICIO_ANTIGUEDAD;
+    const inicio = ingreso > INICIO_ANTIGUEDAD ?
+      ingreso : INICIO_ANTIGUEDAD;
 
     let anios = fecha.getFullYear() - inicio.getFullYear();
     const cumplioEsteAnio = fecha.getMonth() > inicio.getMonth() ||

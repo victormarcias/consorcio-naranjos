@@ -1,3 +1,14 @@
+// ================ VALORES A AJUSTAR ================
+const DIA_RESUMEN = 1;
+const HORA_RESUMEN = 9;
+// Columnas de la planilla, contadas desde 0.
+const COLUMNA_EXPENSAS_A = 4;
+const COLUMNA_EXPENSAS_B = 5;
+const COLUMNA_SALDO = 6;
+// Cuántas columnas van al PDF, desde la A.
+const COLUMNAS_PDF = 7;
+// ===================================================
+
 // Resumen mensual de expensas para los propietarios: deja un borrador en
 // Gmail con los gastos del mes anterior, separados en expensas A y B, y el
 // bloque del mes de la planilla seguido del documento de novedades, unidos
@@ -19,31 +30,29 @@
 // La planilla y la etiqueta de Contactos están en CONFIG.resumenExpensas
 // (Config.gs).
 
-// Punto de entrada del trigger, que resume el mes anterior. Para probar, el
-// número de mes (1 a 12) resume ese mes: el más reciente que no sea futuro,
-// y con adminPreview en true no crea el borrador.
-function resumenExpensas(nroMes, adminPreview) {
-  ResumenExpensas.crear(typeof nroMes === 'number' ? nroMes : null,
-    adminPreview === true);
+// Punto de entrada del trigger, que resume el mes anterior. A mano, el
+// número de mes (1 a 12) resume ese mes: el más reciente que no sea futuro.
+function resumenExpensas(nroMes) {
+  ResumenExpensas.crear(typeof nroMes === 'number' ? nroMes : null, false);
+}
+
+// Prueba: el resumen solo a CONFIG.testEmail, sin borrador y sin guardar el
+// PDF en Drive.
+function resumenExpensasTest(nroMes) {
+  ResumenExpensas.crear(typeof nroMes === 'number' ? nroMes : null, true);
 }
 
 const ResumenExpensas = {
   funcion: 'resumenExpensas',
-  programar: (trigger) => trigger.onMonthDay(1).atHour(9),
+  programar: (trigger) =>
+    trigger.onMonthDay(DIA_RESUMEN).atHour(HORA_RESUMEN),
 
   // Columnas de la planilla, contadas desde 0.
   COLUMNAS: [
-    {titulo: 'Expensas A', indice: 4},
-    {titulo: 'Expensas B', indice: 5},
+    {titulo: 'Expensas A', indice: COLUMNA_EXPENSAS_A},
+    {titulo: 'Expensas B', indice: COLUMNA_EXPENSAS_B},
   ],
-  COLUMNA_SALDO: 6,
-  // Columnas que van al PDF, de la A a la Saldo. Las de balance que siguen
-  // solo sirven para los totales anuales.
-  COLUMNAS_PDF: 7,
-
-  // Con adminPreview no crea el borrador: guarda el PDF en Drive y manda la
-  // vista previa al administrador.
-  crear(nroMes, adminPreview) {
+  crear(nroMes, prueba) {
     const hoy = new Date();
     const mes = nroMes ? mesMasReciente_(nroMes) :
       new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
@@ -54,12 +63,12 @@ const ResumenExpensas = {
         MESES_[mes.getMonth()]);
     } catch (error) {
       if (!error.faltanDatos) throw error;
-      return this.avisar(mes, error.message);
+      return this.avisar(mes, error.message, prueba);
     }
     const indiceA = this.COLUMNAS[0].indice;
     if (!(Number(bloque.filas[bloque.subtotalGastos][indiceA]) > 0)) {
       return this.avisar(mes, 'Los gastos de expensas A de ' +
-        MESES_[mes.getMonth()] + ' están en cero.');
+        MESES_[mes.getMonth()] + ' están en cero.', prueba);
     }
     const datos = {
       mes: MESES_[mes.getMonth()] + ' de ' + mes.getFullYear(),
@@ -71,7 +80,7 @@ const ResumenExpensas = {
       capitalizar_(nombreDelMes_(mes));
     const nombrePdf = 'RESUMEN DE EXPENSAS - ' + Utilities.formatDate(mes,
       Session.getScriptTimeZone(), 'yyyy.MM') + '.pdf';
-    const cco = adminPreview ? [] : this.leerCco();
+    const cco = prueba ? [] : this.leerCco();
     unirPdfs_([
       this.exportarPdf(id, bloque),
       this.exportarNovedades(CONFIG.resumenExpensas.idNewsletterDoc),
@@ -84,16 +93,18 @@ const ResumenExpensas = {
         datos: datos,
         adjuntos: [pdf],
       };
-      this.guardarEnDrive(pdf);
       enviarMail_(Object.assign({}, mail, {
-        asunto: 'Vista previa: ' + asunto,
+        asunto: (prueba ? 'Prueba: ' : 'Vista previa: ') + asunto,
+        prueba: prueba,
       }));
-      if (!adminPreview) {
+      if (!prueba) {
+        this.guardarEnDrive(pdf);
         crearBorrador_(Object.assign({}, mail, {cco: cco}));
       }
     }).catch((error) => {
       console.error(error);
-      this.avisar(mes, 'No se pudo armar el borrador: ' + error.message);
+      this.avisar(mes, 'No se pudo armar el borrador: ' + error.message,
+        prueba);
     });
   },
 
@@ -108,13 +119,14 @@ const ResumenExpensas = {
   },
 
   // Aviso al administrador de que la planilla está incompleta.
-  avisar(mes, motivo) {
+  avisar(mes, motivo, prueba) {
     const titulo = 'Faltan datos de ' + nombreDelMes_(mes);
     const url = 'https://docs.google.com/spreadsheets/d/' +
       CONFIG.resumenExpensas.idPlanilla + '/edit';
     const pasos = 'Cuando esté completa, correr resumenExpensas a mano.';
     enviarMail_({
-      asunto: 'Expensas — ' + etiquetaDelMes_(mes) + ': faltan datos',
+      prueba: prueba,
+      asunto: (prueba ? 'Prueba: ' : '') + 'Expensas — ' + etiquetaDelMes_(mes) + ': faltan datos',
       titulo: titulo,
       plantilla: 'resumen-expensas/Aviso',
       datos: {motivo: motivo, url: url, pasos: pasos},
@@ -163,7 +175,7 @@ const ResumenExpensas = {
   // Total adeudado y unidades con saldo mayor a cero, con el número entre
   // paréntesis del principio de la columna A. Null si nadie debe.
   morosidad(bloque) {
-    const saldo = (fila) => Number(fila[this.COLUMNA_SALDO]) || 0;
+    const saldo = (fila) => Number(fila[COLUMNA_SALDO]) || 0;
     const unidades = bloque.filas
       .slice(bloque.inicio + 1, bloque.subtotal)
       .filter((f) => saldo(f) > 0)
@@ -210,7 +222,7 @@ const ResumenExpensas = {
       r1: bloque.inicio,
       r2: bloque.saldoTotal + 1,
       c1: 0,
-      c2: this.COLUMNAS_PDF,
+      c2: COLUMNAS_PDF,
       fzr: true,
       portrait: true,
       fitw: true,

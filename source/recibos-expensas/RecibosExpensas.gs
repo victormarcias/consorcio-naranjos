@@ -1,3 +1,32 @@
+// ================ VALORES A AJUSTAR ================
+const DIA_RECIBOS = 5;
+const HORA_RECIBOS = 9;
+// Columna Recargos de la planilla, contada desde 0.
+const COLUMNA_RECARGOS = 3;
+// A4 apaisado, en puntos, con los recibos centrados en una grilla de dos
+// por dos. Cada recibo tiene alrededor una línea de corte punteada, a
+// margenCorte de la imagen, y separacion entre las líneas de corte.
+const HOJA = {
+  ancho: 841.89,
+  alto: 595.28,
+  anchoRecibo: 311.6,
+  margenCorte: 2,
+  separacion: 30,
+};
+// Inicio de la línea de base de cada dato, en píxeles de plantilla.png
+// desde arriba a la izquierda, y tamaño de letra en píxeles.
+const CAMPOS = [
+  {campo: 'fecha', x: 1115, y: 260},
+  {campo: 'nombre', x: 400, y: 422},
+  {campo: 'unidad', x: 1265, y: 422},
+  {campo: 'suma', x: 400, y: 474},
+  {campo: 'expensas', x: 410, y: 575},
+  {campo: 'mes', x: 760, y: 575},
+  {campo: 'recargo', x: 410, y: 625},
+];
+const LETRA = 44;
+// ===================================================
+
 // Recibos de expensas A de uno o más meses, en un PDF A4 apaisado por mes
 // con cuatro recibos por hoja. Los PDF llegan en un mail a
 // CONFIG.recibosExpensas.para y se guardan en la carpeta de Drive de
@@ -18,41 +47,21 @@
 // sea futuro.
 function recibosExpensas(...nrosMes) {
   return RecibosExpensas.crear(
-    nrosMes.filter((n) => typeof n === 'number'));
+    nrosMes.filter((n) => typeof n === 'number'), false);
+}
+
+// Prueba: el mismo mail, solo a CONFIG.testEmail y sin guardar en Drive.
+function recibosExpensasTest(...nrosMes) {
+  return RecibosExpensas.crear(
+    nrosMes.filter((n) => typeof n === 'number'), true);
 }
 
 const RecibosExpensas = {
   funcion: 'recibosExpensas',
-  programar: (trigger) => trigger.onMonthDay(5).atHour(9),
+  programar: (trigger) =>
+    trigger.onMonthDay(DIA_RECIBOS).atHour(HORA_RECIBOS),
 
-  // Columna Recargos de la planilla, contada desde 0.
-  COLUMNA_RECARGOS: 3,
-
-  // A4 apaisado, en puntos, con los recibos centrados en una grilla de dos
-  // por dos. Cada recibo tiene alrededor una línea de corte punteada, a
-  // margenCorte de la imagen, y separacion entre las líneas de corte.
-  HOJA: {
-    ancho: 841.89,
-    alto: 595.28,
-    anchoRecibo: 311.6,
-    margenCorte: 2,
-    separacion: 30,
-  },
-
-  // Inicio de la línea de base de cada dato, en píxeles de plantilla.png
-  // desde arriba a la izquierda, y tamaño de letra en píxeles.
-  CAMPOS: [
-    {campo: 'fecha', x: 1115, y: 260},
-    {campo: 'nombre', x: 400, y: 422},
-    {campo: 'unidad', x: 1265, y: 422},
-    {campo: 'suma', x: 400, y: 474},
-    {campo: 'expensas', x: 410, y: 575},
-    {campo: 'mes', x: 760, y: 575},
-    {campo: 'recargo', x: 410, y: 625},
-  ],
-  LETRA: 44,
-
-  crear(nrosMes) {
+  crear(nrosMes, prueba) {
     const hoy = new Date();
     const meses = nrosMes.length ? nrosMes.map(mesMasReciente_) :
       [new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)];
@@ -79,12 +88,14 @@ const RecibosExpensas = {
       this.armarPdf(m.recibos).then((pdf) => {
         pdf.setName('RECIBOS - ' + Utilities.formatDate(m.mes,
           Session.getScriptTimeZone(), 'yyyy.MM') + '.pdf');
-        this.guardarEnDrive(pdf);
+        if (!prueba) this.guardarEnDrive(pdf);
         return pdf;
       }))).then((pdfs) => {
       enviarMail_({
         para: CONFIG.recibosExpensas.para,
-        asunto: 'Recibos de expensas - ' + nombres,
+        prueba: prueba,
+        asunto: (prueba ? 'Prueba: ' : '') + 'Recibos de expensas - ' +
+          nombres,
         titulo: 'Recibos de expensas',
         plantilla: 'recibos-expensas/Contenido',
         datos: {meses: nombres, cantidad: cantidad},
@@ -116,7 +127,7 @@ const RecibosExpensas = {
         const fila = String(f[0]).match(/^\((\d+)\)\s*(.*)$/);
         const pagado = Number(f[indiceA]) || 0;
         if (!fila || pagado <= 0) return null;
-        const recargo = Number(f[this.COLUMNA_RECARGOS]) || 0;
+        const recargo = Number(f[COLUMNA_RECARGOS]) || 0;
         const pesos = (v) => formatearPesos_(v).replace(/,00$/, '');
         return {
           fecha: fecha,
@@ -137,7 +148,7 @@ const RecibosExpensas = {
     const plantilla = await pdf.embedPng(new Uint8Array(
       imagen_('recibos-expensas/Plantilla', 'plantilla.png').getBytes()));
     const fuente = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
-    const {ancho, alto, anchoRecibo, margenCorte, separacion} = this.HOJA;
+    const {ancho, alto, anchoRecibo, margenCorte, separacion} = HOJA;
     const escala = anchoRecibo / plantilla.width;
     const altoRecibo = plantilla.height * escala;
     const pasoX = anchoRecibo + 2 * margenCorte + separacion;
@@ -164,11 +175,11 @@ const RecibosExpensas = {
         width: anchoRecibo,
         height: altoRecibo,
       });
-      this.CAMPOS.forEach((c) => {
+      CAMPOS.forEach((c) => {
         pagina.drawText(recibo[c.campo], {
           x: x + c.x * escala,
           y: techo - c.y * escala,
-          size: this.LETRA * escala,
+          size: LETRA * escala,
           font: fuente,
         });
       });

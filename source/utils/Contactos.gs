@@ -1,3 +1,9 @@
+// ================ VALORES A AJUSTAR ================
+// Google permite pedir hasta 200 contactos de una vez.
+const MAX_CONTACTOS = 100; // contactos que se leen de cada etiqueta
+const MAX_ETIQUETAS = 100; // etiquetas que se leen de Google Contacts
+// ===================================================
+
 // Contactos de la etiqueta de propietarios (CONFIG.resumenExpensas
 // .grupoContactos): el primer mail de cada uno y su unidad funcional, que
 // es el número del título de la organización del contacto.
@@ -33,13 +39,13 @@ function unidad_(persona) {
 // Personas de una etiqueta de Google Contacts, con los campos de la People
 // API pedidos.
 function contactosDeEtiqueta_(nombre, campos) {
-  const grupo = (People.ContactGroups.list({pageSize: 1000})
+  const grupo = (People.ContactGroups.list({pageSize: MAX_ETIQUETAS})
     .contactGroups || []).find((g) => g.name === nombre);
   if (!grupo) {
     throw new Error('No está la etiqueta ' + nombre + ' en Contactos.');
   }
   const miembros = People.ContactGroups
-    .get(grupo.resourceName, {maxMembers: 1000})
+    .get(grupo.resourceName, {maxMembers: MAX_CONTACTOS})
     .memberResourceNames || [];
   if (!miembros.length) {
     throw new Error('La etiqueta ' + nombre + ' no tiene contactos.');

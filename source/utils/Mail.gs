@@ -1,3 +1,8 @@
+// ================ VALORES A AJUSTAR ================
+// Cierre del asunto de los avisos a vecinos.
+const FIRMA_ASUNTO = ' - Consorcio Los Naranjos';
+// ===================================================
+
 // Mails de las tareas, con la versión HTML armada sobre layout/Layout.html y
 // una versión en texto plano. Los dos reciben:
 // - asunto, titulo: asunto del mail y título del encabezado.

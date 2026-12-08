@@ -29,19 +29,23 @@ proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
   consorcio, con el administrador en copia oculta, y queda en un borrador de
   Gmail con los propietarios en copia oculta, para mandarlo después de
   revisarlo. Si la planilla está incompleta, manda un aviso.
-- `recordatorio-expensas/`: avisa por mail las expensas del mes que faltan
-  pagar. Las A vencen el día 10 y van al contacto de Habitantes de la
-  unidad, si tiene mail: el día 10 temprano, antes del 20% de recargo, y el
-  último día del mes, con el importe que corresponde desde el mes siguiente
-  con el 50%. Las B van el día 20 al contacto de Propietarios. La unidad
-  funcional es el número del título de la organización del contacto. Lleva
-  copia oculta al administrador y a quien mantiene la automatización.
+- `recordatorio-expensas-a/`: avisa por mail las expensas A que faltan
+  pagar, al contacto de Habitantes de la unidad, si tiene mail: el día del
+  vencimiento, temprano, antes del recargo, y el último día del mes, con el
+  importe que corresponde desde el mes siguiente.
+- `recordatorio-expensas-b/`: una vez por mes manda un mail a cada propietario que
+  no pagó las expensas B del mes, con lo que le falta este mes y su deuda
+  total.
 - `recibos-expensas/`: el día 5 manda al administrador un PDF A4
   apaisado con cuatro recibos de expensas A por hoja, uno por unidad que
   pagó el mes anterior, y lo guarda en la carpeta de recibos de Drive. El
   nombre es el del contacto de Habitantes con esa unidad (número del
   título de la organización), o el de la fila de la planilla si no hay
   uno. El recibo en blanco es `assets/plantilla.png`.
+
+Los días, las horas, los montos, los porcentajes y las columnas de la
+planilla están al principio de cada script, en "Valores a ajustar". Un cambio
+se aplica con `./deploy.sh`.
 
 ## Agregar una tarea
 
@@ -71,11 +75,14 @@ proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
 
 ## Probar
 
+Las funciones que terminan en `Test` mandan los mails solo a
+`CONFIG.testEmail`. Las demás mandan de verdad.
+
 ```sh
-./test.sh <func>   # por ejemplo calculoUpacp, sobre lo último deployado
-./test.sh resumenExpensas 11   # resume el mes 11 en vez del anterior
-./test.sh recordatorioExpensasATest   # avisos de las A, solo de prueba
-./test.sh recordatorioExpensasBTest   # avisos de las B, solo de prueba
-./test.sh recibosExpensas 10,11   # recibos de octubre y noviembre
-./test.sh all   # todos los mails del mes actual, sin propietarios
+./test.sh all   # todos los mails del mes actual, de prueba
+./test.sh calculoUpacpTest
+./test.sh resumenExpensasTest 11   # el mes 11 en vez del anterior
+./test.sh recordatorioExpensasATest
+./test.sh recordatorioExpensasBTest
+./test.sh recibosExpensasTest 10,11   # recibos de octubre y noviembre
 ```

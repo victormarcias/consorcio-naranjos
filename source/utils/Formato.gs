@@ -1,3 +1,8 @@
+// ================ VALORES A AJUSTAR ================
+const MESES_ = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+// ===================================================
+
 // Formato argentino: punto para miles, coma para decimales.
 function leerPesos_(valor) {
   return Number(valor.replace(/\./g, '').replace(',', '.'));
@@ -11,9 +16,6 @@ function formatearPesos_(valor) {
 function redondear_(valor) {
   return Math.round(valor * 100) / 100;
 }
-
-const MESES_ = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 // Primer día del mes con ese número (1 a 12): el más reciente que no sea
 // futuro.

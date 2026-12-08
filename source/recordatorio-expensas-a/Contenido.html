@@ -1,12 +1,12 @@
 <!-- Filas de la tarjeta de layout/Layout.html para el recordatorio de
-     expensas. -->
+     expensas A. -->
 <tr>
   <td style="padding:24px 20px 8px;font-size:15px;line-height:1.5;">
-    <?= datos.saludo ?>
+    Estimado/a
     <?= datos.nombre ?>,
     <div style="margin-top:12px;">
       Le escribimos para avisarle que todavía no vemos registrado el pago
-      completo de las expensas <?= datos.tipo ?> de <?= datos.mes ?>.
+      completo de las expensas ordinarias de <?= datos.mes ?>.
       <? if (datos.vencimiento) { ?>
       <?= datos.vencimiento ?>
       <? } ?>
