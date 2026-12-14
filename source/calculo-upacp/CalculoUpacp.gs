@@ -77,7 +77,8 @@ const CalculoUpacp = {
     }
     enviarMail_({
       prueba: prueba,
-      asunto: (prueba ? 'Prueba: ' : '') + 'Sueldo de limpieza — ' + etiquetaDelMes_(hoy) + ': $' + total,
+      asunto: (prueba ? 'Prueba: ' : '') + 'Sueldo de limpieza — ' +
+        etiquetaDelMes_(hoy) + ': $' + total,
       titulo: 'Sueldo de ' + nombreDelMes_(hoy),
       plantilla: 'calculo-upacp/Contenido',
       datos: datos,
