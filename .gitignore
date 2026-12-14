@@ -2,6 +2,8 @@
 Config.gs
 config/deploy.conf
 config/credenciales.json
+/admin/
+/.claude
 .gas-sync/
 source/layout/Logo.html
 jsconfig.json
