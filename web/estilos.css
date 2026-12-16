@@ -1,5 +1,6 @@
 /* Estilos compartidos de la web. Cada página elige su paleta con una clase
-   en <body>: sin clase es la del consorcio, "propes" la de propietarios. */
+   en <body>: sin clase es la del consorcio, "propietarios" la de
+   propietarios. */
 :root {
   color-scheme: light;
   --color: #2e7d32;
@@ -7,7 +8,7 @@
   --acento: #e07b1a;
   --sombra: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
-.propes {
+.propietarios {
   --color: #5b3a1e;
   --fondo: #f1e4c6;
   --acento: #8e1b1b;
