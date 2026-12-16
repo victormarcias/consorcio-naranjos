@@ -19,7 +19,7 @@ source "$RAIZ/config/web.conf"
 
 echo "▶ Bajando los contactos útiles"
 planillas="https://docs.google.com/spreadsheets/d"
-curl -fsSL -o "$RAIZ/web/contactos.csv" \
+curl -fsSL -o "$RAIZ/web/inquilinos/contactos.csv" \
   "$planillas/$CONTACTOS_PLANILLA/export?format=csv" ||
   fallar "No se pudo bajar la planilla de contactos: tiene que ser pública."
 

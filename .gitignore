@@ -13,7 +13,7 @@ jsconfig.json
 .vscode/
 .netlify/
 config/web.conf
-web/expensas.html
+web/inquilinos/expensas.html
 web/propietarios/expensas-extraordinarias.html
-web/contactos.csv
+web/inquilinos/contactos.csv
 web/propietarios/servicios.csv

@@ -93,8 +93,9 @@ en "Valores a ajustar". Un cambio se aplica con `./deploy.sh`.
 ## Web
 
 `web/` es la web del consorcio: `index.html` es la home, con el texto de
-expensas y los contactos útiles desplegables y el reglamento de convivencia
-(`reglamento.pdf`). `propietarios/` es la portada de propietarios, con su
+expensas y los contactos útiles desplegables y el reglamento de convivencia;
+esos archivos están en `inquilinos/`.
+`propietarios/` es la portada de propietarios, con su
 logo y su paleta: las cuentas de impuestos y servicios de cada unidad, en
 una grilla, y `propietarios/planos/`, el plano general, con un botón por
 línea (agua, cloaca, pluvial) para verla u ocultarla. Los estilos
@@ -103,9 +104,9 @@ compartidos están en `estilos.css`, donde cada paleta es una clase de
 salen de las clases de `propietarios/planos/plano.svg`, la copia del plano
 del Drive; una línea nueva se suma en `LINEAS`, en
 `propietarios/planos/index.html`. Los textos de expensas son
-`web/expensas.html` y
+`web/inquilinos/expensas.html` y
 `web/propietarios/expensas-extraordinarias.html`, en el `.gitignore`
-(plantilla: `web/expensas.example.html`).
+(plantilla: `web/inquilinos/expensas.example.html`).
 `scripts/sync-docs.sh` baja a
 `web/` la planilla de contactos y la de cuentas de las unidades,
 públicas, cuyos IDs van en `config/web.conf` (plantilla:

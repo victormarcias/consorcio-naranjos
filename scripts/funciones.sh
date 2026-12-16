@@ -59,7 +59,7 @@ correr() {
 
 # Planillas del consorcio que ./scripts/sync-docs.sh baja a web/, en el
 # .gitignore.
-DOCS_WEB=(contactos.csv propietarios/servicios.csv)
+DOCS_WEB=(inquilinos/contactos.csv propietarios/servicios.csv)
 
 # Deja web/ lista para deploy.sh y preview.sh: copia lo que no vive ahí (en
 # el .gitignore) y revisa que estén los textos de expensas y las
@@ -71,10 +71,10 @@ preparar_web() {
 
   # Los textos de expensas se editan a mano, en el .gitignore.
   local archivo
-  for archivo in expensas.html \
+  for archivo in inquilinos/expensas.html \
     propietarios/expensas-extraordinarias.html; do
     [[ -f "$RAIZ/web/$archivo" ]] ||
-      fallar "Falta web/$archivo: copiá web/expensas.example.html."
+      fallar "Falta web/$archivo: copiá web/inquilinos/expensas.example.html."
   done
 
   # Las planillas las baja ./scripts/sync-docs.sh.
