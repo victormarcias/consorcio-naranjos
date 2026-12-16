@@ -43,6 +43,8 @@ function avisarCopiado(boton) {
 // Botón que copia un valor, con "Copiar" o la etiqueta que se le pase. Con
 // glifo, es un ícono chico en vez del texto. Al copiar, confirma: el ícono
 // con un aviso deslizante, y el botón de texto con un salto.
+// La usan las páginas.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function botonCopiar(valor, { glifo = false, etiqueta = "Copiar" } = {}) {
   const reposo = glifo ? "⧉" : etiqueta;
   const boton = document.createElement("button");
@@ -71,6 +73,8 @@ function botonCopiar(valor, { glifo = false, etiqueta = "Copiar" } = {}) {
 }
 
 // Lee un CSV con comillas opcionales y devuelve sus filas.
+// La usan las páginas.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function leerCsv(texto) {
   const filas = [[]];
   let campo = "";
@@ -78,12 +82,14 @@ function leerCsv(texto) {
   for (let i = 0; i < texto.length; i++) {
     const letra = texto[i];
     if (entreComillas) {
-      if (letra === '"' && texto[i + 1] === '"') campo += texto[++i];
-      else if (letra === '"') entreComillas = false;
+      if (letra === "\"" && texto[i + 1] === "\"") campo += texto[++i];
+      else if (letra === "\"") entreComillas = false;
       else campo += letra;
-    } else if (letra === '"') entreComillas = true;
-    else if (letra === ",") (filas.at(-1).push(campo), (campo = ""));
-    else if (letra === "\n") {
+    } else if (letra === "\"") entreComillas = true;
+    else if (letra === ",") {
+      filas.at(-1).push(campo);
+      campo = "";
+    } else if (letra === "\n") {
       filas.at(-1).push(campo.replace(/\r$/, ""));
       filas.push([]);
       campo = "";
@@ -106,12 +112,12 @@ function cerrarDesplegable(desplegable) {
 // Antes de abrir algo, cierra lo demás que esté abierto (desplegables y
 // botones con aria-expanded), salvo lo que lo contiene o está adentro.
 function cerrarDemas(abre) {
-  const abiertos = 'details[open] > summary, button[aria-expanded="true"]';
+  const abiertos = "details[open] > summary, button[aria-expanded=\"true\"]";
   document.querySelectorAll(abiertos).forEach((otro) => {
-    const loContiene =
-      otro.matches("summary") && otro.parentElement.contains(abre);
-    const adentro =
-      abre.matches("summary") && abre.parentElement.contains(otro);
+    const loContiene
+      = otro.matches("summary") && otro.parentElement.contains(abre);
+    const adentro
+      = abre.matches("summary") && abre.parentElement.contains(otro);
     if (!loContiene && !adentro) otro.click();
   });
 }
@@ -134,6 +140,8 @@ function animarDesplegable(desplegable) {
 
 // Llena cada contenedor con data-archivo con la función de armadores que
 // nombra su data-armar, y anima los desplegables de la página.
+// La usan las páginas.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function iniciar(armadores = {}) {
   document.querySelectorAll("details").forEach(animarDesplegable);
   document.querySelectorAll("[data-archivo]").forEach((contenedor) => {

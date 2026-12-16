@@ -1,6 +1,9 @@
+# shellcheck shell=bash
 # Funciones compartidas por los scripts de la raíz. Se carga con source.
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# La usan los scripts que cargan este archivo.
+# shellcheck disable=SC2034
 PROYECTO="$RAIZ/source"
 # Usuario con nombre propio de clasp: la sesión no se pisa con la de otras
 # cuentas logueadas en la misma máquina.
