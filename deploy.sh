@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-# Deploya el proyecto de Apps Script del consorcio (todas las tareas).
+# Deploya el consorcio: el proyecto de Apps Script (todas las tareas) y la
+# web (web/) en Netlify, en <SITIO>.netlify.app.
 #
-#   ./deploy.sh    login (./login.sh), push y configurar(), que instala
-#                  los triggers
+#   ./deploy.sh           las dos cosas
+#   ./deploy.sh script    login (./login.sh), push y configurar(), que
+#                         instala los triggers
+#   ./deploy.sh web       login a Netlify si hace falta y publica la web
 #
-# Si no hay .clasp.json, crea el proyecto en la cuenta logueada.
+# Si no hay .clasp.json, crea el proyecto en la cuenta logueada, y si no
+# existe el sitio de Netlify, lo crea.
 set -euo pipefail
 
+# Valores a ajustar
+SITIO=consorcio-naranjos
+
 source "$(dirname "$0")/scripts/funciones.sh"
+NETLIFY=(npx --yes netlify-cli@27.29.0)
 
 crear_proyecto() {
   local manifest
@@ -31,7 +39,7 @@ asegurar_implementacion() {
   fi
 }
 
-deploy() {
+deploy_script() {
   cd "$PROYECTO"
   [[ -f Config.gs ]] ||
     fallar "Falta source/Config.gs: copiá source/Config.example.gs."
@@ -49,15 +57,50 @@ deploy() {
   asegurar_implementacion
 
   correr configurar
-  echo "✅ Deployado"
+  echo "✅ Apps Script deployado"
+}
+
+asegurar_sitio() {
+  if ! "${NETLIFY[@]}" sites:list --json |
+    node -e '
+      // Sin sitios en la cuenta, la salida viene vacía.
+      const salida = require("fs").readFileSync(0, "utf8").trim();
+      const sitios = JSON.parse(salida || "[]");
+      process.exit(sitios.some(s => s.name === process.argv[1]) ? 0 : 1);
+    ' "$SITIO"; then
+    echo "▶ Creando el sitio $SITIO"
+    "${NETLIFY[@]}" sites:create --name "$SITIO" --disable-linking ||
+      fallar "No se pudo crear $SITIO: el nombre puede estar tomado."
+  fi
+}
+
+deploy_web() {
+  cd "$RAIZ"
+  "${NETLIFY[@]}" login
+  asegurar_sitio
+  preparar_web
+  echo "▶ Publicando web/"
+  "${NETLIFY[@]}" deploy --prod --no-build --dir web --site "$SITIO"
+  echo "✅ Web publicada en https://$SITIO.netlify.app/"
 }
 
 case "${1:-}" in
   -h | --help)
-    sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    ;;
+  script)
+    leer_conf
+    deploy_script
+    ;;
+  web)
+    deploy_web
+    ;;
+  "")
+    leer_conf
+    deploy_script
+    deploy_web
     ;;
   *)
-    leer_conf
-    deploy
+    fallar "Opción desconocida: $1. Ver ./deploy.sh --help."
     ;;
 esac

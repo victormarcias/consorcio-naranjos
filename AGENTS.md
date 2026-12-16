@@ -10,18 +10,18 @@ incluidos los nombres en el código, los mensajes y los commits.
   `source/layout/`.
   `.clasp.json` y `Config.gs` están en el `.gitignore`, con sus plantillas
   al lado.
-- `deploy.sh`, `login.sh` y `test.sh` están en la raíz: deploya, loguea a
-  `clasp` y prueba el proyecto. Ver `README.md`. Comparten
-  `scripts/funciones.sh`.
-- `config/`: `deploy.conf`, `credenciales.json`, `drive.conf` y
-  `drive-tokens.json`, en el `.gitignore`.
+- `deploy.sh`, `login.sh`, `test.sh` y `preview.sh` están en la raíz:
+  deploya el proyecto y la web, loguea a `clasp`, prueba el proyecto y sirve
+  la web en local. Ver `README.md`. Comparten `scripts/funciones.sh`.
+- `config/`: `deploy.conf`, `credenciales.json`, `drive.conf`,
+  `drive-tokens.json` y `web.conf`, en el `.gitignore`.
 - `.mcp.json` y `scripts/drive-mcp.sh`: servidor MCP `drive-consorcio`, que
   lee y escribe el Google Drive del consorcio con su cuenta. Se loguea una
   vez con `scripts/drive-mcp.sh auth`. El agente nunca borra nada en Drive:
   ni archivos, ni carpetas, ni contenido, ni permisos.
 - `assets/`: las imágenes de los mails y los recibos.
 - `web/`: la web del consorcio, con la home y el plano general en
-  `web/planos/`. `web.sh` la publica en Netlify.
+  `web/planos/`. `deploy.sh web` la publica en Netlify.
 - `public/`: el favicon y los íconos del proyecto, con su manifest de PWA.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los
   espacios comunes, enviado por mail el día 1 de cada mes, con el

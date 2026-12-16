@@ -53,3 +53,23 @@ correr() {
   fi
   echo "$salida"
 }
+
+# Copia a web/ lo que no vive ahí, para deploy.sh y preview.sh; las copias
+# están en el .gitignore.
+preparar_web() {
+  # El logo y el favicon salen de assets/ y public/.
+  cp "$RAIZ/assets/logo.png" "$RAIZ/web/logo.png"
+  cp "$RAIZ/public/favicon.png" "$RAIZ/web/favicon.png"
+
+  # Los textos de los docs públicos del consorcio se bajan cada vez.
+  [[ -f "$RAIZ/config/web.conf" ]] ||
+    fallar "Falta config/web.conf: copiá config/web.example.conf."
+  # shellcheck source=/dev/null
+  source "$RAIZ/config/web.conf"
+  [[ -n "${EXPENSAS_DOC:-}" ]] ||
+    fallar "Falta EXPENSAS_DOC en config/web.conf."
+  echo "▶ Bajando el texto de expensas"
+  curl -fsSL -o "$RAIZ/web/expensas.txt" \
+    "https://docs.google.com/document/d/$EXPENSAS_DOC/export?format=txt" ||
+    fallar "No se pudo bajar el doc de expensas: tiene que ser público."
+}

@@ -13,3 +13,5 @@ jsconfig.json
 .netlify/
 web/logo.png
 web/favicon.png
+config/web.conf
+web/expensas.txt

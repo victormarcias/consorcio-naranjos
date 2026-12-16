@@ -1,9 +1,10 @@
 # consorcio-naranjos
 
 Automatizaciones del consorcio, en un solo proyecto de Google Apps Script
-(`source/`). `deploy.sh` lo sube con `clasp` e instala los triggers, sin
-pasos en el editor, y `test.sh` corre una función para probarla. Las dos
-usan `scripts/funciones.sh`, y `login.sh` loguea a `clasp`. Todos los
+(`source/`), y su web en Netlify (`web/`). `deploy.sh` sube el proyecto con
+`clasp` e instala los triggers, sin pasos en el editor, y publica la web;
+`test.sh` corre una función para probarla y `preview.sh` sirve la web en
+local. Usan `scripts/funciones.sh`, y `login.sh` loguea a `clasp`. Todos los
 comandos de `clasp` van con el usuario `consorcio-naranjos`, así que
 loguear otra cuenta de `clasp` en la máquina no cierra la sesión de este
 proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
@@ -74,21 +75,25 @@ se aplica con `./deploy.sh`.
 ## Deploy
 
 ```sh
-./deploy.sh          # push y configurar()
+./deploy.sh          # Apps Script y web
+./deploy.sh script   # solo Apps Script: push y configurar()
+./deploy.sh web      # solo la web, en Netlify
 ```
 
 ## Web
 
-`web/` es la web del consorcio: `index.html` es la home y `planos/` el
-plano general, con un botón por línea (agua, cloaca, pluvial) para verla
-u ocultarla. Las líneas salen de las clases de `planos/plano.svg`, la copia
-del plano del Drive; una línea nueva se suma en `LINEAS`, en
-`planos/index.html`. `web.sh` copia el logo de `assets/` y el favicon de
-`public/` a `web/` y la publica en Netlify; la primera vez loguea y crea el
-sitio.
+`web/` es la web del consorcio: `index.html` es la home, con el texto de
+expensas desplegable, y `planos/` el plano general, con un botón por línea
+(agua, cloaca, pluvial) para verla u ocultarla. Las líneas salen de las clases
+de `planos/plano.svg`, la copia del plano del Drive; una línea nueva se suma
+en `LINEAS`, en `planos/index.html`. `deploy.sh web` la publica en Netlify
+(la primera vez loguea y crea el sitio) y `preview.sh` la sirve en
+http://localhost:8785/. Los dos copian a `web/` el logo de `assets/` y el
+favicon de `public/`, y bajan el texto del doc público de expensas, cuyo ID va
+en `config/web.conf` (plantilla: `config/web.example.conf`).
 
 ```sh
-./web.sh             # publica web/ en Netlify
+./preview.sh         # sirve web/ en local y la abre
 ```
 
 ## Probar
