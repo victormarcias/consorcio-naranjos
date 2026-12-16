@@ -3,7 +3,8 @@
 
 // Datos del comprobante:
 // - tipos: expensas ('A', 'B') cuya cuenta de destino aparece en el texto.
-// - montos: importes distintos, en pesos.
+// - montos: importes distintos, en pesos, con punto de miles y coma
+//   decimal. Otro formato no cuenta.
 // - fecha: la de la transferencia, o la del mail si no se lee una cercana.
 // - operacion: número de operación, o null.
 function leerComprobante_(texto, {cuentasA = [], cuentasB = []}, fechaMail) {
@@ -12,7 +13,7 @@ function leerComprobante_(texto, {cuentasA = [], cuentasB = []}, fechaMail) {
   const nombra = (cuentas) =>
     cuentas.some((c) => c && corrido.includes(compacto(c)));
   const montos = [...texto.matchAll(
-    /\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?/g)]
+    /\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?!\.?\d)(?:,(\d{1,2}))?/g)]
     .map((m) => Number(m[1].replace(/\./g, '') + '.' + (m[2] || '0')))
     .filter((n) => n > 0);
   const operacion = texto.match(new RegExp(
