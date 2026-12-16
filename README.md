@@ -102,12 +102,15 @@ compartidos están en `estilos.css`, donde cada paleta es una clase de
 `<body>`, y el JavaScript compartido en `comun.js`. Las líneas del plano
 salen de las clases de `propietarios/planos/plano.svg`, la copia del plano
 del Drive; una línea nueva se suma en `LINEAS`, en
-`propietarios/planos/index.html`. El texto de expensas es
-`web/expensas.html`, en el `.gitignore` (plantilla:
-`web/expensas.example.html`). `scripts/sync-docs.sh` baja a `web/` la
-planilla de contactos y la de cuentas de las unidades, públicas, cuyos IDs
-van en `config/web.conf` (plantilla: `config/web.example.conf`). La planilla
-de cuentas no tiene datos personales. `deploy.sh web` publica la web en
+`propietarios/planos/index.html`. Los textos de expensas son
+`web/expensas.html` y
+`web/propietarios/expensas-extraordinarias.html`, en el `.gitignore`
+(plantilla: `web/expensas.example.html`).
+`scripts/sync-docs.sh` baja a
+`web/` la planilla de contactos y la de cuentas de las unidades,
+públicas, cuyos IDs van en `config/web.conf` (plantilla:
+`config/web.example.conf`). La planilla de cuentas no tiene datos personales.
+`deploy.sh web` publica la web en
 Netlify (la primera vez loguea y crea el sitio) y `preview.sh` la sirve en
 http://localhost:8785/; los dos copian a `web/` el logo de `assets/` y el
 favicon de `public/`.

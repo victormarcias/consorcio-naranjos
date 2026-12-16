@@ -50,15 +50,6 @@
       // la traen.
       const CARACTERISTICA = "261";
 
-      // Muestra el HTML de las expensas, con un botón para copiar al lado
-      // de cada elemento con data-copiar.
-      function armarExpensas(contenedor, html) {
-        contenedor.innerHTML = html;
-        contenedor.querySelectorAll("[data-copiar]").forEach((dato) => {
-          dato.after(botonCopiar(dato.textContent));
-        });
-      }
-
       // Celular de un contacto en formato internacional, sin "+", o null si
       // no es un celular. Los que vienen sin característica ("15 …") y los
       // que la traen son celulares; los números cortos (emergencias) no.

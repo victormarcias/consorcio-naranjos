@@ -62,19 +62,22 @@ correr() {
 DOCS_WEB=(contactos.csv propietarios/servicios.csv)
 
 # Deja web/ lista para deploy.sh y preview.sh: copia lo que no vive ahí (en
-# el .gitignore) y revisa que estén el texto de expensas y las
+# el .gitignore) y revisa que estén los textos de expensas y las
 # planillas.
 preparar_web() {
   # El logo y el favicon salen de assets/ y public/.
   cp "$RAIZ/assets/logo.png" "$RAIZ/web/logo.png"
   cp "$RAIZ/public/favicon.png" "$RAIZ/web/favicon.png"
 
-  # El texto de expensas se edita a mano, en el .gitignore.
-  [[ -f "$RAIZ/web/expensas.html" ]] ||
-    fallar "Falta web/expensas.html: copiá web/expensas.example.html."
+  # Los textos de expensas se editan a mano, en el .gitignore.
+  local archivo
+  for archivo in expensas.html \
+    propietarios/expensas-extraordinarias.html; do
+    [[ -f "$RAIZ/web/$archivo" ]] ||
+      fallar "Falta web/$archivo: copiá web/expensas.example.html."
+  done
 
   # Las planillas las baja ./scripts/sync-docs.sh.
-  local archivo
   for archivo in "${DOCS_WEB[@]}"; do
     [[ -f "$RAIZ/web/$archivo" ]] ||
       fallar "Falta web/$archivo: corré ./scripts/sync-docs.sh."

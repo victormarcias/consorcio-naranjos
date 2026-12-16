@@ -72,6 +72,17 @@ function botonCopiar(valor, { glifo = false, etiqueta = "Copiar" } = {}) {
   return boton;
 }
 
+// Muestra el HTML de las expensas, con un botón para copiar al lado de cada
+// elemento con data-copiar.
+// La usan las páginas.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function armarExpensas(contenedor, html) {
+  contenedor.innerHTML = html;
+  contenedor.querySelectorAll("[data-copiar]").forEach((dato) => {
+    dato.after(botonCopiar(dato.textContent));
+  });
+}
+
 // Lee un CSV con comillas opcionales y devuelve sus filas.
 // La usan las páginas.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
