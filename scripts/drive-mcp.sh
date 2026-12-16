@@ -1,5 +1,5 @@
 #!/bin/bash
-# Servidor MCP de Google Drive del consorcio, en solo lectura. Usa el
+# Servidor MCP de Google Drive del consorcio, con lectura y escritura. Usa el
 # cliente OAuth de config/credenciales.json y guarda el token en
 # config/drive-tokens.json. Con "auth", conecta la cuenta del consorcio
 # (CUENTA en config/drive.conf); se corre una vez.
@@ -15,6 +15,6 @@ fi
 
 export GOOGLE_DRIVE_OAUTH_CREDENTIALS="$RAIZ/config/credenciales.json"
 export GOOGLE_DRIVE_MCP_TOKEN_PATH="$RAIZ/config/drive-tokens.json"
-export GOOGLE_DRIVE_MCP_SCOPES="drive.readonly"
+export GOOGLE_DRIVE_MCP_SCOPES="drive"
 
 exec npx -y "$PAQUETE" "$@"

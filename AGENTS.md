@@ -16,8 +16,9 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `config/`: `deploy.conf`, `credenciales.json`, `drive.conf` y
   `drive-tokens.json`, en el `.gitignore`.
 - `.mcp.json` y `scripts/drive-mcp.sh`: servidor MCP `drive-consorcio`, que
-  lee en solo lectura la carpeta de Google Drive del consorcio con su
-  cuenta. Se loguea una vez con `scripts/drive-mcp.sh auth`.
+  lee y escribe el Google Drive del consorcio con su cuenta. Se loguea una
+  vez con `scripts/drive-mcp.sh auth`. El agente nunca borra nada en Drive:
+  ni archivos, ni carpetas, ni contenido, ni permisos.
 - `assets/`: las imágenes de los mails y los recibos.
 - `public/`: el favicon y los íconos del proyecto, con su manifest de PWA.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los
