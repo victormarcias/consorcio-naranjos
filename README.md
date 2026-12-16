@@ -31,18 +31,17 @@ proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
   Gmail con los propietarios en copia oculta, para mandarlo después de
   revisarlo. Si la planilla está incompleta, manda un aviso.
 - `recordatorio-expensas-a/`: avisa por mail las expensas A que faltan
-  pagar, al contacto de Habitantes de la unidad, si tiene mail: el día del
+  pagar, a quien habita la unidad, si tiene mail: el día del
   vencimiento, temprano, antes del recargo, y el último día del mes, con el
   importe que corresponde desde el mes siguiente.
-- `recordatorio-expensas-b/`: una vez por mes manda un mail a cada propietario que
-  no pagó las expensas B del mes, con lo que le falta este mes y su deuda
-  total.
+- `recordatorio-expensas-b/`: una vez por mes manda un mail a cada
+  propietario que no pagó las expensas B del mes, con lo que le falta este
+  mes y su deuda total.
 - `recibos-expensas/`: el día 5 manda al administrador un PDF A4
   apaisado con cuatro recibos de expensas A por hoja, uno por unidad que
   pagó el mes anterior, y lo guarda en la carpeta de recibos de Drive. El
-  nombre es el del contacto de Habitantes con esa unidad (número del
-  título de la organización), o el de la fila de la planilla si no hay
-  uno. El recibo en blanco es `assets/plantilla.png`.
+  nombre es el del contacto que habita la unidad, o el de la planilla si no
+  hay uno. El recibo en blanco es `assets/plantilla.png`.
 
 - `comprobantes/`: todos los días a las 23 lee los comprobantes de
   transferencia que llegan por mail a la cuenta del consorcio, con el OCR de
@@ -109,10 +108,10 @@ del Drive; una línea nueva se suma en `LINEAS`, en
 `web/expensas.example.html`). `scripts/sync-docs.sh` baja a `web/` la
 planilla de contactos y la de cuentas de las unidades, públicas, cuyos IDs
 van en `config/web.conf` (plantilla: `config/web.example.conf`). La planilla
-de cuentas trae la de propietarios con IMPORTRANGE, sin la columna del
-titular. `deploy.sh web` publica la web en Netlify (la primera vez loguea y
-crea el sitio) y `preview.sh` la sirve en http://localhost:8785/; los dos
-copian a `web/` el logo de `assets/` y el favicon de `public/`.
+de cuentas no tiene datos personales. `deploy.sh web` publica la web en
+Netlify (la primera vez loguea y crea el sitio) y `preview.sh` la sirve en
+http://localhost:8785/; los dos copian a `web/` el logo de `assets/` y el
+favicon de `public/`.
 
 ```sh
 ./preview.sh         # sirve web/ en local y la abre
