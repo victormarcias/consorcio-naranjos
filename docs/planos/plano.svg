@@ -1,0 +1,773 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -30 980 578" width="1960" height="1156">
+<style>
+text{font-family:Helvetica,Arial,sans-serif;text-anchor:middle;fill:#222}
+.room{font-size:5px;letter-spacing:.4px}
+.small{font-size:3.4px}
+.street{font-size:6px;letter-spacing:1px;fill:#666}
+.plab{font-size:3.6px;fill:#1f5fbf;font-style:italic}
+.alab{font-size:3.4px;fill:#08807f}
+.numt{font-size:4px;font-weight:bold}
+.h1{font-size:13px;font-weight:bold;text-anchor:start}
+.h2{font-size:7px;font-weight:bold;text-anchor:start}
+.leg{font-size:5.2px;text-anchor:start}
+.b{font-weight:bold}
+.cell{font-size:4.2px}.cellh{font-size:4.2px;font-weight:bold}
+.cellh2{font-size:5px;font-weight:bold;text-anchor:start}
+rect,polyline,path,circle,line{vector-effect:non-scaling-stroke}
+.lot{fill:#fff;stroke:#000;stroke-width:2.4}
+.vereda{fill:#eee;stroke:none}
+.ajeno{fill:#e2e2e2;stroke:none}
+.depto{fill:#f8d7d3;stroke:#555;stroke-width:1}
+.deptogris{fill:#e2e2e2;stroke:#555;stroke-width:1}
+.ajenot{font-size:8px;font-weight:bold;letter-spacing:1.5px;fill:#777}
+.frame{fill:#fff;stroke:#000;stroke-width:1.5}
+.wall{fill:none;stroke:#555;stroke-width:1}
+.wall2{fill:none;stroke:#555;stroke-width:.8}
+.patio{fill:#f3f1ea;stroke:#555;stroke-width:1}
+.bano{fill:#eaf2f8;stroke:#555;stroke-width:.9}
+.circ{fill:#f7f7f7;stroke:#999;stroke-width:.6;stroke-dasharray:3 2}
+.bacc{fill:#fff;stroke:#8b3a1a;stroke-width:1}
+.tank{fill:#eaf6f6;stroke:#08807f;stroke-width:1.2}
+.thin{fill:none;stroke:#777;stroke-width:.6}
+.cloaca{fill:none;stroke:#8b3a1a;stroke-width:2.2;stroke-linejoin:round}
+.cloaca.br{stroke-width:1.4}
+.cloaca.exist{stroke-dasharray:5 2}
+.pluvial{fill:none;stroke:#1f5fbf;stroke-width:1.8;stroke-linejoin:round}
+.agua{fill:none;stroke:#08a3a1;stroke-width:1.1;stroke-dasharray:4 2}
+.node{fill:#fff;stroke:#111;stroke-width:1.1}
+.num{fill:#fff;stroke:#111;stroke-width:.8}.num.bold{stroke-width:1.6}
+.cam{fill:#fff;stroke:#8b3a1a;stroke-width:1.3}
+.reja{fill:#fff;stroke:#111;stroke-width:1}
+.cell{fill:none;stroke:#444;stroke-width:.6}
+.cellbox{fill:none;stroke:#000;stroke-width:1}
+.sbar{fill:#000;stroke:#000;stroke-width:.6}.sbar2{fill:#fff;stroke:#000;stroke-width:.6}
+.lotmini{fill:#ddd;stroke:#000;stroke-width:1}
+</style>
+<rect x="-60" y="-30" width="980" height="578" fill="#fff"/>
+<rect class="vereda" x="-36" y="-14" width="36" height="326"/>
+<rect class="vereda" x="856" y="-14" width="30" height="326"/>
+<rect class="lot" x="0" y="0" width="856" height="298"/>
+<rect class="ajeno" x="168" y="0" width="216" height="298"/>
+<text class="ajenot" x="193" y="149.0" transform="rotate(-90 193 149.0)">COMPLEJO NARANJOS II</text>
+<text class="street" x="-18" y="149.0" transform="rotate(-90 -18 149.0)">PJE. P. CORTESE</text>
+<text class="street" x="871" y="149.0" transform="rotate(-90 871 149.0)">CALLE GÜEMES (L. MUN.)</text>
+<rect class="wall" x="2.7" y="2" width="26.6" height="294"/>
+<text class="room" x="16" y="98" transform="rotate(-90 16 98)">ACCESO</text>
+<text class="room" x="16" y="240" transform="rotate(-90 16 240)">ACCESO</text>
+<rect class="wall" x="1.3" y="172" width="25.4" height="27.5"/>
+<circle class="tank" cx="12" cy="179.6" r="5"/>
+<circle class="tank" cx="12" cy="192" r="5"/>
+<text class="small" x="14" y="205">2 TCH</text>
+<text class="room" x="95" y="75">PATIO ABSORBENTE</text>
+<rect class="patio" x="248.0" y="5.6" width="50.60000000000002" height="42.3"/>
+<rect class="wall" x="248.0" y="47.9" width="36.0" height="61.6"/>
+<rect class="wall" x="284.0" y="47.9" width="17.30000000000001" height="52.1"/>
+<rect class="wall" x="218.6" y="5.6" width="29.400000000000006" height="103.9"/>
+<rect class="bano" x="218.6" y="43" width="18.700000000000017" height="22.700000000000003"/>
+<text class="room" x="273.3" y="34">PATIO</text>
+<text class="room" x="266.3" y="68">COMEDOR</text>
+<text class="room" x="266.3" y="97">ESTAR</text>
+<text class="small" x="292.7" y="72">COC.</text>
+<text class="small" x="292.7" y="80">LAV.</text>
+<text class="small" x="292.7" y="87">Cal.</text>
+<text class="room" x="233.3" y="30">HAB.</text>
+<text class="room" x="233.3" y="92">HAB.</text>
+<text class="small" x="228.0" y="57">BAÑO</text>
+<text class="room" x="239.3" y="124">JARDÍN</text>
+<rect class="patio" x="248.0" y="248.1" width="50.60000000000002" height="42.29999999999998"/>
+<rect class="wall" x="248.0" y="186.5" width="36.0" height="61.599999999999994"/>
+<rect class="wall" x="284.0" y="196" width="17.30000000000001" height="52.099999999999994"/>
+<rect class="wall" x="218.6" y="186.5" width="29.400000000000006" height="103.89999999999998"/>
+<rect class="bano" x="218.6" y="230.3" width="18.700000000000017" height="22.69999999999999"/>
+<text class="room" x="273.3" y="266">PATIO</text>
+<text class="room" x="266.3" y="232">COMEDOR</text>
+<text class="room" x="266.3" y="203">ESTAR</text>
+<text class="small" x="292.7" y="228">COC.</text>
+<text class="small" x="292.7" y="220">LAV.</text>
+<text class="small" x="292.7" y="213">Cal.</text>
+<text class="room" x="233.3" y="270">HAB.</text>
+<text class="room" x="233.3" y="208">HAB.</text>
+<text class="small" x="228.0" y="243">BAÑO</text>
+<text class="room" x="239.3" y="176">JARDÍN</text>
+<rect class="patio" x="304.0" y="5.6" width="50.60000000000002" height="42.3"/>
+<rect class="wall" x="318.6" y="47.9" width="36.0" height="61.6"/>
+<rect class="wall" x="301.3" y="47.9" width="17.30000000000001" height="52.1"/>
+<rect class="wall" x="354.6" y="5.6" width="29.399999999999977" height="103.9"/>
+<rect class="bano" x="365.3" y="43" width="18.69999999999999" height="22.700000000000003"/>
+<text class="room" x="329.3" y="34">PATIO</text>
+<text class="room" x="336.3" y="68">COMEDOR</text>
+<text class="room" x="336.3" y="97">ESTAR</text>
+<text class="small" x="309.9" y="72">COC.</text>
+<text class="small" x="309.9" y="80">LAV.</text>
+<text class="small" x="309.9" y="87">Cal.</text>
+<text class="room" x="369.3" y="30">HAB.</text>
+<text class="room" x="369.3" y="92">HAB.</text>
+<text class="small" x="374.6" y="57">BAÑO</text>
+<text class="room" x="363.3" y="124">JARDÍN</text>
+<rect class="patio" x="304.0" y="248.1" width="50.60000000000002" height="42.29999999999998"/>
+<rect class="wall" x="318.6" y="186.5" width="36.0" height="61.599999999999994"/>
+<rect class="wall" x="301.3" y="196" width="17.30000000000001" height="52.099999999999994"/>
+<rect class="wall" x="354.6" y="186.5" width="29.399999999999977" height="103.89999999999998"/>
+<rect class="bano" x="365.3" y="230.3" width="18.69999999999999" height="22.69999999999999"/>
+<text class="room" x="329.3" y="266">PATIO</text>
+<text class="room" x="336.3" y="232">COMEDOR</text>
+<text class="room" x="336.3" y="203">ESTAR</text>
+<text class="small" x="309.9" y="228">COC.</text>
+<text class="small" x="309.9" y="220">LAV.</text>
+<text class="small" x="309.9" y="213">Cal.</text>
+<text class="room" x="369.3" y="270">HAB.</text>
+<text class="room" x="369.3" y="208">HAB.</text>
+<text class="small" x="374.6" y="243">BAÑO</text>
+<text class="room" x="363.3" y="176">JARDÍN</text>
+<rect class="circ" x="219" y="140" width="165" height="16"/>
+<text class="room" x="301.3" y="150">CIRCULACIÓN</text>
+<rect class="patio" x="413.4" y="5.6" width="50.60000000000002" height="42.3"/>
+<rect class="wall" x="413.4" y="47.9" width="36.0" height="61.6"/>
+<rect class="wall" x="449.4" y="47.9" width="17.30000000000001" height="52.1"/>
+<rect class="wall" x="384.0" y="5.6" width="29.399999999999977" height="103.9"/>
+<rect class="bano" x="384.0" y="43" width="18.69999999999999" height="22.700000000000003"/>
+<text class="room" x="438.7" y="34">PATIO</text>
+<text class="room" x="431.7" y="68">COMEDOR</text>
+<text class="room" x="431.7" y="97">ESTAR</text>
+<text class="small" x="458.1" y="72">COC.</text>
+<text class="small" x="458.1" y="80">LAV.</text>
+<text class="small" x="458.1" y="87">Cal.</text>
+<text class="room" x="398.7" y="30">HAB.</text>
+<text class="room" x="398.7" y="92">HAB.</text>
+<text class="small" x="393.4" y="57">BAÑO</text>
+<text class="room" x="404.7" y="124">JARDÍN</text>
+<rect class="bacc" x="453.7" y="54" width="10.0" height="7"/>
+<circle class="node" cx="458.7" cy="50" r="1.4"/>
+<polyline class="cloaca br" points="392.7,58 400.7,56 449.4,56 454.7,58"/>
+<text class="plab" x="431.7" y="55">P 1:20</text>
+<polyline class="cloaca br" points="460.7,61 460.7,138 465.7,146"/>
+<polyline class="agua" points="453.7,141 453.7,90"/>
+<rect class="patio" x="413.4" y="248.1" width="50.60000000000002" height="42.29999999999998"/>
+<rect class="wall" x="413.4" y="186.5" width="36.0" height="61.599999999999994"/>
+<rect class="wall" x="449.4" y="196" width="17.30000000000001" height="52.099999999999994"/>
+<rect class="wall" x="384.0" y="186.5" width="29.399999999999977" height="103.89999999999998"/>
+<rect class="bano" x="384.0" y="230.3" width="18.69999999999999" height="22.69999999999999"/>
+<text class="room" x="438.7" y="266">PATIO</text>
+<text class="room" x="431.7" y="232">COMEDOR</text>
+<text class="room" x="431.7" y="203">ESTAR</text>
+<text class="small" x="458.1" y="228">COC.</text>
+<text class="small" x="458.1" y="220">LAV.</text>
+<text class="small" x="458.1" y="213">Cal.</text>
+<text class="room" x="398.7" y="270">HAB.</text>
+<text class="room" x="398.7" y="208">HAB.</text>
+<text class="small" x="393.4" y="243">BAÑO</text>
+<text class="room" x="404.7" y="176">JARDÍN</text>
+<rect class="bacc" x="453.7" y="235" width="10.0" height="7"/>
+<circle class="node" cx="458.7" cy="246" r="1.4"/>
+<polyline class="cloaca br" points="392.7,238 400.7,240 449.4,240 454.7,238"/>
+<text class="plab" x="431.7" y="245">P 1:20</text>
+<polyline class="cloaca br" points="460.7,235 460.7,158 465.7,150"/>
+<polyline class="agua" points="453.7,155 453.7,206"/>
+<rect class="patio" x="469.4" y="5.6" width="50.60000000000002" height="42.3"/>
+<rect class="wall" x="484.0" y="47.9" width="36.0" height="61.6"/>
+<rect class="wall" x="466.7" y="47.9" width="17.30000000000001" height="52.1"/>
+<rect class="wall" x="520.0" y="5.6" width="29.399999999999977" height="103.9"/>
+<rect class="bano" x="530.7" y="43" width="18.699999999999932" height="22.700000000000003"/>
+<text class="room" x="494.7" y="34">PATIO</text>
+<text class="room" x="501.7" y="68">COMEDOR</text>
+<text class="room" x="501.7" y="97">ESTAR</text>
+<text class="small" x="475.3" y="72">COC.</text>
+<text class="small" x="475.3" y="80">LAV.</text>
+<text class="small" x="475.3" y="87">Cal.</text>
+<text class="room" x="534.7" y="30">HAB.</text>
+<text class="room" x="534.7" y="92">HAB.</text>
+<text class="small" x="540.0" y="57">BAÑO</text>
+<text class="room" x="528.7" y="124">JARDÍN</text>
+<rect class="bacc" x="469.7" y="54" width="10.0" height="7"/>
+<circle class="node" cx="474.7" cy="50" r="1.4"/>
+<polyline class="cloaca br" points="540.7,58 532.7,56 484.0,56 478.7,58"/>
+<text class="plab" x="501.7" y="55">P 1:25</text>
+<polyline class="cloaca br" points="472.7,61 472.7,138 467.7,146"/>
+<polyline class="agua" points="479.7,141 479.7,90"/>
+<rect class="patio" x="469.4" y="248.1" width="50.60000000000002" height="42.29999999999998"/>
+<rect class="wall" x="484.0" y="186.5" width="36.0" height="61.599999999999994"/>
+<rect class="wall" x="466.7" y="196" width="17.30000000000001" height="52.099999999999994"/>
+<rect class="wall" x="520.0" y="186.5" width="29.399999999999977" height="103.89999999999998"/>
+<rect class="bano" x="530.7" y="230.3" width="18.699999999999932" height="22.69999999999999"/>
+<text class="room" x="494.7" y="266">PATIO</text>
+<text class="room" x="501.7" y="232">COMEDOR</text>
+<text class="room" x="501.7" y="203">ESTAR</text>
+<text class="small" x="475.3" y="228">COC.</text>
+<text class="small" x="475.3" y="220">LAV.</text>
+<text class="small" x="475.3" y="213">Cal.</text>
+<text class="room" x="534.7" y="270">HAB.</text>
+<text class="room" x="534.7" y="208">HAB.</text>
+<text class="small" x="540.0" y="243">BAÑO</text>
+<text class="room" x="528.7" y="176">JARDÍN</text>
+<rect class="bacc" x="469.7" y="235" width="10.0" height="7"/>
+<circle class="node" cx="474.7" cy="246" r="1.4"/>
+<polyline class="cloaca br" points="540.7,238 532.7,240 484.0,240 478.7,238"/>
+<text class="plab" x="501.7" y="245">P 1:20</text>
+<polyline class="cloaca br" points="472.7,235 472.7,158 467.7,150"/>
+<polyline class="agua" points="479.7,155 479.7,206"/>
+<rect class="patio" x="582.7" y="5.6" width="50.59999999999991" height="42.3"/>
+<rect class="wall" x="582.7" y="47.9" width="36.0" height="61.6"/>
+<rect class="wall" x="618.7" y="47.9" width="17.299999999999955" height="52.1"/>
+<rect class="wall" x="553.3" y="5.6" width="29.40000000000009" height="103.9"/>
+<rect class="bano" x="553.3" y="43" width="18.700000000000045" height="22.700000000000003"/>
+<text class="room" x="608.0" y="34">PATIO</text>
+<text class="room" x="601.0" y="68">COMEDOR</text>
+<text class="room" x="601.0" y="97">ESTAR</text>
+<text class="small" x="627.4" y="72">COC.</text>
+<text class="small" x="627.4" y="80">LAV.</text>
+<text class="small" x="627.4" y="87">Cal.</text>
+<text class="room" x="568.0" y="30">HAB.</text>
+<text class="room" x="568.0" y="92">HAB.</text>
+<text class="small" x="562.7" y="57">BAÑO</text>
+<text class="room" x="574.0" y="124">JARDÍN</text>
+<rect class="bacc" x="623.0" y="54" width="10.0" height="7"/>
+<circle class="node" cx="628.0" cy="50" r="1.4"/>
+<polyline class="cloaca br" points="562.0,58 570.0,56 618.7,56 624.0,58"/>
+<text class="plab" x="601.0" y="55">P 1:20</text>
+<polyline class="cloaca br" points="630.0,61 630.0,138 635.0,146"/>
+<polyline class="agua" points="623.0,141 623.0,90"/>
+<rect class="patio" x="582.7" y="248.1" width="50.59999999999991" height="42.29999999999998"/>
+<rect class="wall" x="582.7" y="186.5" width="36.0" height="61.599999999999994"/>
+<rect class="wall" x="618.7" y="196" width="17.299999999999955" height="52.099999999999994"/>
+<rect class="wall" x="553.3" y="186.5" width="29.40000000000009" height="103.89999999999998"/>
+<rect class="bano" x="553.3" y="230.3" width="18.700000000000045" height="22.69999999999999"/>
+<text class="room" x="608.0" y="266">PATIO</text>
+<text class="room" x="601.0" y="232">COMEDOR</text>
+<text class="room" x="601.0" y="203">ESTAR</text>
+<text class="small" x="627.4" y="228">COC.</text>
+<text class="small" x="627.4" y="220">LAV.</text>
+<text class="small" x="627.4" y="213">Cal.</text>
+<text class="room" x="568.0" y="270">HAB.</text>
+<text class="room" x="568.0" y="208">HAB.</text>
+<text class="small" x="562.7" y="243">BAÑO</text>
+<text class="room" x="574.0" y="176">JARDÍN</text>
+<rect class="bacc" x="623.0" y="235" width="10.0" height="7"/>
+<circle class="node" cx="628.0" cy="246" r="1.4"/>
+<polyline class="cloaca br" points="562.0,238 570.0,240 618.7,240 624.0,238"/>
+<text class="plab" x="601.0" y="245">P 1:20</text>
+<polyline class="cloaca br" points="630.0,235 630.0,158 635.0,150"/>
+<polyline class="agua" points="623.0,155 623.0,206"/>
+<rect class="patio" x="638.7" y="5.6" width="50.59999999999991" height="42.3"/>
+<rect class="wall" x="653.3" y="47.9" width="36.0" height="61.6"/>
+<rect class="wall" x="636.0" y="47.9" width="17.299999999999955" height="52.1"/>
+<rect class="wall" x="689.3" y="5.6" width="29.40000000000009" height="103.9"/>
+<rect class="bano" x="700.0" y="43" width="18.700000000000045" height="22.700000000000003"/>
+<text class="room" x="664.0" y="34">PATIO</text>
+<text class="room" x="671.0" y="68">COMEDOR</text>
+<text class="room" x="671.0" y="97">ESTAR</text>
+<text class="small" x="644.6" y="72">COC.</text>
+<text class="small" x="644.6" y="80">LAV.</text>
+<text class="small" x="644.6" y="87">Cal.</text>
+<text class="room" x="704.0" y="30">HAB.</text>
+<text class="room" x="704.0" y="92">HAB.</text>
+<text class="small" x="709.3" y="57">BAÑO</text>
+<text class="room" x="698.0" y="124">JARDÍN</text>
+<rect class="bacc" x="639.0" y="54" width="10.0" height="7"/>
+<circle class="node" cx="644.0" cy="50" r="1.4"/>
+<polyline class="cloaca br" points="710.0,58 702.0,56 653.3,56 648.0,58"/>
+<text class="plab" x="671.0" y="55">P 1:20</text>
+<polyline class="cloaca br" points="642.0,61 642.0,138 637.0,146"/>
+<polyline class="agua" points="649.0,141 649.0,90"/>
+<rect class="patio" x="638.7" y="248.1" width="50.59999999999991" height="42.29999999999998"/>
+<rect class="wall" x="653.3" y="186.5" width="36.0" height="61.599999999999994"/>
+<rect class="wall" x="636.0" y="196" width="17.299999999999955" height="52.099999999999994"/>
+<rect class="wall" x="689.3" y="186.5" width="29.40000000000009" height="103.89999999999998"/>
+<rect class="bano" x="700.0" y="230.3" width="18.700000000000045" height="22.69999999999999"/>
+<text class="room" x="664.0" y="266">PATIO</text>
+<text class="room" x="671.0" y="232">COMEDOR</text>
+<text class="room" x="671.0" y="203">ESTAR</text>
+<text class="small" x="644.6" y="228">COC.</text>
+<text class="small" x="644.6" y="220">LAV.</text>
+<text class="small" x="644.6" y="213">Cal.</text>
+<text class="room" x="704.0" y="270">HAB.</text>
+<text class="room" x="704.0" y="208">HAB.</text>
+<text class="small" x="709.3" y="243">BAÑO</text>
+<text class="room" x="698.0" y="176">JARDÍN</text>
+<rect class="bacc" x="639.0" y="235" width="10.0" height="7"/>
+<circle class="node" cx="644.0" cy="246" r="1.4"/>
+<polyline class="cloaca br" points="710.0,238 702.0,240 653.3,240 648.0,238"/>
+<text class="plab" x="671.0" y="245">P 1:20</text>
+<polyline class="cloaca br" points="642.0,235 642.0,158 637.0,150"/>
+<polyline class="agua" points="649.0,155 649.0,206"/>
+<rect class="circ" x="384" y="140" width="335" height="16"/>
+<text class="room" x="546.7" y="150">CIRCULACIÓN</text>
+<polyline class="thin" points="318.0,140 318.0,156"/>
+<polyline class="thin" points="320.6,140 320.6,156"/>
+<polyline class="thin" points="323.2,140 323.2,156"/>
+<polyline class="thin" points="325.8,140 325.8,156"/>
+<polyline class="thin" points="328.4,140 328.4,156"/>
+<polyline class="thin" points="331.0,140 331.0,156"/>
+<polyline class="thin" points="437.0,140 437.0,156"/>
+<polyline class="thin" points="439.6,140 439.6,156"/>
+<polyline class="thin" points="442.2,140 442.2,156"/>
+<polyline class="thin" points="444.8,140 444.8,156"/>
+<polyline class="thin" points="447.4,140 447.4,156"/>
+<polyline class="thin" points="450.0,140 450.0,156"/>
+<polyline class="thin" points="608.0,140 608.0,156"/>
+<polyline class="thin" points="610.6,140 610.6,156"/>
+<polyline class="thin" points="613.2,140 613.2,156"/>
+<polyline class="thin" points="615.8,140 615.8,156"/>
+<polyline class="thin" points="618.4,140 618.4,156"/>
+<polyline class="thin" points="621.0,140 621.0,156"/>
+<text class="room" x="752" y="29">COCHERA</text>
+<text class="room" x="752" y="85">MANIOBRAS</text>
+<text class="small" x="752" y="92">pi. absorbente</text>
+<text class="room" x="752" y="215">MANIOBRAS</text>
+<text class="small" x="752" y="222">pi. absorbente</text>
+<text class="room" x="752" y="265">COCHERA</text>
+<polyline class="wall2" points="786,0 786,298"/>
+<rect class="depto" x="790" y="2" width="51" height="45"/>
+<text class="room" x="817" y="26.5">COMEDOR</text>
+<rect class="depto" x="790" y="47" width="51" height="25"/>
+<text class="room" x="817" y="61.5">LAV. / COCINA</text>
+<rect class="wall" x="790" y="72" width="51" height="51"/>
+<text class="room" x="817" y="99.5">COCHERA</text>
+<rect class="wall" x="790" y="123" width="58" height="38"/>
+<text class="room" x="817" y="144.0">ACCESO</text>
+<rect class="wall" x="790" y="161" width="51" height="77"/>
+<text class="room" x="817" y="201.5">COCHERA</text>
+<rect class="deptogris" x="790" y="238" width="51" height="58"/>
+<text class="room" x="817" y="269.0">DEPTO</text>
+<polyline class="thin" points="793,10 807,10"/>
+<polyline class="thin" points="793,13 807,13"/>
+<polyline class="thin" points="793,16 807,16"/>
+<polyline class="thin" points="793,19 807,19"/>
+<polyline class="thin" points="793,22 807,22"/>
+<polyline class="thin" points="793,25 807,25"/>
+<polyline class="thin" points="793,28 807,28"/>
+<polyline class="thin" points="793,31 807,31"/>
+<polyline class="pluvial" points="-3,18 660,18"/>
+<text class="plab" x="60" y="15">P 1:100</text>
+<text class="plab" x="300" y="15">P 1:100</text>
+<circle class="node" cx="110" cy="18" r="1.6"/>
+<circle class="num" cx="110" cy="9" r="4"/>
+<text class="numt" x="110" y="10.9">2</text>
+<circle class="node" cx="190.7" cy="18" r="1.6"/>
+<circle class="num" cx="190.7" cy="9" r="4"/>
+<text class="numt" x="190.7" y="10.9">4</text>
+<circle class="node" cx="361.3" cy="18" r="1.6"/>
+<circle class="num" cx="361.3" cy="9" r="4"/>
+<text class="numt" x="361.3" y="10.9">5</text>
+<text class="small" x="118" y="24">BDA 30x30</text>
+<text class="small" x="199" y="24">BDA 30x30</text>
+<text class="small" x="369" y="24">GDA 30x30</text>
+<circle class="node" cx="421.3" cy="18" r="1.6"/>
+<circle class="num" cx="421.3" cy="9" r="4"/>
+<text class="numt" x="421.3" y="10.9">6</text>
+<polyline class="pluvial" points="421.3,18 416,45.6"/>
+<polyline class="pluvial" points="421.3,18 464,45.6"/>
+<circle class="node" cx="489.3" cy="18" r="1.6"/>
+<circle class="num" cx="489.3" cy="9" r="4"/>
+<text class="numt" x="489.3" y="10.9">10</text>
+<polyline class="pluvial" points="489.3,18 517.3,46.5"/>
+<circle class="node" cx="610.7" cy="18" r="1.6"/>
+<circle class="num" cx="610.7" cy="9" r="4"/>
+<text class="numt" x="610.7" y="10.9">16</text>
+<polyline class="pluvial" points="610.7,18 586.7,46"/>
+<polyline class="pluvial" points="610.7,18 633.3,46"/>
+<circle class="node" cx="660" cy="18" r="1.6"/>
+<circle class="num" cx="660" cy="9" r="4"/>
+<text class="numt" x="660" y="10.9">18</text>
+<polyline class="pluvial" points="660,18 684,46"/>
+<polyline class="pluvial" points="-3,278 677.3,278"/>
+<text class="plab" x="60" y="275">P 1:100</text>
+<circle class="node" cx="105.3" cy="278" r="1.6"/>
+<circle class="num" cx="105.3" cy="287" r="4"/>
+<text class="numt" x="105.3" y="288.9">3</text>
+<text class="small" x="113" y="284">BDA 30x30</text>
+<circle class="node" cx="432" cy="278" r="1.6"/>
+<circle class="num" cx="432" cy="287" r="4"/>
+<text class="numt" x="432" y="288.9">9</text>
+<polyline class="pluvial" points="432,278 425.3,249"/>
+<polyline class="pluvial" points="432,278 476,249"/>
+<circle class="node" cx="508" cy="278" r="1.6"/>
+<circle class="num" cx="508" cy="287" r="4"/>
+<text class="numt" x="508" y="288.9">11</text>
+<polyline class="pluvial" points="508,278 530.7,249"/>
+<circle class="node" cx="624" cy="278" r="1.6"/>
+<circle class="num" cx="624" cy="287" r="4"/>
+<text class="numt" x="624" y="288.9">17</text>
+<polyline class="pluvial" points="624,278 600,249"/>
+<polyline class="pluvial" points="624,278 646.7,249"/>
+<circle class="node" cx="677.3" cy="278" r="1.6"/>
+<circle class="num" cx="677.3" cy="287" r="4"/>
+<text class="numt" x="677.3" y="288.9">19</text>
+<polyline class="pluvial" points="677.3,278 700,249"/>
+<polyline class="pluvial" points="-3,131 578.7,131"/>
+<text class="plab" x="28" y="128">P 1:100</text>
+<circle class="node" cx="65.3" cy="131" r="1.6"/>
+<circle class="num" cx="65.3" cy="122" r="4"/>
+<text class="numt" x="65.3" y="123.9">1</text>
+<text class="small" x="73" y="128">BDA 40x40</text>
+<rect class="reja" x="424.7" y="113" width="4" height="24"/>
+<line class="thin" x1="424.7" y1="116" x2="428.7" y2="116"/>
+<line class="thin" x1="424.7" y1="119" x2="428.7" y2="119"/>
+<line class="thin" x1="424.7" y1="122" x2="428.7" y2="122"/>
+<line class="thin" x1="424.7" y1="125" x2="428.7" y2="125"/>
+<line class="thin" x1="424.7" y1="128" x2="428.7" y2="128"/>
+<line class="thin" x1="424.7" y1="131" x2="428.7" y2="131"/>
+<line class="thin" x1="424.7" y1="134" x2="428.7" y2="134"/>
+<rect class="reja" x="424.7" y="158" width="4" height="25"/>
+<line class="thin" x1="424.7" y1="161" x2="428.7" y2="161"/>
+<line class="thin" x1="424.7" y1="164" x2="428.7" y2="164"/>
+<line class="thin" x1="424.7" y1="167" x2="428.7" y2="167"/>
+<line class="thin" x1="424.7" y1="170" x2="428.7" y2="170"/>
+<line class="thin" x1="424.7" y1="173" x2="428.7" y2="173"/>
+<line class="thin" x1="424.7" y1="176" x2="428.7" y2="176"/>
+<line class="thin" x1="424.7" y1="179" x2="428.7" y2="179"/>
+<line class="thin" x1="424.7" y1="182" x2="428.7" y2="182"/>
+<polyline class="pluvial" points="426.7,160 426.7,131"/>
+<circle class="node" cx="426.7" cy="131" r="1.6"/>
+<circle class="num" cx="417.7" cy="118" r="4"/>
+<text class="numt" x="417.7" y="119.9">7</text>
+<circle class="num" cx="417.7" cy="175" r="4"/>
+<text class="numt" x="417.7" y="176.9">8</text>
+<rect class="reja" x="514" y="113" width="4" height="24"/>
+<line class="thin" x1="514" y1="116" x2="518" y2="116"/>
+<line class="thin" x1="514" y1="119" x2="518" y2="119"/>
+<line class="thin" x1="514" y1="122" x2="518" y2="122"/>
+<line class="thin" x1="514" y1="125" x2="518" y2="125"/>
+<line class="thin" x1="514" y1="128" x2="518" y2="128"/>
+<line class="thin" x1="514" y1="131" x2="518" y2="131"/>
+<line class="thin" x1="514" y1="134" x2="518" y2="134"/>
+<rect class="reja" x="514" y="158" width="4" height="25"/>
+<line class="thin" x1="514" y1="161" x2="518" y2="161"/>
+<line class="thin" x1="514" y1="164" x2="518" y2="164"/>
+<line class="thin" x1="514" y1="167" x2="518" y2="167"/>
+<line class="thin" x1="514" y1="170" x2="518" y2="170"/>
+<line class="thin" x1="514" y1="173" x2="518" y2="173"/>
+<line class="thin" x1="514" y1="176" x2="518" y2="176"/>
+<line class="thin" x1="514" y1="179" x2="518" y2="179"/>
+<line class="thin" x1="514" y1="182" x2="518" y2="182"/>
+<polyline class="pluvial" points="516,160 516,131"/>
+<circle class="node" cx="516" cy="131" r="1.6"/>
+<circle class="num" cx="507" cy="118" r="4"/>
+<text class="numt" x="507" y="119.9">12</text>
+<circle class="num" cx="507" cy="175" r="4"/>
+<text class="numt" x="507" y="176.9">13</text>
+<rect class="reja" x="576.7" y="113" width="4" height="24"/>
+<line class="thin" x1="576.7" y1="116" x2="580.7" y2="116"/>
+<line class="thin" x1="576.7" y1="119" x2="580.7" y2="119"/>
+<line class="thin" x1="576.7" y1="122" x2="580.7" y2="122"/>
+<line class="thin" x1="576.7" y1="125" x2="580.7" y2="125"/>
+<line class="thin" x1="576.7" y1="128" x2="580.7" y2="128"/>
+<line class="thin" x1="576.7" y1="131" x2="580.7" y2="131"/>
+<line class="thin" x1="576.7" y1="134" x2="580.7" y2="134"/>
+<rect class="reja" x="576.7" y="158" width="4" height="25"/>
+<line class="thin" x1="576.7" y1="161" x2="580.7" y2="161"/>
+<line class="thin" x1="576.7" y1="164" x2="580.7" y2="164"/>
+<line class="thin" x1="576.7" y1="167" x2="580.7" y2="167"/>
+<line class="thin" x1="576.7" y1="170" x2="580.7" y2="170"/>
+<line class="thin" x1="576.7" y1="173" x2="580.7" y2="173"/>
+<line class="thin" x1="576.7" y1="176" x2="580.7" y2="176"/>
+<line class="thin" x1="576.7" y1="179" x2="580.7" y2="179"/>
+<line class="thin" x1="576.7" y1="182" x2="580.7" y2="182"/>
+<polyline class="pluvial" points="578.7,160 578.7,131"/>
+<circle class="node" cx="578.7" cy="131" r="1.6"/>
+<circle class="num" cx="569.7" cy="118" r="4"/>
+<text class="numt" x="569.7" y="119.9">14</text>
+<circle class="num" cx="569.7" cy="175" r="4"/>
+<text class="numt" x="569.7" y="176.9">15</text>
+<rect class="reja" x="846" y="124" width="4" height="35"/>
+<line class="thin" x1="846" y1="127" x2="850" y2="127"/>
+<line class="thin" x1="846" y1="130" x2="850" y2="130"/>
+<line class="thin" x1="846" y1="133" x2="850" y2="133"/>
+<line class="thin" x1="846" y1="136" x2="850" y2="136"/>
+<line class="thin" x1="846" y1="139" x2="850" y2="139"/>
+<line class="thin" x1="846" y1="142" x2="850" y2="142"/>
+<line class="thin" x1="846" y1="145" x2="850" y2="145"/>
+<line class="thin" x1="846" y1="148" x2="850" y2="148"/>
+<line class="thin" x1="846" y1="151" x2="850" y2="151"/>
+<line class="thin" x1="846" y1="154" x2="850" y2="154"/>
+<line class="thin" x1="846" y1="157" x2="850" y2="157"/>
+<polyline class="pluvial" points="848,118 866,118"/>
+<circle class="node" cx="848" cy="118" r="1.6"/>
+<circle class="num" cx="840" cy="118" r="4"/>
+<text class="numt" x="840" y="119.9">16</text>
+<polyline class="pluvial" points="848,163 866,163"/>
+<circle class="node" cx="848" cy="163" r="1.6"/>
+<circle class="num" cx="840" cy="163" r="4"/>
+<text class="numt" x="840" y="164.9">17</text>
+<circle class="num" cx="838" cy="141" r="4"/>
+<text class="numt" x="838" y="142.9">20</text>
+<polyline class="cloaca exist" points="2.7,166 54.7,168.8"/>
+<text class="small" x="28" y="162">TRAMO EXIST. CHC 100</text>
+<rect class="cam" x="50.7" y="164.8" width="8" height="8"/><path class="thin" d="M50.7,164.8 L58.7,172.8 M58.7,164.8 L50.7,172.8"/>
+<text class="small" x="48" y="179">C.I. EXIST.</text>
+<polyline class="cloaca" points="58.7,166 82.7,153 734.7,153"/>
+<text class="small" x="76" y="152" transform="rotate(-28 76 152)">CPVC 100</text>
+<circle class="node" cx="94.7" cy="153" r="1.6"/>
+<circle class="num" cx="94.7" cy="162" r="4"/>
+<text class="numt" x="94.7" y="163.9">1</text>
+<text class="small" x="97.7" y="150">BTI</text>
+<circle class="node" cx="230.7" cy="153" r="1.6"/>
+<circle class="num" cx="230.7" cy="162" r="4"/>
+<text class="numt" x="230.7" y="163.9">2</text>
+<text class="small" x="233.7" y="150">BTI</text>
+<text class="plab" x="160" y="150">P 1:50</text>
+<rect class="cam" x="366.7" y="149" width="8" height="8"/><path class="thin" d="M366.7,149 L374.7,157 M374.7,149 L366.7,157"/>
+<circle class="num" cx="370.7" cy="163" r="4"/>
+<text class="numt" x="370.7" y="164.9">2</text>
+<polyline class="cloaca" points="370.7,149 369.3,48.6"/>
+<text class="plab" x="364" y="125" transform="rotate(-90 364 125)">FUT. AMPL. P 1:40</text>
+<rect class="cam" x="462.7" y="148" width="8" height="8"/><path class="thin" d="M462.7,148 L470.7,156 M470.7,148 L462.7,156"/>
+<circle class="num" cx="466.7" cy="162" r="4"/>
+<text class="numt" x="466.7" y="163.9">3</text>
+<rect class="cam" x="632" y="148" width="8" height="8"/><path class="thin" d="M632,148 L640,156 M640,148 L632,156"/>
+<circle class="num" cx="636" cy="162" r="4"/>
+<text class="numt" x="636" y="163.9">4</text>
+<text class="plab" x="550" y="165">P 1:20</text>
+<polyline class="cloaca" points="734.7,153 734.7,157.7"/>
+<rect class="cam" x="730.7" y="153.7" width="8" height="8"/><path class="thin" d="M730.7,153.7 L738.7,161.7 M738.7,153.7 L730.7,161.7"/>
+<circle class="num" cx="744.7" cy="157.7" r="4"/>
+<text class="numt" x="744.7" y="159.6">5</text>
+<polyline class="cloaca" points="738,154 793.3,69.3 837,59"/>
+<polyline class="cloaca" points="738,161 813,242"/>
+<text class="plab" x="808" y="66">P 1:20</text>
+<rect class="bacc" x="832" y="54" width="10" height="7"/>
+<text class="small" x="830" y="69">B.ACC. / Cal.</text>
+<polyline class="agua" points="9.3,131 9.3,166"/>
+<text class="alab" x="5" y="150" transform="rotate(-90 5 150)">0019</text>
+<polyline class="agua" points="13,141 790,141 840,141 840,62"/>
+<text class="alab" x="300" y="139">CVT 0025</text>
+<text class="alab" x="700" y="139">0019</text>
+<text class="alab" x="843" y="100" transform="rotate(-90 843 100)">0019</text>
+<rect class="frame" x="-60" y="328" width="980" height="210"/>
+<text class="h2" x="-50" y="342">REFERENCIAS</text>
+<polyline class="cloaca" points="-50,356 -28,356"/>
+<text class="leg" x="-22" y="358">Desagüe cloacal (primario)</text>
+<polyline class="cloaca exist" points="-50,367 -28,367"/>
+<text class="leg" x="-22" y="369">Tramo cloacal existente</text>
+<polyline class="pluvial" points="-50,378 -28,378"/>
+<text class="leg" x="-22" y="380">Desagüe pluvial</text>
+<polyline class="agua" points="-50,389 -28,389"/>
+<text class="leg" x="-22" y="391">Agua (CVT 0025 / 0019)</text>
+<rect class="cam" x="-43" y="396" width="8" height="8"/><path class="thin" d="M-43,396 L-35,404 M-35,396 L-43,404"/>
+<text class="leg" x="-22" y="402">Cámara de inspección</text>
+<circle class="node" cx="-39" cy="411" r="1.6"/>
+<text class="leg" x="-22" y="413">BDA / BTI (boca de desagüe)</text>
+<rect class="reja" x="-41" y="418" width="4" height="12"/>
+<line class="thin" x1="-41" y1="421" x2="-37" y2="421"/>
+<line class="thin" x1="-41" y1="424" x2="-37" y2="424"/>
+<line class="thin" x1="-41" y1="427" x2="-37" y2="427"/>
+<text class="leg" x="-22" y="426">Reja de piso</text>
+<circle class="num" cx="-39" cy="437" r="4"/>
+<text class="numt" x="-39" y="438.9">1</text>
+<text class="leg" x="-22" y="439">Número de boca o cámara</text>
+<text class="h2" x="110" y="342">NOTAS</text>
+<text class="leg" x="110" y="356.0">CAL. TERMO GAS 75 L c/u</text>
+<text class="leg" x="110" y="365.5">BDA DE 20x20 c/u</text>
+<text class="leg" x="110" y="375.0">REJA IMP. Hº 40x40 c/u</text>
+<text class="leg" x="110" y="384.5">REJA IMP. Hº 20x20 en el acceso</text>
+<text class="leg" x="110" y="394.0">PATIOS: PISO MOSAICO</text>
+<text class="leg" x="110" y="403.5">PARA BOMBEO: 2 TCH FºCº 1000 L c/u, ART. 6-2-6 RV,</text>
+<text class="leg" x="110" y="413.0">COL. VL. PUENTE 0032, CVT 0025,</text>
+<text class="leg" x="110" y="422.5">2 Bo. Elect. Autom. VR, 1 Hidroesfera</text>
+<text class="leg" x="110" y="432.0">DIST. AGUA FRÍA Y CTE. EN C. ACUAS 0019</text>
+<text class="h2" x="300" y="342">CUADRO DE RESUMEN</text>
+<text class="cellh" x="363" y="354.5">PRIMARIAS</text>
+<text class="cellh" x="427" y="354.5">PLUVIALES</text>
+<text class="cellh" x="485" y="354.5">VENTILACIÓN</text>
+<rect class="cell" x="300" y="357" width="34" height="9"/>
+<text class="cellh" x="317.0" y="363.5">DESIG.</text>
+<rect class="cell" x="334" y="357" width="18" height="9"/>
+<text class="cellh" x="343.0" y="363.5">Nº</text>
+<rect class="cell" x="352" y="357" width="22" height="9"/>
+<text class="cellh" x="363.0" y="363.5">MAT.</text>
+<rect class="cell" x="374" y="357" width="18" height="9"/>
+<text class="cellh" x="383.0" y="363.5">ø</text>
+<rect class="cell" x="392" y="357" width="26" height="9"/>
+<text class="cellh" x="405.0" y="363.5">Nº</text>
+<rect class="cell" x="418" y="357" width="24" height="9"/>
+<text class="cellh" x="430.0" y="363.5">MAT.</text>
+<rect class="cell" x="442" y="357" width="20" height="9"/>
+<text class="cellh" x="452.0" y="363.5">ø</text>
+<rect class="cell" x="462" y="357" width="16" height="9"/>
+<text class="cellh" x="470.0" y="363.5">Nº</text>
+<rect class="cell" x="478" y="357" width="16" height="9"/>
+<text class="cellh" x="486.0" y="363.5">MAT.</text>
+<rect class="cell" x="494" y="357" width="14" height="9"/>
+<text class="cellh" x="501.0" y="363.5">ø</text>
+<rect class="cell" x="300" y="366" width="34" height="9"/>
+<text class="cell" x="317.0" y="372.5">TRAMO</text>
+<rect class="cell" x="334" y="366" width="18" height="9"/>
+<text class="cell" x="343.0" y="372.5">1 · 2/5</text>
+<rect class="cell" x="352" y="366" width="22" height="9"/>
+<text class="cell" x="363.0" y="372.5">HC·PVC</text>
+<rect class="cell" x="374" y="366" width="18" height="9"/>
+<text class="cell" x="383.0" y="372.5">100·110</text>
+<rect class="cell" x="392" y="366" width="26" height="9"/>
+<text class="cell" x="405.0" y="372.5">1/20</text>
+<rect class="cell" x="418" y="366" width="24" height="9"/>
+<text class="cell" x="430.0" y="372.5">PVC</text>
+<rect class="cell" x="442" y="366" width="20" height="9"/>
+<text class="cell" x="452.0" y="372.5">110</text>
+<rect class="cell" x="462" y="366" width="16" height="9"/>
+<text class="cell" x="470.0" y="372.5"></text>
+<rect class="cell" x="478" y="366" width="16" height="9"/>
+<text class="cell" x="486.0" y="372.5"></text>
+<rect class="cell" x="494" y="366" width="14" height="9"/>
+<text class="cell" x="501.0" y="372.5"></text>
+<rect class="cell" x="300" y="375" width="34" height="9"/>
+<text class="cell" x="317.0" y="381.5">H. COL.</text>
+<rect class="cell" x="334" y="375" width="18" height="9"/>
+<text class="cell" x="343.0" y="381.5">1/7</text>
+<rect class="cell" x="352" y="375" width="22" height="9"/>
+<text class="cell" x="363.0" y="381.5">PVC</text>
+<rect class="cell" x="374" y="375" width="18" height="9"/>
+<text class="cell" x="383.0" y="381.5">110</text>
+<rect class="cell" x="392" y="375" width="26" height="9"/>
+<text class="cell" x="405.0" y="381.5">1/12·15/17</text>
+<rect class="cell" x="418" y="375" width="24" height="9"/>
+<text class="cell" x="430.0" y="381.5">PVC</text>
+<rect class="cell" x="442" y="375" width="20" height="9"/>
+<text class="cell" x="452.0" y="381.5">110</text>
+<rect class="cell" x="462" y="375" width="16" height="9"/>
+<text class="cell" x="470.0" y="381.5">8-9</text>
+<rect class="cell" x="478" y="375" width="16" height="9"/>
+<text class="cell" x="486.0" y="381.5">PVC</text>
+<rect class="cell" x="494" y="375" width="14" height="9"/>
+<text class="cell" x="501.0" y="381.5">110</text>
+<rect class="cell" x="300" y="384" width="34" height="9"/>
+<text class="cell" x="317.0" y="390.5">COL.</text>
+<rect class="cell" x="334" y="384" width="18" height="9"/>
+<text class="cell" x="343.0" y="390.5">1/7</text>
+<rect class="cell" x="352" y="384" width="22" height="9"/>
+<text class="cell" x="363.0" y="390.5">PVC</text>
+<rect class="cell" x="374" y="384" width="18" height="9"/>
+<text class="cell" x="383.0" y="390.5">110</text>
+<rect class="cell" x="392" y="384" width="26" height="9"/>
+<text class="cell" x="405.0" y="390.5">1/12·15·13/17</text>
+<rect class="cell" x="418" y="384" width="24" height="9"/>
+<text class="cell" x="430.0" y="390.5">PVC·CLLC</text>
+<rect class="cell" x="442" y="384" width="20" height="9"/>
+<text class="cell" x="452.0" y="390.5">110·100</text>
+<rect class="cell" x="462" y="384" width="16" height="9"/>
+<text class="cell" x="470.0" y="390.5">1/9</text>
+<rect class="cell" x="478" y="384" width="16" height="9"/>
+<text class="cell" x="486.0" y="390.5">PVC</text>
+<rect class="cell" x="494" y="384" width="14" height="9"/>
+<text class="cell" x="501.0" y="390.5">110</text>
+<rect class="cell" x="300" y="393" width="34" height="9"/>
+<text class="cell" x="317.0" y="399.5">I.</text>
+<rect class="cell" x="334" y="393" width="18" height="9"/>
+<text class="cell" x="343.0" y="399.5">1/9</text>
+<rect class="cell" x="352" y="393" width="22" height="9"/>
+<text class="cell" x="363.0" y="399.5">PVC</text>
+<rect class="cell" x="374" y="393" width="18" height="9"/>
+<text class="cell" x="383.0" y="399.5">110</text>
+<rect class="cell" x="392" y="393" width="26" height="9"/>
+<text class="cell" x="405.0" y="399.5"></text>
+<rect class="cell" x="418" y="393" width="24" height="9"/>
+<text class="cell" x="430.0" y="399.5"></text>
+<rect class="cell" x="442" y="393" width="20" height="9"/>
+<text class="cell" x="452.0" y="399.5"></text>
+<rect class="cell" x="462" y="393" width="16" height="9"/>
+<text class="cell" x="470.0" y="399.5"></text>
+<rect class="cell" x="478" y="393" width="16" height="9"/>
+<text class="cell" x="486.0" y="399.5"></text>
+<rect class="cell" x="494" y="393" width="14" height="9"/>
+<text class="cell" x="501.0" y="399.5"></text>
+<rect class="cell" x="300" y="402" width="34" height="9"/>
+<text class="cell" x="317.0" y="408.5">B. ACC.</text>
+<rect class="cell" x="334" y="402" width="18" height="9"/>
+<text class="cell" x="343.0" y="408.5">1/9</text>
+<rect class="cell" x="352" y="402" width="22" height="9"/>
+<text class="cell" x="363.0" y="408.5">PVC</text>
+<rect class="cell" x="374" y="402" width="18" height="9"/>
+<text class="cell" x="383.0" y="408.5">110</text>
+<rect class="cell" x="392" y="402" width="26" height="9"/>
+<text class="cell" x="405.0" y="408.5"></text>
+<rect class="cell" x="418" y="402" width="24" height="9"/>
+<text class="cell" x="430.0" y="408.5"></text>
+<rect class="cell" x="442" y="402" width="20" height="9"/>
+<text class="cell" x="452.0" y="408.5"></text>
+<rect class="cell" x="462" y="402" width="16" height="9"/>
+<text class="cell" x="470.0" y="408.5"></text>
+<rect class="cell" x="478" y="402" width="16" height="9"/>
+<text class="cell" x="486.0" y="408.5"></text>
+<rect class="cell" x="494" y="402" width="14" height="9"/>
+<text class="cell" x="501.0" y="408.5"></text>
+<rect class="cell" x="300" y="411" width="34" height="9"/>
+<text class="cell" x="317.0" y="417.5">BTI.</text>
+<rect class="cell" x="334" y="411" width="18" height="9"/>
+<text class="cell" x="343.0" y="417.5">1/2</text>
+<rect class="cell" x="352" y="411" width="22" height="9"/>
+<text class="cell" x="363.0" y="417.5">PVC</text>
+<rect class="cell" x="374" y="411" width="18" height="9"/>
+<text class="cell" x="383.0" y="417.5">110</text>
+<rect class="cell" x="392" y="411" width="26" height="9"/>
+<text class="cell" x="405.0" y="417.5"></text>
+<rect class="cell" x="418" y="411" width="24" height="9"/>
+<text class="cell" x="430.0" y="417.5"></text>
+<rect class="cell" x="442" y="411" width="20" height="9"/>
+<text class="cell" x="452.0" y="417.5"></text>
+<rect class="cell" x="462" y="411" width="16" height="9"/>
+<text class="cell" x="470.0" y="417.5"></text>
+<rect class="cell" x="478" y="411" width="16" height="9"/>
+<text class="cell" x="486.0" y="417.5"></text>
+<rect class="cell" x="494" y="411" width="14" height="9"/>
+<text class="cell" x="501.0" y="417.5"></text>
+<rect class="cell" x="300" y="420" width="34" height="9"/>
+<text class="cell" x="317.0" y="426.5">PP</text>
+<rect class="cell" x="334" y="420" width="18" height="9"/>
+<text class="cell" x="343.0" y="426.5">1/18</text>
+<rect class="cell" x="352" y="420" width="22" height="9"/>
+<text class="cell" x="363.0" y="426.5">PVC</text>
+<rect class="cell" x="374" y="420" width="18" height="9"/>
+<text class="cell" x="383.0" y="426.5">64</text>
+<rect class="cell" x="392" y="420" width="26" height="9"/>
+<text class="cell" x="405.0" y="426.5"></text>
+<rect class="cell" x="418" y="420" width="24" height="9"/>
+<text class="cell" x="430.0" y="426.5"></text>
+<rect class="cell" x="442" y="420" width="20" height="9"/>
+<text class="cell" x="452.0" y="426.5"></text>
+<rect class="cell" x="462" y="420" width="16" height="9"/>
+<text class="cell" x="470.0" y="426.5"></text>
+<rect class="cell" x="478" y="420" width="16" height="9"/>
+<text class="cell" x="486.0" y="426.5"></text>
+<rect class="cell" x="494" y="420" width="14" height="9"/>
+<text class="cell" x="501.0" y="426.5"></text>
+<rect class="cellbox" x="300" y="348" width="208" height="81"/>
+<text class="cellh2" x="300" y="439">ARTEFACTOS Y ACCESORIOS</text>
+<text class="leg" x="300" y="449.0"><tspan class='b'>BAÑO PPAL:</tspan> IP. DAI. Lº 2CS. Bt 2CS Rec. Du · 2IIP. 2CS · 3CPVC 40</text>
+<text class="leg" x="300" y="457.5"><tspan class='b'>BAÑO PPAL:</tspan> IP. DAI. Lº 2CS. Bt 2CS Ba. Du · 2IIP. 2CS · 3CPVC 40</text>
+<text class="leg" x="300" y="466.0"><tspan class='b'>TOILET:</tspan> IP. DAI. Lº CS · CPVC 40</text>
+<text class="leg" x="300" y="474.5"><tspan class='b'>PC:</tspan> SIF. PVC 51 · 2CS</text>
+<text class="leg" x="300" y="483.0"><tspan class='b'>PL:</tspan> CPVC 40 · 2CS</text>
+<text class="leg" x="300" y="491.5"><tspan class='b'>LAV.:</tspan> CPVC 40 · CS</text>
+<rect class="cellbox" x="540" y="334" width="370" height="198"/>
+<text class="leg" x="548" y="348">EXP. Nº 1352-B-94</text>
+<text class="h2" x="548" y="364">PLANO DE MODIFICACIÓN PARCIAL</text>
+<text class="h2" x="548" y="374">EDIFICIO EN CONSTRUCCIÓN</text>
+<text class="h1" x="548" y="392">CALLE P. CORTESE Nº 780</text>
+<text class="leg" x="548" y="406">Instalación sanitaria · redibujo vectorial</text>
+<text class="leg" x="548" y="418">Esc. original 1:100 · medidas aproximadas</text>
+<rect class="sbar" x="548" y="432" width="20" height="4"/>
+<rect class="sbar2" x="568" y="432" width="20" height="4"/>
+<rect class="sbar" x="588" y="432" width="20" height="4"/>
+<rect class="sbar2" x="608" y="432" width="20" height="4"/>
+<rect class="sbar" x="628" y="432" width="20" height="4"/>
+<text class="small" x="548" y="445">0 m</text>
+<text class="small" x="598" y="445">5 m</text>
+<text class="small" x="648" y="445">10 m</text>
+<text class="h2" x="740" y="356">UBICACIÓN</text>
+<rect class="lotmini" x="770" y="368" width="30" height="85"/>
+<polyline class="thin" points="730,366 890,366"/>
+<polyline class="thin" points="730,456 890,456"/>
+<polyline class="thin" points="740,358 740,468"/>
+<polyline class="thin" points="860,358 860,468"/>
+<text class="small" x="830" y="363">GÜEMES</text>
+<text class="small" x="830" y="463">PJE. CORTESE</text>
+<text class="small" x="736" y="408" transform="rotate(-90 736 408)">ING. HUERGO</text>
+<text class="small" x="865" y="408" transform="rotate(-90 865 408)">C. COMUNERO (SAULÍ)</text>
+<text class="small" x="785" y="364.5">29.80</text>
+<text class="small" x="785" y="461">29.30</text>
+<text class="small" x="767" y="410" transform="rotate(-90 767 410)">85.60</text>
+<text class="small" x="806" y="410" transform="rotate(-90 806 410)">85.65</text>
+<text class="small" x="830" y="448">32.20</text>
+<text class="leg" x="548" y="463">CAC. CPP 0019 · CC. C. HC 0100 · TAP 1.20 m</text>
+<text class="leg" x="548" y="473">Conexiones de agua y cloaca existentes</text>
+<text class="leg" x="548" y="493">ANTECEDENTES: EXP. O.C. 1352-B-94 · P. MUN. 9678/8</text>
+</svg>
