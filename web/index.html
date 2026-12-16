@@ -9,7 +9,7 @@
       :root {
         color-scheme: light;
         --verde: #2e7d32;
-        --verde-claro: #e8f3e3;
+        --sombra: 0 2px 8px rgba(0, 0, 0, 0.15);
         --crema: #fbf6ea;
       }
       body {
@@ -33,12 +33,12 @@
         margin: 12px 0 28px;
         color: var(--verde);
       }
-      ul {
+      .menu {
         list-style: none;
         margin: 0;
         padding: 0;
       }
-      a {
+      .menu > li > a {
         display: block;
         padding: 16px 20px;
         margin-bottom: 12px;
@@ -49,10 +49,21 @@
         text-decoration: none;
         font-size: 17px;
         font-weight: bold;
+        box-shadow: var(--sombra);
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
       }
-      a:hover,
-      summary:hover {
-        background: var(--verde-claro);
+      /* Al pasar el mouse o tocar, el botón se invierte: verde lleno. */
+      .menu > li > a:hover,
+      .menu > li > a:active,
+      .menu > li > a:focus-visible,
+      summary:hover,
+      summary:active,
+      summary:focus-visible {
+        background: var(--verde);
+        color: #fff;
+        outline: none;
       }
       details {
         box-sizing: border-box;
@@ -61,6 +72,7 @@
         border: 2px solid var(--verde);
         border-radius: 28px;
         overflow: hidden;
+        box-shadow: var(--sombra);
       }
       summary {
         padding: 16px 20px;
@@ -69,6 +81,9 @@
         font-weight: bold;
         cursor: pointer;
         list-style: none;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
       }
       summary::-webkit-details-marker {
         display: none;
@@ -83,11 +98,49 @@
         transform: rotate(180deg);
       }
       .texto {
-        padding: 0 20px 16px;
+        padding: 16px 20px;
         text-align: left;
         color: #555;
         font-size: 14px;
         line-height: 1.5;
+      }
+      .grupo + .grupo {
+        margin-top: 12px;
+        border-top: 2px solid #999;
+      }
+      .contacto:last-child {
+        border-bottom: none;
+      }
+      .contacto {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .contacto span {
+        display: block;
+      }
+      .acciones {
+        flex-shrink: 0;
+        text-align: right;
+      }
+      .acciones a {
+        display: block;
+        color: var(--verde);
+        font-weight: bold;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .acciones a.whatsapp {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: #25d366;
+        color: #fff;
+        font-size: 13px;
       }
       .texto button {
         margin-left: 8px;
@@ -109,39 +162,37 @@
         margin: 0 0 8px;
         padding-left: 20px;
       }
-      small {
-        display: block;
-        margin-top: 4px;
-        color: #555;
-        font-size: 14px;
-        font-weight: normal;
-      }
     </style>
   </head>
   <body>
     <main>
       <img src="logo.png" alt="Consorcio Los Naranjos" />
       <h1>Consorcio Los Naranjos</h1>
-      <ul>
+      <ul class="menu">
         <li>
           <details>
             <summary>Expensas</summary>
-            <div class="texto" data-texto="expensas.txt">Cargando...</div>
+            <div class="texto" data-archivo="expensas.txt" data-armar="texto">
+              Cargando...
+            </div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary>Contactos útiles</summary>
+            <div
+              class="texto"
+              data-archivo="contactos.csv"
+              data-armar="contactos"
+            >
+              Cargando...
+            </div>
           </details>
         </li>
         <li>
           <a href="reglamento.pdf" target="_blank" rel="noopener"
-            >Reglamento de convivencia
-            <small>Las normas del conjunto, en PDF.</small>
-          </a>
-        </li>
-        <li>
-          <a href="planos/"
-            >Plano general
-            <small>
-              Las instalaciones del edificio, cada una a la vista u oculta.
-            </small>
-          </a>
+            >Reglamento de convivencia (PDF)</a
+          >
         </li>
       </ul>
     </main>
@@ -149,6 +200,9 @@
       // Valores a ajustar
       // Campos de los textos que llevan un botón para copiar su valor.
       const COPIABLES = ["Alias", "CBU", "CVU"];
+      // Característica de los teléfonos de la planilla de contactos que no
+      // la traen.
+      const CARACTERISTICA = "261";
       const DURACION_MS = 250;
 
       // Arma el HTML de un texto bajado de un doc al deployar. La primera
@@ -186,6 +240,104 @@
             }
           } else {
             parrafo.textContent = linea;
+          }
+        }
+      }
+
+      // Lee un CSV con comillas opcionales y devuelve sus filas.
+      function leerCsv(texto) {
+        const filas = [[]];
+        let campo = "";
+        let entreComillas = false;
+        for (let i = 0; i < texto.length; i++) {
+          const letra = texto[i];
+          if (entreComillas) {
+            if (letra === '"' && texto[i + 1] === '"') campo += texto[++i];
+            else if (letra === '"') entreComillas = false;
+            else campo += letra;
+          } else if (letra === '"') entreComillas = true;
+          else if (letra === ",") filas.at(-1).push(campo), (campo = "");
+          else if (letra === "\n") {
+            filas.at(-1).push(campo.replace(/\r$/, ""));
+            filas.push([]);
+            campo = "";
+          } else campo += letra;
+        }
+        filas.at(-1).push(campo);
+        return filas;
+      }
+
+      // Celular de un contacto en formato internacional, sin "+", o null si
+      // no es un celular. Los que vienen sin característica ("15 …") y los
+      // que la traen son celulares; los números cortos (emergencias) no.
+      function celular(contacto) {
+        const numero = contacto.replace(/\D/g, "");
+        if (numero.startsWith("15") && numero.length === 9) {
+          return "549" + CARACTERISTICA + numero.slice(2);
+        }
+        if (numero.startsWith(CARACTERISTICA) && numero.length === 10) {
+          return "549" + numero;
+        }
+        return null;
+      }
+
+      // Links de un contacto: su sitio web, o su teléfono para llamar y,
+      // si es un celular, su WhatsApp.
+      function linksContacto(contacto) {
+        if (/^https?:\/\//.test(contacto)) {
+          return [{ destino: contacto, etiqueta: "Sitio web", nueva: true }];
+        }
+        const movil = celular(contacto);
+        const telefono = movil ? "+" + movil : contacto.replace(/\D/g, "");
+        const links = [{ destino: "tel:" + telefono, etiqueta: contacto }];
+        if (movil) {
+          links.push({
+            destino: "https://wa.me/" + movil,
+            etiqueta: "WhatsApp",
+            nueva: true,
+            clase: "whatsapp",
+          });
+        }
+        return links;
+      }
+
+      // Arma la lista de contactos de una planilla con las columnas Nombre,
+      // Rubro y Contacto. La primera fila es el encabezado, y las filas
+      // vacías separan grupos.
+      function armarContactos(contenedor, texto) {
+        contenedor.textContent = "";
+        let grupo = null;
+        for (const [nombre = "", rubro = "", contacto = ""] of leerCsv(
+          texto,
+        ).slice(1)) {
+          if (!nombre.trim() && !contacto.trim()) {
+            grupo = null;
+            continue;
+          }
+          if (!grupo) {
+            grupo = contenedor.appendChild(document.createElement("div"));
+            grupo.className = "grupo";
+          }
+          const fila = grupo.appendChild(document.createElement("div"));
+          fila.className = "contacto";
+          const datos = fila.appendChild(document.createElement("div"));
+          datos.appendChild(document.createElement("strong")).textContent =
+            nombre.trim();
+          datos.appendChild(document.createElement("span")).textContent =
+            rubro.trim();
+          if (contacto.trim()) {
+            const acciones = fila.appendChild(document.createElement("div"));
+            acciones.className = "acciones";
+            for (const datosLink of linksContacto(contacto.trim())) {
+              const link = acciones.appendChild(document.createElement("a"));
+              link.href = datosLink.destino;
+              link.textContent = datosLink.etiqueta;
+              if (datosLink.clase) link.className = datosLink.clase;
+              if (datosLink.nueva) {
+                link.target = "_blank";
+                link.rel = "noopener";
+              }
+            }
           }
         }
       }
@@ -228,13 +380,18 @@
         });
       });
 
-      document.querySelectorAll("[data-texto]").forEach((contenedor) => {
-        fetch(contenedor.dataset.texto)
+      // Cada contenedor con data-archivo se llena con la función de
+      // data-armar.
+      const ARMADORES = { texto: armarTexto, contactos: armarContactos };
+      document.querySelectorAll("[data-archivo]").forEach((contenedor) => {
+        fetch(contenedor.dataset.archivo)
           .then((respuesta) => {
             if (!respuesta.ok) throw new Error(respuesta.status);
             return respuesta.text();
           })
-          .then((texto) => armarTexto(contenedor, texto))
+          .then((texto) =>
+            ARMADORES[contenedor.dataset.armar](contenedor, texto),
+          )
           .catch(() => {
             contenedor.textContent = "No se pudo cargar el texto.";
           });

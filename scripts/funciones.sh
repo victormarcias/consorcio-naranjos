@@ -61,7 +61,7 @@ preparar_web() {
   cp "$RAIZ/assets/logo.png" "$RAIZ/web/logo.png"
   cp "$RAIZ/public/favicon.png" "$RAIZ/web/favicon.png"
 
-  # Los textos de los docs públicos del consorcio se bajan cada vez.
+  # Los docs y planillas públicos del consorcio se bajan cada vez.
   [[ -f "$RAIZ/config/web.conf" ]] ||
     fallar "Falta config/web.conf: copiá config/web.example.conf."
   # shellcheck source=/dev/null
@@ -72,4 +72,11 @@ preparar_web() {
   curl -fsSL -o "$RAIZ/web/expensas.txt" \
     "https://docs.google.com/document/d/$EXPENSAS_DOC/export?format=txt" ||
     fallar "No se pudo bajar el doc de expensas: tiene que ser público."
+  [[ -n "${CONTACTOS_PLANILLA:-}" ]] ||
+    fallar "Falta CONTACTOS_PLANILLA en config/web.conf."
+  echo "▶ Bajando los contactos útiles"
+  local planillas="https://docs.google.com/spreadsheets/d"
+  curl -fsSL -o "$RAIZ/web/contactos.csv" \
+    "$planillas/$CONTACTOS_PLANILLA/export?format=csv" ||
+    fallar "No se pudo bajar la planilla de contactos: tiene que ser pública."
 }
