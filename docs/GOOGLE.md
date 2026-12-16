@@ -26,14 +26,16 @@ en todos los pasos que siguen.
 ## 3. APIs del proyecto de Cloud
 
 Habilitar en el proyecto de Cloud la **Apps Script API**, la **People
-API** y la **Google Sheets API**. Sin la primera, el push falla con "Apps
-Script API has not been used in project … or it is disabled"; sin las
-otras dos, el resumen de expensas no puede leer los contactos ni la
-planilla.
+API**, la **Google Sheets API** y la **Google Drive API**. Sin la primera,
+el push falla con "Apps Script API has not been used in project … or it is
+disabled"; sin la People y la Sheets, el resumen de expensas no puede leer
+los contactos ni la planilla; sin la Drive, el servidor MCP
+`drive-consorcio` no lee la carpeta del consorcio.
 
 - <https://console.cloud.google.com/apis/library/script.googleapis.com>
 - <https://console.cloud.google.com/apis/library/people.googleapis.com>
 - <https://console.cloud.google.com/apis/library/sheets.googleapis.com>
+- <https://console.cloud.google.com/apis/library/drive.googleapis.com>
 
 ## 4. Pantalla de consentimiento OAuth
 

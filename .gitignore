@@ -2,6 +2,8 @@
 Config.gs
 config/deploy.conf
 config/credenciales.json
+config/drive.conf
+config/drive-tokens.json
 /admin/
 /.claude
 .gas-sync/

@@ -13,7 +13,11 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `deploy.sh`, `login.sh` y `test.sh` están en la raíz: deploya, loguea a
   `clasp` y prueba el proyecto. Ver `README.md`. Comparten
   `scripts/funciones.sh`.
-- `config/`: `deploy.conf` y `credenciales.json`, en el `.gitignore`.
+- `config/`: `deploy.conf`, `credenciales.json`, `drive.conf` y
+  `drive-tokens.json`, en el `.gitignore`.
+- `.mcp.json` y `scripts/drive-mcp.sh`: servidor MCP `drive-consorcio`, que
+  lee en solo lectura la carpeta de Google Drive del consorcio con su
+  cuenta. Se loguea una vez con `scripts/drive-mcp.sh auth`.
 - `assets/`: las imágenes de los mails y los recibos.
 - `public/`: el favicon y los íconos del proyecto, con su manifest de PWA.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los

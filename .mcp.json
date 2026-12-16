@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "drive-consorcio": {
+      "command": "bash",
+      "args": ["scripts/drive-mcp.sh"]
+    }
+  }
+}

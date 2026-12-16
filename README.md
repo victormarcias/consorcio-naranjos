@@ -66,6 +66,10 @@ se aplica con `./deploy.sh`.
 2. Seguir los pasos de [GOOGLE.md](docs/GOOGLE.md): Apps Script API,
    proyecto de Google Cloud, cliente OAuth en `config/credenciales.json`,
    login de clasp y asociación del script al proyecto de Cloud.
+3. Para que el agente lea el Drive del consorcio: copiar
+   `config/drive.example.conf` a `config/drive.conf`, completarlo y
+   loguear el servidor MCP con `scripts/drive-mcp.sh auth`, eligiendo la
+   cuenta del consorcio.
 
 ## Deploy
 
