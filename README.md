@@ -75,26 +75,33 @@ se aplica con `./deploy.sh`.
 ## Deploy
 
 ```sh
-./deploy.sh          # Apps Script y web
-./deploy.sh script   # solo Apps Script: push y configurar()
-./deploy.sh web      # solo la web, en Netlify
+./deploy.sh                # Apps Script, docs y web
+./deploy.sh script         # solo Apps Script: push y configurar()
+./deploy.sh web            # solo la web, en Netlify
+./scripts/sync-docs.sh     # baja a web/ las planillas de la web
 ```
 
 ## Web
 
 `web/` es la web del consorcio: `index.html` es la home, con el texto de
 expensas y los contactos útiles desplegables y el reglamento de convivencia
-(`reglamento.pdf`). `propietarios/` es la portada de propietarios, con su logo y su
-paleta, y `propietarios/planos/` el plano general, con un botón por línea (agua,
-cloaca, pluvial) para verla u ocultarla. Los estilos compartidos están en
-`estilos.css`, donde cada paleta es una clase de `<body>`. Las líneas del
-plano salen de las clases de `propietarios/planos/plano.svg`, la copia del plano del
-Drive; una línea nueva se suma en `LINEAS`, en `propietarios/planos/index.html`.
-`deploy.sh web` la publica en Netlify (la primera vez loguea y crea el sitio)
-y `preview.sh` la sirve en http://localhost:8785/. Los dos copian a `web/` el
-logo de `assets/` y el favicon de `public/`, y bajan el texto del doc público
-de expensas y la planilla pública de contactos, cuyos IDs van en
-`config/web.conf` (plantilla: `config/web.example.conf`).
+(`reglamento.pdf`). `propietarios/` es la portada de propietarios, con su
+logo y su paleta: las cuentas de impuestos y servicios de cada unidad, en
+una grilla, y `propietarios/planos/`, el plano general, con un botón por
+línea (agua, cloaca, pluvial) para verla u ocultarla. Los estilos
+compartidos están en `estilos.css`, donde cada paleta es una clase de
+`<body>`, y el JavaScript compartido en `comun.js`. Las líneas del plano
+salen de las clases de `propietarios/planos/plano.svg`, la copia del plano
+del Drive; una línea nueva se suma en `LINEAS`, en
+`propietarios/planos/index.html`. El texto de expensas es
+`web/expensas.html`, en el `.gitignore` (plantilla:
+`web/expensas.example.html`). `scripts/sync-docs.sh` baja a `web/` la
+planilla de contactos y la de cuentas de las unidades, públicas, cuyos IDs
+van en `config/web.conf` (plantilla: `config/web.example.conf`). La planilla
+de cuentas trae la de propietarios con IMPORTRANGE, sin la columna del
+titular. `deploy.sh web` publica la web en Netlify (la primera vez loguea y
+crea el sitio) y `preview.sh` la sirve en http://localhost:8785/; los dos
+copian a `web/` el logo de `assets/` y el favicon de `public/`.
 
 ```sh
 ./preview.sh         # sirve web/ en local y la abre

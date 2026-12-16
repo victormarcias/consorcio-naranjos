@@ -20,9 +20,12 @@ incluidos los nombres en el código, los mensajes y los commits.
   vez con `scripts/drive-mcp.sh auth`. El agente nunca borra nada en Drive:
   ni archivos, ni carpetas, ni contenido, ni permisos.
 - `assets/`: las imágenes de los mails y los recibos.
-- `web/`: la web del consorcio. La home es para todos, y `web/propietarios/` es la
-  portada de propietarios, con el plano general en `web/propietarios/planos/`.
-  `deploy.sh web` la publica en Netlify.
+- `web/`: la web del consorcio. La home es para todos, y `web/propietarios/`
+  es la portada de propietarios, con las cuentas de cada unidad y el plano
+  general en `web/propietarios/planos/`. El texto de expensas es
+  `web/expensas.html`, en el `.gitignore`. `scripts/sync-docs.sh` baja las
+  planillas públicas que muestra (las cuentas vienen de una aparte, sin datos
+  personales) y `deploy.sh web` la publica en Netlify.
 - `public/`: el favicon y los íconos del proyecto, con su manifest de PWA.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los
   espacios comunes, enviado por mail el día 1 de cada mes, con el

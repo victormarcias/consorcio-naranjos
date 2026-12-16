@@ -15,7 +15,11 @@
         <li>
           <details>
             <summary>Expensas</summary>
-            <div class="texto" data-archivo="expensas.txt" data-armar="texto">
+            <div
+              class="texto"
+              data-archivo="expensas.html"
+              data-armar="expensas"
+            >
               Cargando...
             </div>
           </details>
@@ -39,75 +43,20 @@
         </li>
       </ul>
     </main>
+    <script src="comun.js"></script>
     <script>
       // Valores a ajustar
-      // Campos de los textos que llevan un botón para copiar su valor.
-      const COPIABLES = ["Alias", "CBU", "CVU"];
       // Característica de los teléfonos de la planilla de contactos que no
       // la traen.
       const CARACTERISTICA = "261";
-      const DURACION_MS = 250;
 
-      // Arma el HTML de un texto bajado de un doc al deployar. La primera
-      // línea es el título del doc y no se muestra: ya es el botón. Las
-      // líneas con "* " o "- " son listas, y las de "Etiqueta: valor" van
-      // con la etiqueta en negrita.
-      function armarTexto(contenedor, texto) {
-        const lineas = texto
-          .replace(/^\uFEFF/, "")
-          .split(/\r?\n/)
-          .slice(1)
-          .map((linea) => linea.trim())
-          .filter(Boolean);
-        contenedor.textContent = "";
-        let lista = null;
-        for (const linea of lineas) {
-          const item = linea.match(/^[*-]\s+(.*)/);
-          if (item) {
-            if (!lista) lista = contenedor.appendChild(
-              document.createElement("ul"),
-            );
-            lista.appendChild(document.createElement("li")).textContent =
-              item[1];
-            continue;
-          }
-          lista = null;
-          const parrafo = contenedor.appendChild(document.createElement("p"));
-          const campo = linea.match(/^([^:]{1,30}):\s*(.*)/);
-          if (campo) {
-            parrafo.appendChild(document.createElement("strong")).textContent =
-              campo[1] + ": ";
-            parrafo.append(campo[2]);
-            if (COPIABLES.includes(campo[1]) && campo[2]) {
-              parrafo.appendChild(botonCopiar(campo[2]));
-            }
-          } else {
-            parrafo.textContent = linea;
-          }
-        }
-      }
-
-      // Lee un CSV con comillas opcionales y devuelve sus filas.
-      function leerCsv(texto) {
-        const filas = [[]];
-        let campo = "";
-        let entreComillas = false;
-        for (let i = 0; i < texto.length; i++) {
-          const letra = texto[i];
-          if (entreComillas) {
-            if (letra === '"' && texto[i + 1] === '"') campo += texto[++i];
-            else if (letra === '"') entreComillas = false;
-            else campo += letra;
-          } else if (letra === '"') entreComillas = true;
-          else if (letra === ",") filas.at(-1).push(campo), (campo = "");
-          else if (letra === "\n") {
-            filas.at(-1).push(campo.replace(/\r$/, ""));
-            filas.push([]);
-            campo = "";
-          } else campo += letra;
-        }
-        filas.at(-1).push(campo);
-        return filas;
+      // Muestra el HTML de las expensas, con un botón para copiar al lado
+      // de cada elemento con data-copiar.
+      function armarExpensas(contenedor, html) {
+        contenedor.innerHTML = html;
+        contenedor.querySelectorAll("[data-copiar]").forEach((dato) => {
+          dato.after(botonCopiar(dato.textContent));
+        });
       }
 
       // Celular de un contacto en formato internacional, sin "+", o null si
@@ -185,60 +134,7 @@
         }
       }
 
-      function botonCopiar(valor) {
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.textContent = "Copiar";
-        boton.addEventListener("click", () => {
-          navigator.clipboard.writeText(valor).then(() => {
-            boton.textContent = "¡Copiado!";
-            setTimeout(() => (boton.textContent = "Copiar"), 2000);
-          });
-        });
-        return boton;
-      }
-
-      // Abre y cierra los desplegables animando el alto.
-      const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
-      document.querySelectorAll("details").forEach((desplegable) => {
-        const resumen = desplegable.querySelector("summary");
-        resumen.addEventListener("click", (evento) => {
-          if (sinMovimiento.matches) return;
-          evento.preventDefault();
-          const desde = desplegable.offsetHeight;
-          if (desplegable.open) {
-            const hasta = resumen.offsetHeight + 4;
-            desplegable.animate(
-              { height: [desde + "px", hasta + "px"] },
-              { duration: DURACION_MS, easing: "ease" },
-            ).onfinish = () => (desplegable.open = false);
-          } else {
-            desplegable.open = true;
-            const hasta = desplegable.offsetHeight;
-            desplegable.animate(
-              { height: [desde + "px", hasta + "px"] },
-              { duration: DURACION_MS, easing: "ease" },
-            );
-          }
-        });
-      });
-
-      // Cada contenedor con data-archivo se llena con la función de
-      // data-armar.
-      const ARMADORES = { texto: armarTexto, contactos: armarContactos };
-      document.querySelectorAll("[data-archivo]").forEach((contenedor) => {
-        fetch(contenedor.dataset.archivo)
-          .then((respuesta) => {
-            if (!respuesta.ok) throw new Error(respuesta.status);
-            return respuesta.text();
-          })
-          .then((texto) =>
-            ARMADORES[contenedor.dataset.armar](contenedor, texto),
-          )
-          .catch(() => {
-            contenedor.textContent = "No se pudo cargar el texto.";
-          });
-      });
+      iniciar({ expensas: armarExpensas, contactos: armarContactos });
     </script>
   </body>
 </html>

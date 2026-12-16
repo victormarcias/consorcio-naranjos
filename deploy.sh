@@ -2,7 +2,7 @@
 # Deploya el consorcio: el proyecto de Apps Script (todas las tareas) y la
 # web (web/) en Netlify, en <SITIO>.netlify.app.
 #
-#   ./deploy.sh           las dos cosas
+#   ./deploy.sh           todo: script, docs (scripts/sync-docs.sh) y web
 #   ./deploy.sh script    login (./login.sh), push y configurar(), que
 #                         instala los triggers
 #   ./deploy.sh web       login a Netlify si hace falta y publica la web
@@ -98,6 +98,7 @@ case "${1:-}" in
   "")
     leer_conf
     deploy_script
+    "$RAIZ/scripts/sync-docs.sh"
     deploy_web
     ;;
   *)

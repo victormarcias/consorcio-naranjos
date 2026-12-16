@@ -54,29 +54,26 @@ correr() {
   echo "$salida"
 }
 
-# Copia a web/ lo que no vive ahí, para deploy.sh y preview.sh; las copias
-# están en el .gitignore.
+# Planillas del consorcio que ./scripts/sync-docs.sh baja a web/, en el
+# .gitignore.
+DOCS_WEB=(contactos.csv propietarios/servicios.csv)
+
+# Deja web/ lista para deploy.sh y preview.sh: copia lo que no vive ahí (en
+# el .gitignore) y revisa que estén el texto de expensas y las
+# planillas.
 preparar_web() {
   # El logo y el favicon salen de assets/ y public/.
   cp "$RAIZ/assets/logo.png" "$RAIZ/web/logo.png"
   cp "$RAIZ/public/favicon.png" "$RAIZ/web/favicon.png"
 
-  # Los docs y planillas públicos del consorcio se bajan cada vez.
-  [[ -f "$RAIZ/config/web.conf" ]] ||
-    fallar "Falta config/web.conf: copiá config/web.example.conf."
-  # shellcheck source=/dev/null
-  source "$RAIZ/config/web.conf"
-  [[ -n "${EXPENSAS_DOC:-}" ]] ||
-    fallar "Falta EXPENSAS_DOC en config/web.conf."
-  echo "▶ Bajando el texto de expensas"
-  curl -fsSL -o "$RAIZ/web/expensas.txt" \
-    "https://docs.google.com/document/d/$EXPENSAS_DOC/export?format=txt" ||
-    fallar "No se pudo bajar el doc de expensas: tiene que ser público."
-  [[ -n "${CONTACTOS_PLANILLA:-}" ]] ||
-    fallar "Falta CONTACTOS_PLANILLA en config/web.conf."
-  echo "▶ Bajando los contactos útiles"
-  local planillas="https://docs.google.com/spreadsheets/d"
-  curl -fsSL -o "$RAIZ/web/contactos.csv" \
-    "$planillas/$CONTACTOS_PLANILLA/export?format=csv" ||
-    fallar "No se pudo bajar la planilla de contactos: tiene que ser pública."
+  # El texto de expensas se edita a mano, en el .gitignore.
+  [[ -f "$RAIZ/web/expensas.html" ]] ||
+    fallar "Falta web/expensas.html: copiá web/expensas.example.html."
+
+  # Las planillas las baja ./scripts/sync-docs.sh.
+  local archivo
+  for archivo in "${DOCS_WEB[@]}"; do
+    [[ -f "$RAIZ/web/$archivo" ]] ||
+      fallar "Falta web/$archivo: corré ./scripts/sync-docs.sh."
+  done
 }

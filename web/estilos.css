@@ -99,7 +99,7 @@ summary::after {
   margin-left: 6px;
   transition: transform 0.25s ease;
 }
-details[open] summary::after {
+details[open] > summary::after {
   transform: rotate(180deg);
 }
 .texto {
@@ -147,7 +147,7 @@ details[open] summary::after {
   color: #fff;
   font-size: 13px;
 }
-.texto button {
+button.copiar {
   margin-left: 8px;
   padding: 4px 12px;
   border: 2px solid var(--color);
@@ -166,4 +166,128 @@ details[open] summary::after {
   list-style: disc;
   margin: 0 0 8px;
   padding-left: 20px;
+}
+button.copiar.glifo {
+  margin-left: 4px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--color);
+  font-size: 15px;
+}
+
+/* Unidades: grilla de botones con el detalle de la elegida abajo. */
+.unidades {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+/* Una unidad sola en la última fila ocupa la fila entera. */
+.unidades button:last-child:nth-child(4n + 1) {
+  grid-column: 1 / -1;
+}
+.unidades button {
+  padding: 10px 4px;
+  border: 2px solid var(--color);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color);
+  font: inherit;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.unidades button[aria-expanded="true"] {
+  background: var(--color);
+  color: #fff;
+}
+.detalle {
+  overflow: hidden;
+}
+.detalle h3,
+.otras h3 {
+  margin: 16px 0 8px;
+  color: var(--color);
+  font-size: 15px;
+}
+.cuentas {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cuentas tbody + tbody {
+  border-top: 1px solid #ddd;
+}
+.cuentas th,
+.cuentas td {
+  padding: 3px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+.cuentas th {
+  padding-top: 8px;
+  font-weight: bold;
+}
+.cuentas td:first-child {
+  width: 1%;
+  padding-left: 24px;
+  white-space: nowrap;
+}
+.cuentas .valor {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Unidades de otros complejos: mismo detalle, en gris. */
+.otras {
+  --color: #8a8178;
+  margin-top: 20px;
+  color: #666;
+}
+.otras details {
+  margin-bottom: 8px;
+  border-width: 1px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.otras summary {
+  padding: 10px 16px;
+  font-size: 15px;
+}
+.otras .texto {
+  padding: 10px 16px;
+}
+/* Confirmación de copiado: el botón salta y se pone verde. */
+button.copiar.copiado {
+  animation: copiado 0.4s ease;
+}
+/* El ícono se oculta y en su lugar pasa el aviso. */
+button.copiar.glifo {
+  position: relative;
+}
+button.copiar.glifo.copiado {
+  animation: none;
+  color: transparent;
+}
+.aviso {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  color: var(--color);
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@keyframes copiado {
+  40% {
+    transform: scale(1.35);
+  }
+}
+.titulo-unidad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+button.copiar.todo {
+  display: block;
+  margin: 0 0 0 auto;
 }

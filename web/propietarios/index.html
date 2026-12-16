@@ -12,8 +12,229 @@
       <img src="logo.jpg" alt="Propietarios" />
       <h1>Consorcio Los Naranjos - Propietarios</h1>
       <ul class="menu">
+        <li>
+          <details>
+            <summary>Impuestos y servicios</summary>
+            <div class="texto" data-archivo="servicios.csv" data-armar="unidades">
+              Cargando...
+            </div>
+          </details>
+        </li>
         <li><a href="planos/">Plano general del complejo</a></li>
       </ul>
     </main>
+    <script src="../comun.js"></script>
+    <script>
+      // Valores a ajustar
+      // Emoji de cada servicio de la planilla; los demás llevan EMOJI_OTRO.
+      const EMOJIS = {
+        ELECTRICIDAD: "⚡",
+        "AGUAS MENDOCINAS": "💧",
+        GAS: "🔥",
+        MUNICIPALIDAD: "🏛️",
+        "IMPUESTO INMOBILIARIO": "🏠",
+      };
+      const EMOJI_OTRO = "📄";
+      // Columnas de la planilla que no se muestran ni se copian.
+      const COLUMNAS_OCULTAS = ["Ind."];
+      // Nombres de unidad que llevan "UF" adelante: números y letras sueltas
+      // ("B y C"); los demás (E.C., Dúplex) van tal cual.
+      const ES_UF = /^(\d+|\p{Lu}(\s*y\s*\p{Lu})*)$/u;
+
+      // "AGUAS MENDOCINAS" → "Aguas Mendocinas"; los números romanos
+      // ("NARANJOS II") quedan en mayúscula.
+      function capitalizar(texto) {
+        return texto
+          .toLowerCase()
+          .replace(/\p{L}+/gu, (palabra) =>
+            /^[ivxl]+$/.test(palabra) && palabra !== "l"
+              ? palabra.toUpperCase()
+              : palabra[0].toUpperCase() + palabra.slice(1),
+          );
+      }
+
+      // Nombre de una unidad para mostrar: su última columna de datos (la
+      // anterior es el grupo, que no se muestra), con "UF" si corresponde.
+      function nombreUnidad(unidad) {
+        const nombre = unidad.datos.at(-1);
+        return ES_UF.test(nombre) ? "UF " + nombre : nombre;
+      }
+
+      // Texto con todas las cuentas de una unidad, una línea por servicio,
+      // para pegar en un mensaje.
+      function textoUnidad(unidad) {
+        const lineas = unidad.servicios.map(
+          (servicio) =>
+            capitalizar(servicio.nombre) +
+            ": " +
+            servicio.campos
+              .map((campo) => campo.nombre + " " + campo.valores.join(" / "))
+              .join(", "),
+        );
+        return [nombreUnidad(unidad), ...lineas].join("\n");
+      }
+
+      // Título de una unidad con el botón para copiar todas sus cuentas.
+      function tituloUnidad(contenedor, unidad) {
+        const titulo = contenedor.appendChild(document.createElement("h3"));
+        titulo.className = "titulo-unidad";
+        titulo.append(nombreUnidad(unidad));
+        titulo.appendChild(
+          botonCopiar(textoUnidad(unidad), { etiqueta: "Copiar todo" }),
+        );
+      }
+
+      // Tabla de cuentas: cada servicio en una fila con su emoji, y debajo
+      // una fila por número, con el campo y el número con su botón de
+      // copiar, así los números quedan alineados.
+      function armarServicios(contenedor, unidad) {
+        const tabla = contenedor.appendChild(document.createElement("table"));
+        tabla.className = "cuentas";
+        for (const servicio of unidad.servicios) {
+          const grupo = tabla.appendChild(document.createElement("tbody"));
+          const titulo = grupo
+            .appendChild(document.createElement("tr"))
+            .appendChild(document.createElement("th"));
+          titulo.colSpan = 2;
+          titulo.textContent =
+            (EMOJIS[servicio.nombre] || EMOJI_OTRO) +
+            " " +
+            capitalizar(servicio.nombre);
+          for (const campo of servicio.campos) {
+            for (const valor of campo.valores) {
+              const fila = grupo.appendChild(document.createElement("tr"));
+              fila.appendChild(document.createElement("td")).textContent =
+                campo.nombre;
+              const celdaValor = fila.appendChild(document.createElement("td"));
+              celdaValor.className = "valor";
+              celdaValor.append(valor);
+              celdaValor.appendChild(botonCopiar(valor, { glifo: true }));
+            }
+          }
+        }
+      }
+
+      // Unidades de la planilla de cuentas, en bloques separados por las
+      // filas vacías. La fila 1 tiene cada servicio arriba de su primera
+      // columna, y la 2 el nombre de cada columna. Las columnas anteriores
+      // al primer servicio identifican la unidad. Cada celda puede tener
+      // varios valores, uno por línea; "?" es un valor que falta.
+      function leerUnidades(texto) {
+        const [servicios = [], nombres = [], ...filas] = leerCsv(texto);
+        const primerServicio = servicios.findIndex((s) => s.trim());
+        let servicio = "";
+        const columnas = nombres.map((nombre, i) => {
+          if ((servicios[i] || "").trim()) servicio = servicios[i].trim();
+          return {
+            nombre: nombre.trim(),
+            servicio: i >= primerServicio ? servicio : null,
+          };
+        });
+        const bloques = [[]];
+        for (const fila of filas) {
+          if (!fila.some((celda) => celda.trim())) {
+            if (bloques.at(-1).length) bloques.push([]);
+            continue;
+          }
+          const unidad = { datos: [], servicios: [] };
+          columnas.forEach((columna, i) => {
+            const valores = (fila[i] || "")
+              .split("\n")
+              .map((valor) => valor.trim())
+              .filter((valor) => valor && valor !== "?");
+            if (!columna.servicio) {
+              unidad.datos.push(valores.join(" "));
+              return;
+            }
+            const oculta = COLUMNAS_OCULTAS.includes(columna.nombre);
+            if (oculta || !valores.length) return;
+            let datos = unidad.servicios.find(
+              (s) => s.nombre === columna.servicio,
+            );
+            if (!datos) {
+              datos = { nombre: columna.servicio, campos: [] };
+              unidad.servicios.push(datos);
+            }
+            datos.campos.push({ nombre: columna.nombre, valores });
+          });
+          bloques.at(-1).push(unidad);
+        }
+        return bloques.filter((bloque) => bloque.length);
+      }
+
+      // Grilla con las unidades del primer bloque; cada botón muestra el
+      // detalle de su unidad abajo, y vuelve a ocultarlo. Los demás bloques
+      // van en una lista apagada, con un desplegable por unidad.
+      function armarUnidades(contenedor, texto) {
+        const [propias = [], ...otras] = leerUnidades(texto);
+        contenedor.textContent = "";
+
+        const grilla = contenedor.appendChild(document.createElement("div"));
+        grilla.className = "unidades";
+        const detalle = contenedor.appendChild(document.createElement("div"));
+        detalle.className = "detalle";
+        let elegida = null;
+
+        propias.forEach((unidad) => {
+          const boton = grilla.appendChild(document.createElement("button"));
+          boton.type = "button";
+          boton.textContent = nombreUnidad(unidad);
+          boton.setAttribute("aria-expanded", "false");
+          boton.addEventListener("click", () => {
+            const desde = detalle.offsetHeight;
+            grilla
+              .querySelectorAll("button")
+              .forEach((b) => b.setAttribute("aria-expanded", "false"));
+            if (elegida === unidad) {
+              elegida = null;
+              animarAlto(detalle, desde, 0).onfinish = () =>
+                (detalle.textContent = "");
+              return;
+            }
+            cerrarDemas(boton);
+            elegida = unidad;
+            boton.setAttribute("aria-expanded", "true");
+            detalle.textContent = "";
+            tituloUnidad(detalle, unidad);
+            armarServicios(detalle, unidad);
+            animarAlto(detalle, desde, detalle.offsetHeight);
+          });
+        });
+
+        // Cada bloque lleva de título su grupo, si todas sus unidades lo
+        // comparten.
+        for (const bloque of otras) {
+          const lista = contenedor.appendChild(document.createElement("div"));
+          lista.className = "otras";
+          const grupos = new Set(bloque.map((unidad) => unidad.datos[0]));
+          const [grupo] = grupos;
+          if (grupos.size === 1 && grupo) {
+            lista.appendChild(document.createElement("h3")).textContent =
+              capitalizar(grupo);
+          }
+          for (const unidad of bloque) {
+            const desplegable = lista.appendChild(
+              document.createElement("details"),
+            );
+            const resumen = document.createElement("summary");
+            resumen.textContent = nombreUnidad(unidad);
+            desplegable.appendChild(resumen);
+            const cuerpo = desplegable.appendChild(
+              document.createElement("div"),
+            );
+            cuerpo.className = "texto";
+            cuerpo
+              .appendChild(
+                botonCopiar(textoUnidad(unidad), { etiqueta: "Copiar todo" }),
+              )
+              .classList.add("todo");
+            armarServicios(cuerpo, unidad);
+            animarDesplegable(desplegable);
+          }
+        }
+      }
+
+      iniciar({ unidades: armarUnidades });
+    </script>
   </body>
 </html>
