@@ -1,21 +1,16 @@
 // ================ VALORES A AJUSTAR ================
-const CUOTA_B = 50000; // cuota mensual, en pesos
 const DIA_AVISO_B = 20;
 const HORA_AVISO_B = 9;
-const COLUMNA_DEUDA_B = 2; // columna de la planilla, contada desde 0
 // ===================================================
 
 // Recordatorio de las expensas B a quienes no las pagaron en el mes actual,
 // una vez por mes. Un mail por propietario.
 //
-// Usa la planilla del resumen de expensas: en el bloque del mes, la fila de
-// cada propietario empieza con su unidad entre paréntesis, la columna de
-// expensas B tiene lo que pagó y la columna Deuda B lo que arrastra de
-// meses anteriores. Quien tiene cero pagado en expensas B y saldo mayor a
-// cero recibe el recordatorio, con lo que le falta pagar este mes, la cuota
-// B, y la deuda total de expensas B, que suma la Deuda B. El
-// mail sale al contacto de Propietarios cuya unidad funcional es la de la
-// fila (ver utils/Contactos.gs).
+// Usa la planilla del resumen de expensas (ver ResumenExpensas.gs). Quien
+// tiene cero pagado en expensas B y saldo mayor a cero recibe el
+// recordatorio, con la cuota del mes y su deuda total. El mail sale al
+// contacto de Propietarios cuya unidad funcional es la de la fila (ver
+// utils/Contactos.gs).
 
 // Punto de entrada del trigger.
 function recordatorioExpensasB() {
@@ -43,6 +38,7 @@ const RecordatorioExpensasB = {
     contactosPropietarios_().forEach((c) => {
       if (c.unidad) mails[c.unidad] = c.mail;
     });
+    const cuota = ResumenExpensas.cuotas(bloque).B;
     const sinContacto = [];
     this.deudores(bloque).forEach((deudor) => {
       const destino = prueba ? null : mails[deudor.unidad];
@@ -58,9 +54,9 @@ const RecordatorioExpensasB = {
         datos: {
           nombre: deudor.nombre,
           mes: nombreDelMes_(mes),
-          mensual: formatearPesos_(CUOTA_B),
+          mensual: formatearPesos_(cuota),
           total: deudor.deuda > 0 ?
-            formatearPesos_(deudor.deuda + CUOTA_B) : null,
+            formatearPesos_(deudor.deuda + cuota) : null,
         },
       });
     });
@@ -73,20 +69,12 @@ const RecordatorioExpensasB = {
   // Unidades sin pago de expensas B en el bloque y con saldo a pagar, con
   // su deuda B de meses anteriores.
   deudores(bloque) {
-    const indiceB = ResumenExpensas.COLUMNAS[1].indice;
-    const numero = (valor) => Number(valor) || 0;
-    return bloque.filas
-      .slice(bloque.inicio + 1, bloque.subtotal)
-      .filter((f) => numero(f[indiceB]) <= 0 &&
-        numero(f[COLUMNA_SALDO]) > 0)
-      .map((f) => {
-        const datos = String(f[0]).match(/^\((\d+)\)\s*(.*)$/);
-        return datos && {
-          unidad: Number(datos[1]),
-          nombre: datos[2].trim(),
-          deuda: numero(f[COLUMNA_DEUDA_B]),
-        };
-      })
-      .filter(Boolean);
+    return ResumenExpensas.unidades(bloque)
+      .filter((u) => u.B.pagado <= 0 && u.B.saldo > 0)
+      .map((u) => ({
+        unidad: u.unidad,
+        nombre: u.B.nombre,
+        deuda: u.B.deuda + u.B.recargos,
+      }));
   },
 };

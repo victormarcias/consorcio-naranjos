@@ -44,9 +44,9 @@ proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
   título de la organización), o el de la fila de la planilla si no hay
   uno. El recibo en blanco es `assets/plantilla.png`.
 
-Los días, las horas, los montos, los porcentajes y las columnas de la
-planilla están al principio de cada script, en "Valores a ajustar". Un cambio
-se aplica con `./deploy.sh`.
+Las cuotas de cada mes salen de la planilla. Los días, las horas, los
+porcentajes y las columnas de la planilla están al principio de cada script,
+en "Valores a ajustar". Un cambio se aplica con `./deploy.sh`.
 
 ## Agregar una tarea
 

@@ -1,8 +1,6 @@
 // ================ VALORES A AJUSTAR ================
 const DIA_RECIBOS = 5;
 const HORA_RECIBOS = 9;
-// Columna Recargos de la planilla, contada desde 0.
-const COLUMNA_RECARGOS = 3;
 // A4 apaisado, en puntos, con los recibos centrados en una grilla de dos
 // por dos. Cada recibo tiene alrededor una línea de corte punteada, a
 // margenCorte de la imagen, y separacion entre las líneas de corte.
@@ -35,8 +33,9 @@ const LETRA = 44;
 // Hay un recibo por cada unidad con pago de expensas A en el bloque del mes
 // de la planilla del resumen de expensas. Lleva el habitante de la unidad
 // (ver contactosHabitantes_ en utils/Contactos.gs), o el nombre de su fila
-// si la unidad no tiene habitante; lo pagado de expensas A; el recargo de
-// la columna Recargos; la suma de los dos; el mes, y la fecha del día.
+// si la unidad no tiene habitante; lo pagado de expensas A, separado en el
+// recargo de la columna Recargos y el resto; el total pagado; el mes, y la
+// fecha del día.
 //
 // El fondo es assets/plantilla.png, el recibo en blanco, que deploy.sh
 // sube en base64 como Plantilla.html. Los datos se escriben encima, en las
@@ -120,26 +119,21 @@ const RecibosExpensas = {
     const bloque = ResumenExpensas.leerBloque(
       CONFIG.resumenExpensas.idPlanilla, String(mes.getFullYear()),
       MESES_[mes.getMonth()]);
-    const indiceA = ResumenExpensas.COLUMNAS[0].indice;
-    return bloque.filas
-      .slice(bloque.inicio + 1, bloque.subtotal)
-      .map((f) => {
-        const fila = String(f[0]).match(/^\((\d+)\)\s*(.*)$/);
-        const pagado = Number(f[indiceA]) || 0;
-        if (!fila || pagado <= 0) return null;
-        const recargo = Number(f[COLUMNA_RECARGOS]) || 0;
-        const pesos = (v) => formatearPesos_(v).replace(/,00$/, '');
+    const pesos = (v) => formatearPesos_(v).replace(/,00$/, '');
+    return ResumenExpensas.unidades(bloque)
+      .filter((u) => u.A.pagado > 0)
+      .map((u) => {
+        const recargo = Math.min(u.A.recargos, u.A.pagado);
         return {
           fecha: fecha,
-          nombre: habitantes[fila[1]] || fila[2].trim(),
-          unidad: fila[1],
-          suma: pesos(pagado + recargo),
-          expensas: pesos(pagado),
+          nombre: habitantes[u.unidad] || u.A.nombre,
+          unidad: String(u.unidad),
+          suma: pesos(u.A.pagado),
+          expensas: pesos(u.A.pagado - recargo),
           recargo: recargo > 0 ? pesos(recargo) : '',
           mes: capitalizar_(MESES_[mes.getMonth()]),
         };
-      })
-      .filter(Boolean);
+      });
   },
 
   // PDF con los recibos de a cuatro por hoja.

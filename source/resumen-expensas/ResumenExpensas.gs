@@ -1,12 +1,17 @@
 // ================ VALORES A AJUSTAR ================
 const DIA_RESUMEN = 1;
 const HORA_RESUMEN = 9;
-// Columnas de la planilla, contadas desde 0.
-const COLUMNA_EXPENSAS_A = 4;
-const COLUMNA_EXPENSAS_B = 5;
-const COLUMNA_SALDO = 6;
+// Columnas de la planilla, contadas desde 0. Las ordinarias (A) van a la
+// izquierda, con el habitante, y las extraordinarias (B) a la derecha, con
+// el propietario.
+const COLUMNAS_PLANILLA = {
+  etiqueta: 1,
+  A: {nombre: 1, deuda: 2, recargos: 3, pagado: 4, saldo: 5},
+  B: {nombre: 7, deuda: 8, recargos: 9, pagado: 10, saldo: 11},
+};
+const UNIDADES_PLANILLA = 12; // filas de unidades debajo del mes
 // Cuántas columnas van al PDF, desde la A.
-const COLUMNAS_PDF = 7;
+const COLUMNAS_PDF = 12;
 // ===================================================
 
 // Resumen mensual de expensas para los propietarios: deja un borrador en
@@ -21,12 +26,12 @@ const COLUMNAS_PDF = 7;
 // lugar del resumen manda un aviso de la misma forma.
 //
 // La planilla tiene una pestaña por año, con el año como nombre. Cada mes
-// es un bloque que empieza con el nombre del mes en la columna A: primero
-// los propietarios hasta la fila "Subtotal", después los gastos hasta
-// "Subtotal gastos", y al final el saldo y "Balance total". Los gastos de
-// cada tipo de expensa son las filas con importe en su columna. La
-// columna Saldo tiene lo que debe cada propietario, y su total en la fila
-// "Subtotal".
+// es un bloque que empieza con el nombre del mes en la columna B, con la
+// cuota de cada expensa en su columna de pagos. Siguen las unidades, en
+// orden, hasta la fila "Subtotal"; los gastos hasta "Subtotal gastos"; y
+// "Saldo a favor" y "Balance total". Los gastos de cada tipo de expensa son
+// las filas con importe en su columna de pagos, con el concepto en la columna
+// de nombres de su lado, o en la B.
 // La planilla y la etiqueta de Contactos están en CONFIG.resumenExpensas
 // (Config.gs).
 
@@ -47,11 +52,34 @@ const ResumenExpensas = {
   programar: (trigger) =>
     trigger.onMonthDay(DIA_RESUMEN).atHour(HORA_RESUMEN),
 
-  // Columnas de la planilla, contadas desde 0.
-  COLUMNAS: [
-    {titulo: 'Expensas A', indice: COLUMNA_EXPENSAS_A},
-    {titulo: 'Expensas B', indice: COLUMNA_EXPENSAS_B},
-  ],
+  // Unidades del bloque, con sus datos de cada expensa.
+  unidades(bloque) {
+    const nombre = (texto) =>
+      String(texto ?? '').split(',').reverse().join(' ').trim();
+    const datos = (fila, columnas) => ({
+      nombre: nombre(fila[columnas.nombre]),
+      deuda: Number(fila[columnas.deuda]) || 0,
+      recargos: Number(fila[columnas.recargos]) || 0,
+      pagado: Number(fila[columnas.pagado]) || 0,
+      saldo: Number(fila[columnas.saldo]) || 0,
+    });
+    return bloque.filas.slice(bloque.inicio + 1, bloque.subtotal)
+      .map((f, i) => ({
+        unidad: i + 1,
+        A: datos(f, COLUMNAS_PLANILLA.A),
+        B: datos(f, COLUMNAS_PLANILLA.B),
+      }));
+  },
+
+  // Cuota de cada expensa en el mes del bloque.
+  cuotas(bloque) {
+    const fila = bloque.filas[bloque.inicio];
+    return {
+      A: Number(fila[COLUMNAS_PLANILLA.A.pagado]) || 0,
+      B: Number(fila[COLUMNAS_PLANILLA.B.pagado]) || 0,
+    };
+  },
+
   crear(nroMes, prueba) {
     const hoy = new Date();
     const mes = nroMes ? mesMasReciente_(nroMes) :
@@ -65,14 +93,15 @@ const ResumenExpensas = {
       if (!error.faltanDatos) throw error;
       return this.avisar(mes, error.message, prueba);
     }
-    const indiceA = this.COLUMNAS[0].indice;
-    if (!(Number(bloque.filas[bloque.subtotalGastos][indiceA]) > 0)) {
+    const gastosA =
+      bloque.filas[bloque.subtotalGastos][COLUMNAS_PLANILLA.A.pagado];
+    if (!(Number(gastosA) > 0)) {
       return this.avisar(mes, 'Los gastos de expensas A de ' +
         MESES_[mes.getMonth()] + ' están en cero.', prueba);
     }
     const datos = {
       mes: MESES_[mes.getMonth()] + ' de ' + mes.getFullYear(),
-      secciones: this.COLUMNAS.map((c) => this.seccion(bloque, c)),
+      secciones: ['A', 'B'].map((tipo) => this.seccion(bloque, tipo)),
       morosidad: this.morosidad(bloque),
     };
     const titulo = 'Expensas de ' + capitalizar_(nombreDelMes_(mes));
@@ -135,8 +164,7 @@ const ResumenExpensas = {
   },
 
   // Filas de la pestaña, su id para el export y la posición de cada fila de
-  // corte del bloque del mes, contadas desde 0. Lee con la API de Sheets
-  // y no con SpreadsheetApp, que pide permiso de escritura.
+  // corte del bloque del mes, contadas desde 0. Lee con la API de Sheets.
   leerBloque(id, pestania, nombreMes) {
     const hoja = Sheets.Spreadsheets.get(id, {fields: 'sheets.properties'})
       .sheets.find((h) => h.properties.title === pestania);
@@ -147,7 +175,7 @@ const ResumenExpensas = {
     const filas = Sheets.Spreadsheets.Values.get(id, "'" + pestania + "'",
       {valueRenderOption: 'UNFORMATTED_VALUE'}).values || [];
     const etiquetas = filas.map((f) =>
-      String(f[0] ?? '').trim().toLowerCase());
+      String(f[COLUMNAS_PLANILLA.etiqueta] ?? '').trim().toLowerCase());
     const inicio = etiquetas.indexOf(nombreMes);
     if (inicio < 0) {
       throw this.faltanDatos('No está el bloque de ' + nombreMes +
@@ -167,22 +195,17 @@ const ResumenExpensas = {
       inicio: inicio,
       subtotal: buscar(/^subtotal$/),
       subtotalGastos: buscar(/^subtotal gastos$/),
-      saldo: buscar(/^saldo/),
+      saldo: buscar(/^saldo a favor$/),
       saldoTotal: buscar(/^balance total$/),
     };
   },
 
-  // Total adeudado y unidades con saldo mayor a cero, con el número entre
-  // paréntesis del principio de la columna A. Null si nadie debe.
+  // Total adeudado y unidades con saldo mayor a cero. Null si nadie debe.
   morosidad(bloque) {
-    const saldo = (fila) => Number(fila[COLUMNA_SALDO]) || 0;
-    const unidades = bloque.filas
-      .slice(bloque.inicio + 1, bloque.subtotal)
-      .filter((f) => saldo(f) > 0)
-      .map((f) => String(f[0]).match(/^\((\d+)\)/))
-      .filter(Boolean)
-      .map((m) => m[1]);
-    const total = saldo(bloque.filas[bloque.subtotal]);
+    const deuda = this.unidades(bloque)
+      .map((u) => ({unidad: u.unidad, saldo: u.A.saldo + u.B.saldo}));
+    const unidades = deuda.filter((u) => u.saldo > 0).map((u) => u.unidad);
+    const total = deuda.reduce((suma, u) => suma + u.saldo, 0);
     if (!unidades.length && total <= 0) return null;
     return {total: formatearPesos_(total), unidades: unidades.join(', ')};
   },
@@ -195,14 +218,19 @@ const ResumenExpensas = {
     return error;
   },
 
-  seccion(bloque, {titulo, indice}) {
+  seccion(bloque, tipo) {
+    const indice = COLUMNAS_PLANILLA[tipo].pagado;
     const importe = (fila) => formatearPesos_(Number(fila[indice]) || 0);
     return {
-      titulo: titulo,
+      titulo: 'Expensas ' + tipo,
       gastos: bloque.filas
         .slice(bloque.subtotal + 1, bloque.subtotalGastos)
         .filter((f) => typeof f[indice] === 'number')
-        .map((f) => ({concepto: String(f[0]).trim(), importe: importe(f)})),
+        .map((f) => ({
+          concepto: String(f[COLUMNAS_PLANILLA[tipo].nombre] ||
+            f[COLUMNAS_PLANILLA.etiqueta]).trim(),
+          importe: importe(f),
+        })),
       subtotal: importe(bloque.filas[bloque.subtotalGastos]),
       saldo: importe(bloque.filas[bloque.saldo]),
     };
@@ -224,7 +252,7 @@ const ResumenExpensas = {
       c1: 0,
       c2: COLUMNAS_PDF,
       fzr: true,
-      portrait: true,
+      portrait: false,
       fitw: true,
       gridlines: false,
       sheetnames: false,
