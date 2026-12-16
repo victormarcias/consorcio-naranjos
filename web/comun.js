@@ -10,7 +10,7 @@ const DESLIZ_PX = 12;
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Anima el alto de un elemento entre dos valores en píxeles.
-function animarAlto(elemento, desde, hasta) {
+export function animarAlto(elemento, desde, hasta) {
   return elemento.animate(
     { height: [desde + "px", hasta + "px"] },
     { duration: sinMovimiento.matches ? 0 : DURACION_MS, easing: "ease" },
@@ -43,9 +43,10 @@ function avisarCopiado(boton) {
 // Botón que copia un valor, con "Copiar" o la etiqueta que se le pase. Con
 // glifo, es un ícono chico en vez del texto. Al copiar, confirma: el ícono
 // con un aviso deslizante, y el botón de texto con un salto.
-// La usan las páginas.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function botonCopiar(valor, { glifo = false, etiqueta = "Copiar" } = {}) {
+export function botonCopiar(
+  valor,
+  { glifo = false, etiqueta = "Copiar" } = {},
+) {
   const reposo = glifo ? "⧉" : etiqueta;
   const boton = document.createElement("button");
   boton.type = "button";
@@ -74,9 +75,7 @@ function botonCopiar(valor, { glifo = false, etiqueta = "Copiar" } = {}) {
 
 // Muestra el HTML de las expensas, con un botón para copiar al lado de cada
 // elemento con data-copiar.
-// La usan las páginas.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function armarExpensas(contenedor, html) {
+export function armarExpensas(contenedor, html) {
   contenedor.innerHTML = html;
   contenedor.querySelectorAll("[data-copiar]").forEach((dato) => {
     dato.after(botonCopiar(dato.textContent));
@@ -84,9 +83,7 @@ function armarExpensas(contenedor, html) {
 }
 
 // Lee un CSV con comillas opcionales y devuelve sus filas.
-// La usan las páginas.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function leerCsv(texto) {
+export function leerCsv(texto) {
   const filas = [[]];
   let campo = "";
   let entreComillas = false;
@@ -122,7 +119,7 @@ function cerrarDesplegable(desplegable) {
 
 // Antes de abrir algo, cierra lo demás que esté abierto (desplegables y
 // botones con aria-expanded), salvo lo que lo contiene o está adentro.
-function cerrarDemas(abre) {
+export function cerrarDemas(abre) {
   const abiertos = "details[open] > summary, button[aria-expanded=\"true\"]";
   document.querySelectorAll(abiertos).forEach((otro) => {
     const loContiene
@@ -134,7 +131,7 @@ function cerrarDemas(abre) {
 }
 
 // Abre y cierra un desplegable animando el alto.
-function animarDesplegable(desplegable) {
+export function animarDesplegable(desplegable) {
   const resumen = desplegable.querySelector(":scope > summary");
   resumen.addEventListener("click", (evento) => {
     evento.preventDefault();
@@ -151,9 +148,7 @@ function animarDesplegable(desplegable) {
 
 // Llena cada contenedor con data-archivo con la función de armadores que
 // nombra su data-armar, y anima los desplegables de la página.
-// La usan las páginas.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function iniciar(armadores = {}) {
+export function iniciar(armadores = {}) {
   document.querySelectorAll("details").forEach(animarDesplegable);
   document.querySelectorAll("[data-archivo]").forEach((contenedor) => {
     fetch(contenedor.dataset.archivo)

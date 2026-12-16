@@ -39,8 +39,17 @@
         <li><a href="planos/">Plano general del complejo</a></li>
       </ul>
     </main>
-    <script src="../comun.js"></script>
-    <script>
+    <script type="module">
+      import {
+        animarAlto,
+        animarDesplegable,
+        armarExpensas,
+        botonCopiar,
+        cerrarDemas,
+        iniciar,
+        leerCsv,
+      } from "../comun.js";
+
       // Valores a ajustar
       // Emoji de cada servicio de la planilla; los demás llevan EMOJI_OTRO.
       const EMOJIS = {
