@@ -10,3 +10,6 @@ config/drive-tokens.json
 source/layout/Logo.html
 jsconfig.json
 .vscode/
+.netlify/
+web/logo.png
+web/favicon.png

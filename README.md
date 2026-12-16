@@ -77,6 +77,20 @@ se aplica con `./deploy.sh`.
 ./deploy.sh          # push y configurar()
 ```
 
+## Web
+
+`web/` es la web del consorcio: `index.html` es la home y `planos/` el
+plano general, con un botón por línea (agua, cloaca, pluvial) para verla
+u ocultarla. Las líneas salen de las clases de `planos/plano.svg`, la copia
+del plano del Drive; una línea nueva se suma en `LINEAS`, en
+`planos/index.html`. `web.sh` copia el logo de `assets/` y el favicon de
+`public/` a `web/` y la publica en Netlify; la primera vez loguea y crea el
+sitio.
+
+```sh
+./web.sh             # publica web/ en Netlify
+```
+
 ## Probar
 
 Las funciones que terminan en `Test` mandan los mails solo a

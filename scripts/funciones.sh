@@ -1,4 +1,4 @@
-# Funciones compartidas por deploy.sh y test.sh. Se carga con source.
+# Funciones compartidas por los scripts de la raíz. Se carga con source.
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROYECTO="$RAIZ/source"
