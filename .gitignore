@@ -11,8 +11,6 @@ source/layout/Logo.html
 jsconfig.json
 .vscode/
 .netlify/
-web/logo.png
-web/favicon.png
 config/web.conf
 web/expensas.html
 web/contactos.csv
