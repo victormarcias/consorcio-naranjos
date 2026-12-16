@@ -3,27 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Plano general - Consorcio Los Naranjos</title>
-    <link rel="icon" href="../favicon.png" />
+    <title>Plano general del complejo - Consorcio Los Naranjos</title>
+    <link rel="icon" href="../../favicon.png" />
+    <link rel="stylesheet" href="../../estilos.css" />
     <style>
-      :root {
-        color-scheme: light;
-        --verde: #2e7d32;
-        --naranja: #e07b1a;
-        --crema: #fbf6ea;
-      }
-      body {
-        margin: 0;
-        font-family: Helvetica, Arial, sans-serif;
-        background: var(--crema);
-        color: #222;
-      }
       header {
         position: sticky;
         top: 0;
         z-index: 1;
-        background: var(--crema);
-        border-bottom: 3px solid var(--naranja);
+        background: var(--fondo);
+        border-bottom: 3px solid var(--acento);
         padding: 8px 12px;
       }
       h1 {
@@ -32,12 +21,14 @@
         gap: 10px;
         font-size: 17px;
         margin: 0 0 8px;
-        color: var(--verde);
+        color: var(--color);
       }
       h1 img {
         display: block;
         width: 40px;
         height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
       }
       #selector {
         display: flex;
@@ -81,11 +72,11 @@
       }
     </style>
   </head>
-  <body>
+  <body class="propes">
     <header>
       <h1>
-        <a href="../"><img src="../logo.png" alt="Inicio" /></a>
-        Plano general
+        <a href="../"><img src="../logo.jpg" alt="Propietarios" /></a>
+        Plano general del complejo
       </h1>
       <div id="selector"></div>
     </header>

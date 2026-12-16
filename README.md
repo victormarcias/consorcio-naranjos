@@ -83,16 +83,18 @@ se aplica con `./deploy.sh`.
 ## Web
 
 `web/` es la web del consorcio: `index.html` es la home, con el texto de
-expensas y los contactos útiles desplegables, el reglamento de convivencia
-(`reglamento.pdf`), y `planos/` el plano general, con un botón por línea
-(agua, cloaca, pluvial) para verla u ocultarla. Las líneas salen de las clases
-de `planos/plano.svg`, la copia del plano del Drive; una línea nueva se suma
-en `LINEAS`, en `planos/index.html`. `deploy.sh web` la publica en Netlify (la
-primera vez loguea y crea el sitio) y `preview.sh` la sirve en
-http://localhost:8785/. Los dos copian a `web/` el logo de `assets/` y el
-favicon de `public/`, y bajan el texto del doc público de expensas y la
-planilla pública de contactos, cuyos IDs van en `config/web.conf` (plantilla:
-`config/web.example.conf`).
+expensas y los contactos útiles desplegables y el reglamento de convivencia
+(`reglamento.pdf`). `propes/` es la portada de propietarios, con su logo y su
+paleta, y `propes/planos/` el plano general, con un botón por línea (agua,
+cloaca, pluvial) para verla u ocultarla. Los estilos compartidos están en
+`estilos.css`, donde cada paleta es una clase de `<body>`. Las líneas del
+plano salen de las clases de `propes/planos/plano.svg`, la copia del plano del
+Drive; una línea nueva se suma en `LINEAS`, en `propes/planos/index.html`.
+`deploy.sh web` la publica en Netlify (la primera vez loguea y crea el sitio)
+y `preview.sh` la sirve en http://localhost:8785/. Los dos copian a `web/` el
+logo de `assets/` y el favicon de `public/`, y bajan el texto del doc público
+de expensas y la planilla pública de contactos, cuyos IDs van en
+`config/web.conf` (plantilla: `config/web.example.conf`).
 
 ```sh
 ./preview.sh         # sirve web/ en local y la abre
