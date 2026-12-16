@@ -23,7 +23,6 @@ if [[ "$1" == all ]]; then
   correr resumenExpensasTest "$mes"
   correr recordatorioExpensasATest
   correr recordatorioExpensasBTest
-  correr recibosExpensasTest "$mes"
   correr comprobantesTest
 else
   correr "$1" "${2:-}"

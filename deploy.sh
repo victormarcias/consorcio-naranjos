@@ -50,6 +50,8 @@ deploy_script() {
   # clasp solo sube .gs y .html: las imágenes van en base64, ver imagen_()
   # en utils/Mail.gs.
   base64 -i "$RAIZ/assets/logo.png" >layout/Logo.html
+  base64 -i "$RAIZ/web/propietarios/logo.png" \
+    >layout/LogoPropietarios.html
   base64 -i "$RAIZ/assets/plantilla.png" \
     >recibos-expensas/Plantilla.html
   echo "▶ Subiendo el proyecto"

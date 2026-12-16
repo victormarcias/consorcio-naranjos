@@ -1,8 +1,33 @@
-<!-- Filas de la tarjeta de layout/Layout.html para los recibos de
-     expensas. -->
+<!-- Filas de la tarjeta de layout/Layout.html para la confirmación de un
+     pago de expensas. -->
 <tr>
-  <td style="padding:24px 20px;font-size:15px;line-height:1.5;">
-    Van adjuntos <?= datos.cantidad ?> recibos de expensas de
-    <?= datos.meses ?>, cuatro por hoja, listos para imprimir.
+  <td style="padding:24px 20px 8px;font-size:15px;line-height:1.5;">
+    Estimado/a
+    <?= datos.nombre ?>,
+    <div style="margin-top:12px;">
+      Registramos su pago de expensas <?= datos.expensas ?>.
+      Muchas gracias.
+    </div>
+  </td>
+</tr>
+<tr>
+  <td style="padding:16px 20px 24px;text-align:center;">
+    <div style="font-size:13px;color:#9a7b62;">Total recibido</div>
+    <div style="font-size:36px;font-weight:800;color:#d9701a;
+      margin-top:4px;">
+      $<?= datos.importe ?>
+    </div>
+    <div style="font-size:13px;color:#9a7b62;margin-top:6px;">
+      <?= datos.mes ?>
+    </div>
+  </td>
+</tr>
+<tr>
+  <td style="padding:16px 20px 24px;background:#fbf3ea;font-size:13px;
+    color:#9a7b62;line-height:1.5;">
+    <? if (datos.conRecibo) { ?>
+    Va adjunto el recibo en PDF.
+    <? } ?>
+    Ante cualquier duda, puede responder este mail.
   </td>
 </tr>

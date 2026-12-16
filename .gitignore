@@ -8,6 +8,7 @@ config/drive-tokens.json
 /.claude
 .gas-sync/
 source/layout/Logo.html
+source/layout/LogoPropietarios.html
 jsconfig.json
 .vscode/
 .netlify/

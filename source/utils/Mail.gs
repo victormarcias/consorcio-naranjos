@@ -14,10 +14,11 @@ const FIRMA_ASUNTO = ' - Consorcio Los Naranjos';
 // - texto: cuerpo en texto plano. Si falta, sale del HTML.
 // - adjuntos: blobs adjuntos.
 // - prueba: va solo a CONFIG.testEmail, sin copia.
+// - dePropietarios: firma con el logo de propietarios.
 // CONFIG.systemEmails van en copia oculta en todos los mails, para ver que
 // salieron.
 function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
-  adjuntos, prueba}) {
+  adjuntos, prueba, dePropietarios}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
   const destino = prueba ? CONFIG.testEmail : para || cuentaPropia_();
   const copia = prueba ? [] :
@@ -25,23 +26,25 @@ function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
   MailApp.sendEmail(destino, asunto,
     texto || titulo + '\n\n' + textoPlano_(contenido), {
       htmlBody: armarHtml_(titulo, contenido),
-      inlineImages: {logo: logo_()},
+      inlineImages: {logo: logo_(dePropietarios)},
       attachments: adjuntos,
       bcc: copia.join(','),
     });
 }
 
 // Deja el mail en los borradores de la cuenta que corre el script, dirigido
-// a esa cuenta, para revisarlo y mandarlo a mano. El texto plano sale del
-// HTML de la plantilla.
+// a para, o a esa cuenta, para revisarlo y mandarlo a mano. El texto plano
+// sale del HTML de la plantilla.
 // - cco: mails que van en copia oculta.
 // - adjuntos: blobs adjuntos.
-function crearBorrador_({asunto, titulo, plantilla, datos, cco, adjuntos}) {
+// - dePropietarios: firma con el logo de propietarios.
+function crearBorrador_({para, asunto, titulo, plantilla, datos, cco = [],
+  adjuntos, dePropietarios}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
   const texto = titulo + '\n\n' + textoPlano_(contenido);
-  GmailApp.createDraft(cuentaPropia_(), asunto, texto, {
+  GmailApp.createDraft(para || cuentaPropia_(), asunto, texto, {
     htmlBody: armarHtml_(titulo, contenido),
-    inlineImages: {logo: logo_()},
+    inlineImages: {logo: logo_(dePropietarios)},
     bcc: cco.join(','),
     attachments: adjuntos,
   });
@@ -80,9 +83,10 @@ function textoPlano_(html) {
     .trim();
 }
 
-// Logo de la firma de los borradores.
-function logo_() {
-  return imagen_('layout/Logo', 'logo.png');
+// Logo de la firma de los mails.
+function logo_(dePropietarios) {
+  return imagen_(
+    dePropietarios ? 'layout/LogoPropietarios' : 'layout/Logo', 'logo.png');
 }
 
 // PNG subido como .html en base64: clasp solo sube archivos .gs y .html, y

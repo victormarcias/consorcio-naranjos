@@ -38,8 +38,9 @@ incluidos los nombres en el código, los mensajes y los commits.
   con sus recargos.
 - `source/recordatorio-expensas-b/`: una vez por mes, recordatorio por mail de las
   expensas B sin pagar, al propietario.
-- `source/recibos-expensas/`: el día 5, recibos de expensas A del mes
-  anterior, cuatro por hoja en un PDF, por mail al administrador.
+- `source/recibos-expensas/`: por cada pago anotado desde los comprobantes,
+  un borrador de Gmail de confirmación: en expensas A, al habitante y con el
+  recibo en PDF; en expensas B, al propietario.
 - `source/comprobantes/`: anota en una planilla los comprobantes de
   transferencia que llegan por mail a la cuenta del consorcio, y avisa de
   los que no cierran.

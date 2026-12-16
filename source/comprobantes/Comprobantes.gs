@@ -18,8 +18,9 @@ const ETIQUETAS_COMPROBANTES = {
 // Habitantes (expensas A) o de Propietarios (expensas B), la cuenta destino
 // es del consorcio, hay un único importe y el comprobante no se cargó antes.
 // Si algo no cierra, la fila queda sin unidad, para completar a mano, y
-// llega un aviso a la cuenta del consorcio con el link al mail. A quien
-// manda el comprobante no se le responde. Los adjuntos no se copian.
+// llega un aviso a la cuenta del consorcio con el link al mail. Cada pago
+// sumado deja su confirmación en un borrador (RecibosExpensas.gs); el mail
+// del comprobante no se responde. Los adjuntos no se copian.
 //
 // CONFIG.comprobantes tiene las cuentas de destino, la fecha desde la que se
 // leen los mails y "activo": en false, el trigger no hace nada y solo corre
@@ -27,13 +28,13 @@ const ETIQUETAS_COMPROBANTES = {
 
 // Punto de entrada del trigger.
 function comprobantes() {
-  Comprobantes.correr(false);
+  return Comprobantes.correr(false);
 }
 
 // Prueba: no anota ni etiqueta. Manda a CONFIG.testEmail lo que haría con
-// cada comprobante, con el texto leído.
+// cada comprobante, con el texto leído, y las confirmaciones que saldrían.
 function comprobantesTest() {
-  Comprobantes.correr(true);
+  return Comprobantes.correr(true);
 }
 
 const Comprobantes = {
@@ -41,7 +42,7 @@ const Comprobantes = {
   programar: (trigger) =>
     trigger.everyDays(1).atHour(HORA_COMPROBANTES),
 
-  correr(prueba) {
+  async correr(prueba) {
     const config = CONFIG.comprobantes;
     if (!config || !config.desde) {
       const falta = 'Falta CONFIG.comprobantes en Config.gs.';
@@ -53,9 +54,11 @@ const Comprobantes = {
     if (!candado.tryLock(0)) return;
     try {
       const contactos = this.leerContactos();
+      const simulados = [];
       this.buscarMails(config.desde).forEach((id) =>
-        this.procesarMail(id, contactos, prueba));
-      if (!prueba) Registro.anotarPendientes();
+        this.procesarMail(id, contactos, prueba, simulados));
+      await RecibosExpensas.entregar(
+        prueba ? simulados : Registro.anotarPendientes(), prueba);
     } finally {
       candado.releaseLock();
     }
@@ -86,7 +89,7 @@ const Comprobantes = {
     return (lista.messages || []).map((m) => m.id);
   },
 
-  procesarMail(id, contactos, prueba) {
+  procesarMail(id, contactos, prueba, simulados) {
     const mail = Gmail.Users.Messages.get('me', id);
     const de = (mail.payload.headers || [])
       .find((h) => h.name.toLowerCase() === 'from');
@@ -99,7 +102,7 @@ const Comprobantes = {
         remitente: remitente,
         fecha: fechaMail,
         unidades: contactos[remitente] || [],
-      }, prueba)).filter(Boolean);
+      }, prueba, simulados)).filter(Boolean);
     if (prueba) return;
     const etiqueta = resultados.includes('revisar') ? 'revisar' :
       resultados.includes('anotado') ? 'anotado' : 'ignorado';
@@ -130,7 +133,9 @@ const Comprobantes = {
   // Devuelve 'anotado', 'revisar' o null si el adjunto no es un comprobante.
   // Es comprobante si nombra una cuenta del consorcio, o si lo manda un
   // contacto y tiene un importe.
-  procesarAdjunto(blob, {link, remitente, fecha, unidades}, prueba) {
+  // En una prueba, los pagos que anotaría se suman a simulados.
+  procesarAdjunto(blob, {link, remitente, fecha, unidades}, prueba,
+    simulados) {
     let texto = '';
     let datos = {tipos: [], montos: [], fecha: fecha, operacion: null};
     let huellas = [];
@@ -154,8 +159,10 @@ const Comprobantes = {
       ({pagos, error: motivo} = repartirPago_(datos, unidades,
         ResumenExpensas.cuotas(bloqueDelMes_(datos.fecha))));
       if (pagos && prueba) {
-        motivo = 'Se anotaría en ' + pagos.map((p) =>
-          anotarPago_(p, datos.fecha)).join(', ') + '.';
+        const nuevos = pagos.map((p) => anotarPago_(p, datos.fecha));
+        simulados.push(...nuevos);
+        motivo = 'Se anotaría en ' +
+          nuevos.map((p) => p.celda).join(', ') + '.';
       }
     } catch (error) {
       console.error(error);

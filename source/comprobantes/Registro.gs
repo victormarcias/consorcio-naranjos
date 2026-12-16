@@ -55,8 +55,9 @@ const Registro = {
   },
 
   // Suma a la pestaña del año cada fila completa sin marcar. La que falla
-  // queda sin marcar para la próxima corrida.
+  // queda sin marcar para la próxima corrida. Devuelve los pagos sumados.
   anotarPendientes() {
+    const anotados = [];
     this.leer().forEach((fila, i) => {
       const valor = (campo) => fila[COLUMNAS_COMPROBANTES[campo]];
       if (valor('anotado')) return;
@@ -72,11 +73,12 @@ const Registro = {
       const marca = "'" + PESTANIA_COMPROBANTES + "'!" +
         String.fromCharCode(65 + COLUMNAS_COMPROBANTES.anotado) + (i + 2);
       try {
-        anotarPago_({unidad: unidad, tipo: tipo, monto: monto},
-          mesDeSerie_(serie), marca);
+        anotados.push(anotarPago_({unidad: unidad, tipo: tipo, monto: monto},
+          mesDeSerie_(serie), marca));
       } catch (error) {
         console.error(marca + ': ' + error.message);
       }
     });
+    return anotados;
   },
 };

@@ -1,16 +1,7 @@
 // ================ VALORES A AJUSTAR ================
-const DIA_RECIBOS = 5;
-const HORA_RECIBOS = 9;
-// A4 apaisado, en puntos, con los recibos centrados en una grilla de dos
-// por dos. Cada recibo tiene alrededor una línea de corte punteada, a
-// margenCorte de la imagen, y separacion entre las líneas de corte.
-const HOJA = {
-  ancho: 841.89,
-  alto: 595.28,
-  anchoRecibo: 311.6,
-  margenCorte: 2,
-  separacion: 30,
-};
+// El PDF es una hoja del tamaño del recibo más el margen, en puntos.
+const ANCHO_RECIBO = 311.6;
+const MARGEN_RECIBO = 10;
 // Inicio de la línea de base de cada dato, en píxeles de plantilla.png
 // desde arriba a la izquierda, y tamaño de letra en píxeles.
 const CAMPOS = [
@@ -25,157 +16,134 @@ const CAMPOS = [
 const LETRA = 44;
 // ===================================================
 
-// Recibos de expensas A de uno o más meses, en un PDF A4 apaisado por mes
-// con cuatro recibos por hoja. Los PDF llegan en un mail a
-// CONFIG.recibosExpensas.para y se guardan en la carpeta de Drive de
-// CONFIG.recibosExpensas.idCarpetaRecibos si no hay uno con ese nombre.
+// Confirmaciones de pago. Cada pago que se anota desde la pestaña
+// Comprobantes deja un borrador en Gmail, que se manda a mano: el de
+// expensas A, para quien habita la unidad y con el recibo en PDF; el de
+// expensas B, para su propietario, sin recibo y con el logo de propietarios.
+// Sin mail del contacto, el borrador queda dirigido a la cuenta del
+// consorcio.
 //
-// Hay un recibo por cada unidad con pago de expensas A en el bloque del mes
-// de la planilla del resumen de expensas. Lleva el habitante de la unidad
-// (ver contactosHabitantes_ en utils/Contactos.gs), o el nombre de su fila
-// si la unidad no tiene habitante; lo pagado de expensas A, separado en el
-// recargo de la columna Recargos y el resto; el total pagado; el mes, y la
-// fecha del día.
+// El nombre es el del habitante de la unidad (ver contactosHabitantes_ en
+// utils/Contactos.gs), o el de su fila si no hay contacto con nombre. El
+// recibo lleva además el importe del pago, separado en la parte que cubre la
+// columna Recargos y el resto; el mes, y la fecha del día.
 //
 // El fondo es assets/plantilla.png, el recibo en blanco, que deploy.sh
 // sube en base64 como Plantilla.html. Los datos se escriben encima, en las
 // posiciones de CAMPOS.
 
-// Punto de entrada del trigger, que hace los recibos del mes anterior. A
-// mano, cada parámetro es un número de mes (1 a 12), el más reciente que no
-// sea futuro.
-function recibosExpensas(...nrosMes) {
-  return RecibosExpensas.crear(
-    nrosMes.filter((n) => typeof n === 'number'), false);
-}
-
-// Prueba: el mismo mail, solo a CONFIG.testEmail y sin guardar en Drive.
-function recibosExpensasTest(...nrosMes) {
-  return RecibosExpensas.crear(
-    nrosMes.filter((n) => typeof n === 'number'), true);
-}
-
 const RecibosExpensas = {
-  funcion: 'recibosExpensas',
-  programar: (trigger) =>
-    trigger.onMonthDay(DIA_RECIBOS).atHour(HORA_RECIBOS),
+  // Un borrador por cada pago, de los que devuelve anotarPago_. Con prueba,
+  // cada uno va por mail a CONFIG.testEmail. Un pago que falla no frena a
+  // los demás: el error sale al final.
+  async entregar(pagos, prueba) {
+    if (!pagos.length) return;
+    const contactos = {
+      A: this.porUnidad(contactosHabitantes_()),
+      B: this.porUnidad(contactosPropietarios_()),
+    };
+    let falla;
+    for (const pago of pagos) {
+      try {
+        await this.entregarUno(pago,
+          contactos[pago.tipo][pago.unidad] || {}, prueba);
+      } catch (error) {
+        console.error('Borrador de la unidad ' + pago.unidad + ': ' +
+          error.message);
+        falla = error;
+      }
+    }
+    if (falla) throw falla;
+  },
 
-  crear(nrosMes, prueba) {
-    const hoy = new Date();
-    const meses = nrosMes.length ? nrosMes.map(mesMasReciente_) :
-      [new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)];
-    const habitantes = {};
-    contactosHabitantes_().forEach((h) => {
-      if (!habitantes[h.unidad]) {
-        habitantes[h.unidad] = h.nombre;
+  // Un contacto por unidad, con preferencia por el que tiene mail.
+  porUnidad(contactos) {
+    const unidades = {};
+    contactos.forEach((c) => {
+      if (!unidades[c.unidad] || !unidades[c.unidad].mail) {
+        unidades[c.unidad] = c;
       }
     });
-    const fecha = Utilities.formatDate(new Date(),
-      Session.getScriptTimeZone(), 'dd/MM/yy');
-    const porMes = meses
-      .map((mes) => ({mes: mes,
-        recibos: this.leerRecibos(mes, habitantes, fecha)}))
-      .filter((m) => m.recibos.length);
-    if (!porMes.length) {
-      throw new Error('Nadie pagó expensas A en esos meses.');
+    return unidades;
+  },
+
+  async entregarUno(pago, contacto, prueba) {
+    const nombre = contacto.nombre || pago.nombre;
+    const mes = nombreDelMes_(pago.mes);
+    const conRecibo = pago.tipo === 'A';
+    const adjuntos = [];
+    if (conRecibo) {
+      const pdf = await this.armarPdf(this.datos(pago, nombre));
+      pdf.setName('RECIBO - ' + Utilities.formatDate(pago.mes,
+        Session.getScriptTimeZone(), 'yyyy.MM') + ' - Unidad ' +
+        pago.unidad + '.pdf');
+      adjuntos.push(pdf);
     }
-    const nombres = porMes
-      .map((m) => capitalizar_(nombreDelMes_(m.mes))).join(', ');
-    const cantidad = porMes
-      .reduce((total, m) => total + m.recibos.length, 0);
-    return Promise.all(porMes.map((m) =>
-      this.armarPdf(m.recibos).then((pdf) => {
-        pdf.setName('RECIBOS - ' + Utilities.formatDate(m.mes,
-          Session.getScriptTimeZone(), 'yyyy.MM') + '.pdf');
-        if (!prueba) this.guardarEnDrive(pdf);
-        return pdf;
-      }))).then((pdfs) => {
-      enviarMail_({
-        para: CONFIG.recibosExpensas.para,
-        prueba: prueba,
-        asunto: (prueba ? 'Prueba: ' : '') + 'Recibos de expensas - ' +
-          nombres,
-        titulo: 'Recibos de expensas',
-        plantilla: 'recibos-expensas/Contenido',
-        datos: {meses: nombres, cantidad: cantidad},
-        adjuntos: pdfs,
-      });
-    });
+    const titulo = conRecibo ? 'Recibo de expensas' : 'Pago registrado';
+    const mail = {
+      para: contacto.mail,
+      asunto: (prueba ? 'Prueba: ' : '') + titulo + ' de ' + mes +
+        FIRMA_ASUNTO,
+      titulo: titulo,
+      plantilla: 'recibos-expensas/Contenido',
+      datos: {
+        nombre: nombre,
+        mes: mes,
+        importe: this.pesos(pago.monto),
+        expensas: conRecibo ? 'ordinarias' : 'extraordinarias',
+        conRecibo: conRecibo,
+      },
+      adjuntos: adjuntos,
+      dePropietarios: !conRecibo,
+    };
+    if (prueba) return enviarMail_({...mail, prueba: true});
+    crearBorrador_(mail);
   },
 
-  // Guarda el PDF en la carpeta de recibos, salvo que ya haya un archivo
-  // con ese nombre, por ejemplo uno subido a mano.
-  guardarEnDrive(pdf) {
-    const carpeta = DriveApp.getFolderById(
-      CONFIG.recibosExpensas.idCarpetaRecibos);
-    if (!carpeta.getFilesByName(pdf.getName()).hasNext()) {
-      carpeta.createFile(pdf);
-    }
+  // Importe sin centavos si son cero.
+  pesos(valor) {
+    return formatearPesos_(valor).replace(/,00$/, '');
   },
 
-  // Datos de cada recibo del mes, con los importes ya formateados y sin
-  // centavos si son cero. Sin recargo, su línea queda en blanco.
-  leerRecibos(mes, habitantes, fecha) {
-    const bloque = ResumenExpensas.leerBloque(
-      CONFIG.resumenExpensas.idPlanilla, String(mes.getFullYear()),
-      MESES_[mes.getMonth()]);
-    const pesos = (v) => formatearPesos_(v).replace(/,00$/, '');
-    return ResumenExpensas.unidades(bloque)
-      .filter((u) => u.A.pagado > 0)
-      .map((u) => {
-        const recargo = Math.min(u.A.recargos, u.A.pagado);
-        return {
-          fecha: fecha,
-          nombre: habitantes[u.unidad] || u.A.nombre,
-          unidad: String(u.unidad),
-          suma: pesos(u.A.pagado),
-          expensas: pesos(u.A.pagado - recargo),
-          recargo: recargo > 0 ? pesos(recargo) : '',
-          mes: capitalizar_(MESES_[mes.getMonth()]),
-        };
-      });
+  // Textos del recibo. Sin recargo, su línea queda en blanco. El recargo del
+  // pago es lo que este cubre de la columna Recargos, contando lo ya pagado en
+  // el mes.
+  datos({unidad, monto, previo, recargos, mes}, nombre) {
+    const recargo = redondear_(Math.min(recargos, previo + monto) -
+      Math.min(recargos, previo));
+    return {
+      fecha: Utilities.formatDate(new Date(), Session.getScriptTimeZone(),
+        'dd/MM/yy'),
+      nombre: nombre,
+      unidad: String(unidad),
+      suma: this.pesos(monto),
+      expensas: this.pesos(monto - recargo),
+      recargo: recargo > 0 ? this.pesos(recargo) : '',
+      mes: capitalizar_(MESES_[mes.getMonth()]),
+    };
   },
 
-  // PDF con los recibos de a cuatro por hoja.
-  async armarPdf(recibos) {
+  async armarPdf(recibo) {
     const pdf = await PDFLib.PDFDocument.create();
     const plantilla = await pdf.embedPng(new Uint8Array(
       imagen_('recibos-expensas/Plantilla', 'plantilla.png').getBytes()));
     const fuente = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
-    const {ancho, alto, anchoRecibo, margenCorte, separacion} = HOJA;
-    const escala = anchoRecibo / plantilla.width;
-    const altoRecibo = plantilla.height * escala;
-    const pasoX = anchoRecibo + 2 * margenCorte + separacion;
-    const pasoY = altoRecibo + 2 * margenCorte + separacion;
-    const izquierda = (ancho - anchoRecibo - pasoX) / 2;
-    const arriba = (alto - altoRecibo - pasoY) / 2;
-    let pagina;
-    recibos.forEach((recibo, i) => {
-      if (i % 4 === 0) pagina = pdf.addPage([ancho, alto]);
-      const x = izquierda + (i % 2) * pasoX;
-      const techo = alto - arriba - Math.floor((i % 4) / 2) * pasoY;
-      pagina.drawRectangle({
-        x: x - margenCorte,
-        y: techo - altoRecibo - margenCorte,
-        width: anchoRecibo + 2 * margenCorte,
-        height: altoRecibo + 2 * margenCorte,
-        borderColor: PDFLib.grayscale(0.7),
-        borderWidth: 0.5,
-        borderDashArray: [3, 2],
-      });
-      pagina.drawImage(plantilla, {
-        x: x,
-        y: techo - altoRecibo,
-        width: anchoRecibo,
-        height: altoRecibo,
-      });
-      CAMPOS.forEach((c) => {
-        pagina.drawText(recibo[c.campo], {
-          x: x + c.x * escala,
-          y: techo - c.y * escala,
-          size: LETRA * escala,
-          font: fuente,
-        });
+    const escala = ANCHO_RECIBO / plantilla.width;
+    const alto = plantilla.height * escala;
+    const pagina = pdf.addPage(
+      [ANCHO_RECIBO + 2 * MARGEN_RECIBO, alto + 2 * MARGEN_RECIBO]);
+    pagina.drawImage(plantilla, {
+      x: MARGEN_RECIBO,
+      y: MARGEN_RECIBO,
+      width: ANCHO_RECIBO,
+      height: alto,
+    });
+    CAMPOS.forEach((c) => {
+      pagina.drawText(recibo[c.campo], {
+        x: MARGEN_RECIBO + c.x * escala,
+        y: MARGEN_RECIBO + alto - c.y * escala,
+        size: LETRA * escala,
+        font: fuente,
       });
     });
     const bytes = await pdf.save({objectsPerTick: Infinity});
