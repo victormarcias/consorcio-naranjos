@@ -148,7 +148,7 @@ const Comprobantes = {
       if (huellas.some((h) => guardado.getProperty(h)) ||
         (datos.operacion && Registro.tieneCodigo(datos.operacion))) {
         this.avisar(link, remitente, 'El comprobante ya se había cargado.',
-          prueba ? texto : '', prueba);
+          prueba ? texto : '', prueba, datos);
         return 'revisar';
       }
       ({pagos, error: motivo} = repartirPago_(datos, unidades,
@@ -171,7 +171,7 @@ const Comprobantes = {
       motivo += ' Completá la fila en la pestaña ' + PESTANIA_COMPROBANTES +
         '.';
     }
-    this.avisar(link, remitente, motivo, prueba ? texto : '', prueba);
+    this.avisar(link, remitente, motivo, prueba ? texto : '', prueba, datos);
     return 'revisar';
   },
 
@@ -218,13 +218,25 @@ const Comprobantes = {
     }
   },
 
-  avisar(link, remitente, motivo, texto, prueba) {
+  avisar(link, remitente, motivo, texto, prueba, {tipos, montos, fecha}) {
+    const filas = [
+      {titulo: 'Lo mandó', valor: remitente},
+      {titulo: 'Fecha', valor: Utilities.formatDate(fecha,
+        Session.getScriptTimeZone(), 'dd/MM/yyyy')},
+      {titulo: 'Expensas', valor: tipos.join(' y ')},
+    ].filter((f) => f.valor);
     enviarMail_({
       prueba: prueba,
       asunto: (prueba ? 'Prueba: ' : '') + 'Comprobante de ' + remitente,
       titulo: 'Comprobante de expensas',
       plantilla: 'comprobantes/Contenido',
-      datos: {link: link, remitente: remitente, motivo: motivo, texto: texto},
+      datos: {
+        link: link,
+        motivo: motivo,
+        texto: texto,
+        importe: montos.length === 1 ? formatearPesos_(montos[0]) : '',
+        filas: filas,
+      },
     });
   },
 
