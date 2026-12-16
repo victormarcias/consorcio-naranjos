@@ -1,0 +1,236 @@
+// ================ VALORES A AJUSTAR ================
+const HORA_COMPROBANTES = 23; // corre una vez por día, en esa hora
+const MAX_MAILS_COMPROBANTES = 30; // mails que se procesan por corrida
+// Etiquetas de Gmail con el resultado de cada mail ya procesado.
+const ETIQUETAS_COMPROBANTES = {
+  anotado: 'Comprobante', // además se archiva
+  revisar: 'expensas-revisar',
+  ignorado: 'expensas-ignorado',
+};
+// ===================================================
+
+// Carga de comprobantes de transferencia en la planilla de expensas. Lee los
+// mails con adjuntos que llegan a la cuenta del consorcio, saca el texto de
+// cada PDF o imagen con el OCR de Drive, agrega el pago a la pestaña
+// Comprobantes y suma desde ahí las filas completas (Registro.gs).
+//
+// Un pago se anota solo si todo cierra: el remitente es un contacto de
+// Habitantes (expensas A) o de Propietarios (expensas B), la cuenta destino
+// es del consorcio, hay un único importe y el comprobante no se cargó antes.
+// Si algo no cierra, la fila queda sin unidad, para completar a mano, y
+// llega un aviso a la cuenta del consorcio con el link al mail. A quien
+// manda el comprobante no se le responde. Los adjuntos no se copian.
+//
+// CONFIG.comprobantes tiene las cuentas de destino, la fecha desde la que se
+// leen los mails y "activo": en false, el trigger no hace nada y solo corre
+// la prueba.
+
+// Punto de entrada del trigger.
+function comprobantes() {
+  Comprobantes.correr(false);
+}
+
+// Prueba: no anota ni etiqueta. Manda a CONFIG.testEmail lo que haría con
+// cada comprobante, con el texto leído.
+function comprobantesTest() {
+  Comprobantes.correr(true);
+}
+
+const Comprobantes = {
+  funcion: 'comprobantes',
+  programar: (trigger) =>
+    trigger.everyDays(1).atHour(HORA_COMPROBANTES),
+
+  correr(prueba) {
+    const config = CONFIG.comprobantes;
+    if (!config || !config.desde) {
+      const falta = 'Falta CONFIG.comprobantes en Config.gs.';
+      if (prueba) throw new Error(falta);
+      return console.warn(falta);
+    }
+    if (!prueba && !config.activo) return;
+    const candado = LockService.getScriptLock();
+    if (!candado.tryLock(0)) return;
+    try {
+      const contactos = this.leerContactos();
+      this.buscarMails(config.desde).forEach((id) =>
+        this.procesarMail(id, contactos, prueba));
+      if (!prueba) Registro.anotarPendientes();
+    } finally {
+      candado.releaseLock();
+    }
+  },
+
+  // Unidad y tipo de expensa de cada mail conocido.
+  leerContactos() {
+    const contactos = {};
+    const sumar = (tipo) => ({mail, unidad}) => {
+      if (!mail || !unidad) return;
+      const clave = mail.toLowerCase();
+      (contactos[clave] = contactos[clave] || []).push({tipo, unidad});
+    };
+    contactosHabitantes_().forEach(sumar('A'));
+    contactosPropietarios_().forEach(sumar('B'));
+    return contactos;
+  },
+
+  // Ids de los mails con adjuntos sin procesar, sin los que manda la propia
+  // cuenta.
+  buscarMails(desde) {
+    const sinEtiquetas = Object.values(ETIQUETAS_COMPROBANTES)
+      .map((e) => '-label:' + e).join(' ');
+    const q = 'has:attachment -from:me after:' + desde.replace(/-/g, '/') +
+      ' ' + sinEtiquetas;
+    const lista = Gmail.Users.Messages.list('me',
+      {q: q, maxResults: MAX_MAILS_COMPROBANTES});
+    return (lista.messages || []).map((m) => m.id);
+  },
+
+  procesarMail(id, contactos, prueba) {
+    const mail = Gmail.Users.Messages.get('me', id);
+    const de = (mail.payload.headers || [])
+      .find((h) => h.name.toLowerCase() === 'from');
+    const remitente = ((de ? de.value : '').match(/[^\s<>"]+@[^\s<>"]+/) ||
+      [''])[0].toLowerCase();
+    const fechaMail = new Date(Number(mail.internalDate));
+    const resultados = this.adjuntos(id, mail.payload).map((adjunto) =>
+      this.procesarAdjunto(adjunto, {
+        link: 'https://mail.google.com/mail/u/0/#all/' + mail.threadId,
+        remitente: remitente,
+        fecha: fechaMail,
+        unidades: contactos[remitente] || [],
+      }, prueba)).filter(Boolean);
+    if (prueba) return;
+    const etiqueta = resultados.includes('revisar') ? 'revisar' :
+      resultados.includes('anotado') ? 'anotado' : 'ignorado';
+    Gmail.Users.Messages.modify(
+      {
+        addLabelIds: [this.idEtiqueta(ETIQUETAS_COMPROBANTES[etiqueta])],
+        removeLabelIds: etiqueta === 'anotado' ? ['INBOX'] : [],
+      },
+      'me', id);
+  },
+
+  // PDF e imágenes adjuntos, en cualquier nivel del mail.
+  adjuntos(idMail, parte) {
+    const propios = [];
+    const esComprobante = /^(application\/pdf|image\/)/;
+    if (parte.filename && esComprobante.test(parte.mimeType)) {
+      let datos = parte.body.data || Gmail.Users.Messages.Attachments
+        .get('me', idMail, parte.body.attachmentId).data;
+      if (typeof datos === 'string') {
+        datos = Utilities.base64DecodeWebSafe(datos);
+      }
+      propios.push(Utilities.newBlob(datos, parte.mimeType, parte.filename));
+    }
+    return propios.concat(...(parte.parts || [])
+      .map((p) => this.adjuntos(idMail, p)));
+  },
+
+  // Devuelve 'anotado', 'revisar' o null si el adjunto no es un comprobante.
+  // Es comprobante si nombra una cuenta del consorcio, o si lo manda un
+  // contacto y tiene un importe.
+  procesarAdjunto(blob, {link, remitente, fecha, unidades}, prueba) {
+    let texto = '';
+    let datos = {tipos: [], montos: [], fecha: fecha, operacion: null};
+    let huellas = [];
+    let pagos;
+    let motivo;
+    const guardado = PropertiesService.getScriptProperties();
+    try {
+      texto = this.leerTexto(blob);
+      datos = leerComprobante_(texto, CONFIG.comprobantes, fecha);
+      const conocido = unidades.length > 0;
+      if (!datos.tipos.length && !(conocido && datos.montos.length)) {
+        return null;
+      }
+      huellas = this.huellas(blob, datos.operacion);
+      if (huellas.some((h) => guardado.getProperty(h)) ||
+        (datos.operacion && Registro.tieneCodigo(datos.operacion))) {
+        this.avisar(link, remitente, 'El comprobante ya se había cargado.',
+          prueba ? texto : '', prueba);
+        return 'revisar';
+      }
+      ({pagos, error: motivo} = repartirPago_(datos, unidades,
+        ResumenExpensas.cuotas(bloqueDelMes_(datos.fecha))));
+      if (pagos && prueba) {
+        motivo = 'Se anotaría en ' + pagos.map((p) =>
+          anotarPago_(p, datos.fecha)).join(', ') + '.';
+      }
+    } catch (error) {
+      console.error(error);
+      if (!unidades.length) return null;
+      pagos = undefined;
+      motivo = 'No se pudo procesar: ' + error.message;
+    }
+    if (!prueba) {
+      this.registrar(pagos, datos, remitente, link);
+      (huellas.length ? huellas : this.huellas(blob, null))
+        .forEach((h) => guardado.setProperty(h, PESTANIA_COMPROBANTES));
+      if (pagos) return 'anotado';
+      motivo += ' Completá la fila en la pestaña ' + PESTANIA_COMPROBANTES +
+        '.';
+    }
+    this.avisar(link, remitente, motivo, prueba ? texto : '', prueba);
+    return 'revisar';
+  },
+
+  // Una fila por pago. Sin pagos, una sola sin unidad, que no se suma hasta
+  // que se complete a mano.
+  registrar(pagos, datos, remitente, link) {
+    const {fecha, operacion, tipos, montos} = datos;
+    const comunes = {
+      fecha: fechaASerie_(fecha.getFullYear(), fecha.getMonth(),
+        fecha.getDate()),
+      mes: fechaASerie_(fecha.getFullYear(), fecha.getMonth(), 1),
+      remitente: remitente,
+      codigo: operacion,
+      mail: link,
+    };
+    const dudoso = {
+      tipo: tipos.length === 1 ? tipos[0] : '',
+      monto: montos.length === 1 ? montos[0] : '',
+    };
+    Registro.agregar((pagos || [dudoso]).map((p) => ({...comunes, ...p})));
+  },
+
+  // Claves para no cargar dos veces: el archivo y el número de operación.
+  huellas(blob, operacion) {
+    const md5 = Utilities.base64Encode(Utilities.computeDigest(
+      Utilities.DigestAlgorithm.MD5, blob.getBytes()));
+    return ['comprobante:' + md5]
+      .concat(operacion ? ['operacion:' + operacion] : []);
+  },
+
+  // OCR de Drive: convierte el adjunto en un documento temporal, lee su
+  // texto y lo borra. No se guarda ninguna copia del adjunto.
+  leerTexto(blob) {
+    const doc = Drive.Files.create(
+      {name: 'ocr-temporal', mimeType: 'application/vnd.google-apps.document'},
+      blob, {ocrLanguage: 'es'});
+    try {
+      return UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' +
+        doc.id + '/export?mimeType=text/plain', {
+        headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken()},
+      }).getContentText();
+    } finally {
+      Drive.Files.remove(doc.id);
+    }
+  },
+
+  avisar(link, remitente, motivo, texto, prueba) {
+    enviarMail_({
+      prueba: prueba,
+      asunto: (prueba ? 'Prueba: ' : '') + 'Comprobante de ' + remitente,
+      titulo: 'Comprobante de expensas',
+      plantilla: 'comprobantes/Contenido',
+      datos: {link: link, remitente: remitente, motivo: motivo, texto: texto},
+    });
+  },
+
+  idEtiqueta(nombre) {
+    const etiqueta = (Gmail.Users.Labels.list('me').labels || [])
+      .find((e) => e.name === nombre);
+    return (etiqueta || Gmail.Users.Labels.create({name: nombre}, 'me')).id;
+  },
+};

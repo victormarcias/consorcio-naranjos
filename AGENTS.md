@@ -40,6 +40,9 @@ incluidos los nombres en el código, los mensajes y los commits.
   expensas B sin pagar, al propietario.
 - `source/recibos-expensas/`: el día 5, recibos de expensas A del mes
   anterior, cuatro por hoja en un PDF, por mail al administrador.
+- `source/comprobantes/`: anota en una planilla los comprobantes de
+  transferencia que llegan por mail a la cuenta del consorcio, y avisa de
+  los que no cierran.
 
 Los valores que se ajustan (días, horas, montos, porcentajes, columnas de la
 planilla) van al principio de cada script, en "Valores a ajustar".

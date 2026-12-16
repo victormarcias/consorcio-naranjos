@@ -20,6 +20,17 @@ const CONFIG = {
     // Etiqueta de Google Contacts con los mails que van en CCO.
     grupoContactos: 'NOMBRE_DE_LA_ETIQUETA',
   },
+  comprobantes: {
+    // En false no anota nada: solo corre ./test.sh comprobantesTest.
+    activo: false,
+    // Los mails anteriores a esta fecha no se leen, en formato AAAA-MM-DD.
+    // Los pagos ya anotados a mano tienen que quedar antes.
+    desde: 'AAAA-MM-DD',
+    // CBU, CVU o alias donde se cobran las expensas A y las B. Si es la
+    // misma cuenta, va en las dos listas.
+    cuentasA: ['CBU_O_ALIAS'],
+    cuentasB: ['CBU_O_ALIAS'],
+  },
   recibosExpensas: {
     // Destino del mail con los recibos.
     para: 'admin@ejemplo.com',

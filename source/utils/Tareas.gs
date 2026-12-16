@@ -6,7 +6,7 @@
 function tareas_() {
   return [CalculoUpacp, ResumenExpensas,
     ...RecordatorioExpensasA.tareas(), RecordatorioExpensasB,
-    RecibosExpensas];
+    RecibosExpensas, Comprobantes];
 }
 
 // La corre deploy.sh después de cada push: borra los triggers del proyecto

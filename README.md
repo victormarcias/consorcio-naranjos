@@ -44,6 +44,17 @@ proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
   título de la organización), o el de la fila de la planilla si no hay
   uno. El recibo en blanco es `assets/plantilla.png`.
 
+- `comprobantes/`: todos los días a las 23 lee los comprobantes de
+  transferencia que llegan por mail a la cuenta del consorcio, con el OCR de
+  Drive, y agrega cada pago a una planilla. También suma los pagos cargados
+  a mano, sin repetir los ya sumados. Se anota solo si el remitente es un
+  contacto conocido, la cuenta destino es del consorcio, hay un único
+  importe y el comprobante no se cargó antes; si no, queda pendiente de
+  completar y avisa por mail con el link al original. Cada mail queda
+  etiquetado según el resultado, y los anotados se archivan. La
+  configuración va en `CONFIG.comprobantes`, y anota recién con `activo:
+  true`.
+
 Las cuotas de cada mes salen de la planilla. Los días, las horas, los
 porcentajes y las columnas de la planilla están al principio de cada script,
 en "Valores a ajustar". Un cambio se aplica con `./deploy.sh`.
@@ -119,4 +130,5 @@ Las funciones que terminan en `Test` mandan los mails solo a
 ./test.sh recordatorioExpensasATest
 ./test.sh recordatorioExpensasBTest
 ./test.sh recibosExpensasTest 10,11   # recibos de octubre y noviembre
+./test.sh comprobantesTest        # qué anotaría, sin anotar
 ```
