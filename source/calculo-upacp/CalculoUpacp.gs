@@ -20,7 +20,7 @@ const PORCENTAJE_SAC = 50;
 // junio y diciembre se suma el aguinaldo (SAC, Ley 26.844): la mitad de la
 // mejor remuneración mensual del semestre, que es la del mes en curso
 // porque la escala y la antigüedad solo suben.
-// El mail va a la cuenta del consorcio, con CONFIG.systemEmails en copia
+// El mail va a la cuenta del consorcio, con CONFIG.admin en copia
 // oculta, y la fecha de ingreso está en CONFIG.calculoUpacp (Config.gs).
 
 // Punto de entrada del trigger.

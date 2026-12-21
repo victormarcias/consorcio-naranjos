@@ -15,20 +15,18 @@ const FIRMA_ASUNTO = ' - Consorcio Los Naranjos';
 // - adjuntos: blobs adjuntos.
 // - prueba: va solo a CONFIG.testEmail, sin copia.
 // - dePropietarios: firma con el logo de propietarios.
-// CONFIG.systemEmails van en copia oculta en todos los mails, para ver que
-// salieron.
+// CONFIG.admin va en copia oculta en todos los mails, para ver que salieron.
 function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
   adjuntos, prueba, dePropietarios}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
   const destino = prueba ? CONFIG.testEmail : para || cuentaPropia_();
-  const copia = prueba ? [] :
-    CONFIG.systemEmails.filter((mail) => mail !== destino);
+  const copia = prueba || destino === CONFIG.admin ? '' : CONFIG.admin;
   MailApp.sendEmail(destino, asunto,
     texto || titulo + '\n\n' + textoPlano_(contenido), {
       htmlBody: armarHtml_(titulo, contenido),
       inlineImages: {logo: logo_(dePropietarios)},
       attachments: adjuntos,
-      bcc: copia.join(','),
+      bcc: copia,
     });
 }
 

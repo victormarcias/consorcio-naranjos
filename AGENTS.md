@@ -54,8 +54,7 @@ incluidos los nombres en el código, los mensajes y los commits.
 Los valores que se ajustan (días, horas, montos, porcentajes, columnas de la
 planilla) van al principio de cada script, en "Valores a ajustar".
 
-Todo mail automático lleva copia oculta a `CONFIG.systemEmails`, las
-cuentas que supervisan los mails: el administrador y quien mantiene la
-automatización. `enviarMail_` lo hace solo. Los mails sin propietario como
+Todo mail automático lleva copia oculta a `CONFIG.admin`, que supervisa los
+mails. `enviarMail_` lo hace solo. Los mails sin propietario como
 destino van a la cuenta del consorcio, que los manda y los guarda en
 Enviados.
