@@ -73,8 +73,9 @@ const Registro = {
       const marca = "'" + PESTANIA_COMPROBANTES + "'!" +
         String.fromCharCode(65 + COLUMNAS_COMPROBANTES.anotado) + (i + 2);
       try {
-        anotados.push(anotarPago_({unidad: unidad, tipo: tipo, monto: monto},
-          mesDeSerie_(serie), marca));
+        const pago = anotarPago_({unidad: unidad, tipo: tipo, monto: monto},
+          mesDeSerie_(serie), marca);
+        anotados.push({...pago, remitente: valor('remitente')});
       } catch (error) {
         console.error(marca + ': ' + error.message);
       }

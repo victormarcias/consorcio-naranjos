@@ -17,9 +17,10 @@ const LETRA = 44;
 // ===================================================
 
 // Confirmaciones de pago. Cada pago que se anota desde la pestaña
-// Comprobantes deja un borrador en Gmail, que se manda a mano: el de
-// expensas A, para quien habita la unidad y con el recibo en PDF; el de
-// expensas B, para su propietario, sin recibo y con el logo de propietarios.
+// Comprobantes tiene la suya: el de expensas A, para quien habita la unidad y
+// con el recibo en PDF; el de expensas B, para su propietario, sin recibo y
+// con el logo de propietarios. Se manda sola si el pago llegó por mail de
+// alguien de la unidad; si no, queda en los borradores de Gmail.
 // Sin mail del contacto, el borrador queda dirigido a la cuenta del
 // consorcio.
 //
@@ -33,9 +34,10 @@ const LETRA = 44;
 // posiciones de CAMPOS.
 
 const RecibosExpensas = {
-  // Un borrador por cada pago, de los que devuelve anotarPago_. Con prueba,
-  // cada uno va por mail a CONFIG.testEmail. Un pago que falla no frena a
-  // los demás: el error sale al final.
+  // Una confirmación por cada pago, de los que devuelve anotarPago_. Los que
+  // traen enviar se mandan; el resto queda en borrador. Con prueba, cada una
+  // va por mail a CONFIG.testEmail. Un pago que falla no frena a los demás:
+  // el error sale al final.
   async entregar(pagos, prueba) {
     if (!pagos.length) return;
     const contactos = {
@@ -48,7 +50,7 @@ const RecibosExpensas = {
         await this.entregarUno(pago,
           contactos[pago.tipo][pago.unidad] || {}, prueba);
       } catch (error) {
-        console.error('Borrador de la unidad ' + pago.unidad + ': ' +
+        console.error('Confirmación de la unidad ' + pago.unidad + ': ' +
           error.message);
         falla = error;
       }
@@ -97,6 +99,7 @@ const RecibosExpensas = {
       dePropietarios: !conRecibo,
     };
     if (prueba) return enviarMail_({...mail, prueba: true});
+    if (pago.enviar && contacto.mail) return enviarMail_(mail);
     crearBorrador_(mail);
   },
 

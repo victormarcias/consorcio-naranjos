@@ -14,13 +14,16 @@ const ETIQUETAS_COMPROBANTES = {
 // cada PDF o imagen con el OCR de Drive, agrega el pago a la pestaña
 // Comprobantes y suma desde ahí las filas completas (Registro.gs).
 //
-// Un pago se anota solo si todo cierra: el remitente es un contacto de
-// Habitantes (expensas A) o de Propietarios (expensas B), la cuenta destino
-// es del consorcio, hay un único importe y el comprobante no se cargó antes.
-// Si algo no cierra, la fila queda sin unidad, para completar a mano, y
-// llega un aviso a la cuenta del consorcio con el link al mail. Cada pago
-// sumado deja su confirmación en un borrador (RecibosExpensas.gs); el mail
-// del comprobante no se responde. Los adjuntos no se copian.
+// La unidad es la del remitente, si está en CONFIG.comprobantes.remitentes.
+// Un comprobante de CONFIG.admin es de la unidad del asunto: "depto 3" o
+// "UF 3".
+//
+// Un pago se anota solo si todo cierra: se conoce la unidad, la cuenta
+// destino es del consorcio, hay un único importe y el comprobante no se cargó
+// antes. Si algo no cierra, la fila queda sin unidad, para completar a mano, y
+// llega un aviso a la cuenta del consorcio con el link al mail. La
+// confirmación de un pago se manda sola si el remitente es de esa unidad; si
+// no, queda en borradores (RecibosExpensas.gs). Los adjuntos no se copian.
 //
 // CONFIG.comprobantes tiene las cuentas de destino, la fecha desde la que se
 // leen los mails y "activo": en false, el trigger no hace nada y solo corre
@@ -53,28 +56,32 @@ const Comprobantes = {
     const candado = LockService.getScriptLock();
     if (!candado.tryLock(0)) return;
     try {
-      const contactos = this.leerContactos();
       const simulados = [];
       this.buscarMails(config.desde).forEach((id) =>
-        this.procesarMail(id, contactos, prueba, simulados));
+        this.procesarMail(id, prueba, simulados));
+      const pagos = prueba ? simulados : Registro.anotarPendientes();
       await RecibosExpensas.entregar(
-        prueba ? simulados : Registro.anotarPendientes(), prueba);
+        pagos.map((p) => ({...p, enviar: this.esDelVecino(p)})), prueba);
     } finally {
       candado.releaseLock();
     }
   },
 
-  // Unidad y tipo de expensa de cada mail conocido.
-  leerContactos() {
-    const contactos = {};
-    const sumar = (tipo) => ({mail, unidad}) => {
-      if (!mail || !unidad) return;
-      const clave = mail.toLowerCase();
-      (contactos[clave] = contactos[clave] || []).push({tipo, unidad});
-    };
-    contactosHabitantes_().forEach(sumar('A'));
-    contactosPropietarios_().forEach(sumar('B'));
-    return contactos;
+  // Unidad y tipo de expensa de un remitente conocido.
+  unidadesDe(mail) {
+    return (CONFIG.comprobantes.remitentes || {})[String(mail).toLowerCase()] ||
+      [];
+  },
+
+  esAdmin(mail) {
+    return String(mail).toLowerCase() === CONFIG.admin.toLowerCase();
+  },
+
+  // Si el pago lo mandó alguien de su unidad.
+  esDelVecino({remitente, unidad, tipo}) {
+    return Boolean(remitente) && !this.esAdmin(remitente) &&
+      this.unidadesDe(remitente)
+        .some((u) => u.unidad === unidad && u.tipo === tipo);
   },
 
   // Ids de los mails con adjuntos sin procesar, sin los que manda la propia
@@ -89,19 +96,26 @@ const Comprobantes = {
     return (lista.messages || []).map((m) => m.id);
   },
 
-  procesarMail(id, contactos, prueba, simulados) {
+  procesarMail(id, prueba, simulados) {
     const mail = Gmail.Users.Messages.get('me', id);
-    const de = (mail.payload.headers || [])
-      .find((h) => h.name.toLowerCase() === 'from');
-    const remitente = ((de ? de.value : '').match(/[^\s<>"]+@[^\s<>"]+/) ||
+    const cabecera = (nombre) => ((mail.payload.headers || [])
+      .find((h) => h.name.toLowerCase() === nombre) || {}).value || '';
+    const remitente = (cabecera('from').match(/[^\s<>"]+@[^\s<>"]+/) ||
       [''])[0].toLowerCase();
     const fechaMail = new Date(Number(mail.internalDate));
+    let unidades;
+    if (this.esAdmin(remitente)) {
+      const unidad = unidadDelAsunto_(cabecera('subject'));
+      unidades = unidad ? [{tipo: 'A', unidad}, {tipo: 'B', unidad}] : [];
+    } else {
+      unidades = this.unidadesDe(remitente);
+    }
     const resultados = this.adjuntos(id, mail.payload).map((adjunto) =>
       this.procesarAdjunto(adjunto, {
         link: 'https://mail.google.com/mail/u/0/#all/' + mail.threadId,
         remitente: remitente,
         fecha: fechaMail,
-        unidades: contactos[remitente] || [],
+        unidades,
       }, prueba, simulados)).filter(Boolean);
     if (prueba) return;
     const etiqueta = resultados.includes('revisar') ? 'revisar' :
@@ -159,7 +173,8 @@ const Comprobantes = {
       ({pagos, error: motivo} = repartirPago_(datos, unidades,
         ResumenExpensas.cuotas(bloqueDelMes_(datos.fecha))));
       if (pagos && prueba) {
-        const nuevos = pagos.map((p) => anotarPago_(p, datos.fecha));
+        const nuevos = pagos.map((p) =>
+          ({...anotarPago_(p, datos.fecha), remitente}));
         simulados.push(...nuevos);
         motivo = 'Se anotaría en ' +
           nuevos.map((p) => p.celda).join(', ') + '.';

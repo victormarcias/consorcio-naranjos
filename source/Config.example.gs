@@ -30,6 +30,10 @@ const CONFIG = {
     // misma cuenta, va en las dos listas.
     cuentasA: ['CBU_O_ALIAS'],
     cuentasB: ['CBU_O_ALIAS'],
+    // Unidades y tipos de expensa de cada mail conocido, en minúsculas.
+    remitentes: {
+      'vecino@ejemplo.com': [{tipo: 'A', unidad: 1}],
+    },
   },
   recibosExpensas: {
     // Etiqueta de Google Contacts con los habitantes de cada unidad.

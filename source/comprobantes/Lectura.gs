@@ -47,6 +47,13 @@ function leerFecha_(texto, fechaMail) {
   return fechaMail;
 }
 
+// Unidad indicada en un asunto, como "depto 3" o "UF 3", o null.
+function unidadDelAsunto_(asunto) {
+  const m = String(asunto || '').match(
+    /\b(?:uf|depto|dpto|departamento|unidad)\.?\s*(\d{1,2})\b/i);
+  return m ? Number(m[1]) : null;
+}
+
 // Decide qué se anota: {pagos: [{unidad, tipo, monto}]} o {error}. Si quien
 // manda paga las dos expensas y la cuenta no alcanza para distinguirlas,
 // decide el monto: la suma de las dos cuotas se reparte, y un múltiplo de
