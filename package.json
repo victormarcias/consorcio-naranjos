@@ -2,7 +2,7 @@
   "name": "consorcio-naranjos",
   "private": true,
   "scripts": {
-    "prepare": "git config core.hooksPath tests/hooks || true",
+    "prepare": "if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git config core.hooksPath tests/hooks; fi",
     "lint:tests": "eslint -c tests/eslint.config.mjs --max-warnings=0 tests",
     "test": "vitest run --config tests/vitest.config.mjs",
     "test:cov": "npm test -- --coverage",
