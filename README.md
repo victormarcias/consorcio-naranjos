@@ -13,10 +13,6 @@
     src="https://img.shields.io/github/last-commit/victormarcias/consorcio-naranjos?label=%C3%BAltimo%20commit"
     alt="Último commit"></a>
   <a
-    href="https://github.com/victormarcias/consorcio-naranjos/stargazers"><img
-    src="https://img.shields.io/github/stars/victormarcias/consorcio-naranjos?label=estrellas"
-    alt="Estrellas"></a>
-  <a
     href="https://github.com/victormarcias/consorcio-naranjos/actions/workflows/pr_agent.yml"><img
     src="https://github.com/victormarcias/consorcio-naranjos/actions/workflows/pr_agent.yml/badge.svg"
     alt="PR Agent"></a>
