@@ -3,7 +3,7 @@
 // nombre de la fila, y el mes. Con marca, escribe además la celda en la
 // marca, en la misma llamada; sin marca, no escribe nada.
 function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
-  const id = CONFIG.resumenExpensas.idPlanilla;
+  const id = CONFIG.resumenMensual.idPlanilla;
   const anio = String(fecha.getFullYear());
   const bloque = bloqueDelMes_(fecha);
   if (!Number.isInteger(unidad) || unidad < 1
@@ -30,7 +30,7 @@ function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
     }, id);
   }
   const { recargos, nombre }
-    = ResumenExpensas.unidades(bloque)[unidad - 1][tipo];
+    = ResumenMensual.unidades(bloque)[unidad - 1][tipo];
   return {
     unidad: unidad,
     tipo: tipo,
@@ -44,8 +44,8 @@ function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
 }
 
 function bloqueDelMes_(fecha) {
-  return ResumenExpensas.leerBloque(
-    CONFIG.resumenExpensas.idPlanilla,
+  return ResumenMensual.leerBloque(
+    CONFIG.resumenMensual.idPlanilla,
     String(fecha.getFullYear()),
     MESES_[fecha.getMonth()],
   );

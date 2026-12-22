@@ -37,7 +37,7 @@ const Registro = {
   // Filas debajo del encabezado.
   leer() {
     const valores = Sheets.Spreadsheets.Values.get(
-      CONFIG.resumenExpensas.idPlanilla,
+      CONFIG.resumenMensual.idPlanilla,
       "'" + PESTANIA_COMPROBANTES + "'",
       { valueRenderOption: "UNFORMATTED_VALUE" },
     ).values || [];
@@ -60,7 +60,7 @@ const Registro = {
     });
     Sheets.Spreadsheets.Values.append(
       { values: valores },
-      CONFIG.resumenExpensas.idPlanilla,
+      CONFIG.resumenMensual.idPlanilla,
       "'" + PESTANIA_COMPROBANTES + "'",
       { valueInputOption: "RAW" },
     );

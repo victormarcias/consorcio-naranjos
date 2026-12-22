@@ -18,7 +18,7 @@ const COLUMNAS_PDF = 12;
 // Gmail con los gastos del mes anterior, separados en expensas A y B, y el
 // bloque del mes de la planilla seguido del documento de novedades, unidos
 // en un solo PDF, que también se guarda en la carpeta de Drive de
-// CONFIG.resumenExpensas.idCarpetaResumenes si no hay uno con ese nombre.
+// CONFIG.resumenMensual.idCarpetaResumenes si no hay uno con ese nombre.
 // Los propietarios van en copia oculta y el borrador se manda a mano, el
 // día que se elija después de revisarlo. El mismo resumen llega por mail a
 // la cuenta del consorcio, con CONFIG.admin en copia oculta. Si la
@@ -32,23 +32,23 @@ const COLUMNAS_PDF = 12;
 // "Saldo a favor" y "Balance total". Los gastos de cada tipo de expensa son
 // las filas con importe en su columna de pagos, con el concepto en la columna
 // de nombres de su lado, o en la B.
-// La planilla y la etiqueta de Contactos están en CONFIG.resumenExpensas
+// La planilla y la etiqueta de Contactos están en CONFIG.resumenMensual
 // (Config.js).
 
 // Punto de entrada del trigger, que resume el mes anterior. A mano, el
 // número de mes (1 a 12) resume ese mes: el más reciente que no sea futuro.
-function resumenExpensas(nroMes) {
-  ResumenExpensas.crear(typeof nroMes === "number" ? nroMes : null, false);
+function resumenMensual(nroMes) {
+  ResumenMensual.crear(typeof nroMes === "number" ? nroMes : null, false);
 }
 
 // Prueba: el resumen solo a CONFIG.testEmail, sin borrador y sin guardar el
 // PDF en Drive.
-function resumenExpensasTest(nroMes) {
-  ResumenExpensas.crear(typeof nroMes === "number" ? nroMes : null, true);
+function resumenMensualTest(nroMes) {
+  ResumenMensual.crear(typeof nroMes === "number" ? nroMes : null, true);
 }
 
-const ResumenExpensas = {
-  funcion: "resumenExpensas",
+const ResumenMensual = {
+  funcion: "resumenMensual",
   programar: (trigger) =>
     trigger.onMonthDay(DIA_RESUMEN).atHour(HORA_RESUMEN),
 
@@ -85,7 +85,7 @@ const ResumenExpensas = {
     const mes = nroMes
       ? mesMasReciente_(nroMes)
       : new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
-    const id = CONFIG.resumenExpensas.idPlanilla;
+    const id = CONFIG.resumenMensual.idPlanilla;
     let bloque;
     try {
       bloque = this.leerBloque(
@@ -119,13 +119,13 @@ const ResumenExpensas = {
     const cco = prueba ? [] : this.leerCco();
     unirPdfs_([
       this.exportarPdf(id, bloque),
-      this.exportarNovedades(CONFIG.resumenExpensas.idNewsletterDoc),
+      this.exportarNovedades(CONFIG.resumenMensual.idNewsletterDoc),
     ]).then((pdf) => {
       pdf.setName(nombrePdf);
       const mail = {
         asunto: asunto,
         titulo: titulo,
-        plantilla: "resumen-expensas/Contenido",
+        plantilla: "resumen-mensual/Contenido",
         datos: datos,
         adjuntos: [pdf],
       };
@@ -151,7 +151,7 @@ const ResumenExpensas = {
   // con ese nombre, por ejemplo uno subido a mano.
   guardarEnDrive(pdf) {
     const carpeta = DriveApp.getFolderById(
-      CONFIG.resumenExpensas.idCarpetaResumenes,
+      CONFIG.resumenMensual.idCarpetaResumenes,
     );
     if (!carpeta.getFilesByName(pdf.getName()).hasNext()) {
       carpeta.createFile(pdf);
@@ -162,14 +162,14 @@ const ResumenExpensas = {
   avisar(mes, motivo, prueba) {
     const titulo = "Faltan datos de " + nombreDelMes_(mes);
     const url = "https://docs.google.com/spreadsheets/d/"
-      + CONFIG.resumenExpensas.idPlanilla + "/edit";
-    const pasos = "Cuando esté completa, correr resumenExpensas a mano.";
+      + CONFIG.resumenMensual.idPlanilla + "/edit";
+    const pasos = "Cuando esté completa, correr resumenMensual a mano.";
     enviarMail_({
       prueba: prueba,
       asunto: (prueba ? "Prueba: " : "") + "Expensas — "
         + etiquetaDelMes_(mes) + ": faltan datos",
       titulo: titulo,
-      plantilla: "resumen-expensas/Aviso",
+      plantilla: "resumen-mensual/Aviso",
       datos: { motivo: motivo, url: url, pasos: pasos },
       texto: [titulo, motivo, "Planilla: " + url, pasos].join("\n"),
     });

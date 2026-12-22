@@ -10,7 +10,7 @@ const CONFIG = {
     // Fecha de ingreso del encargado, en formato AAAA-MM-DD.
     fechaDeIngreso: "AAAA-MM-DD",
   },
-  resumenExpensas: {
+  resumenMensual: {
     // ID de la planilla: la parte de la URL entre /d/ y /edit.
     idPlanilla: "ID_DE_LA_PLANILLA",
     // ID del documento de novedades, que va en PDF después del resumen.

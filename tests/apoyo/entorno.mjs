@@ -2,13 +2,13 @@
 // renuevan antes de cada test, que ajusta los que necesita.
 import { afterEach, beforeEach, vi } from "vitest";
 import "../../source/utils/Formato.js";
-import "../../source/resumen-expensas/ResumenExpensas.js";
+import "../../source/resumen-mensual/ResumenMensual.js";
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("CONFIG", {
     calculoUpacp: { fechaDeIngreso: "2022-03-15" },
-    resumenExpensas: { idPlanilla: "planilla" },
+    resumenMensual: { idPlanilla: "planilla" },
   });
   vi.stubGlobal("FIRMA_ASUNTO", " - Firma");
   vi.stubGlobal("Session", { getScriptTimeZone: () => "zona" });

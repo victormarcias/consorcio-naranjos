@@ -6,7 +6,7 @@ const HORA_AVISO_B = 9;
 // Recordatorio de las expensas B a quienes no las pagaron en el mes actual,
 // una vez por mes. Un mail por propietario.
 //
-// Usa la planilla del resumen de expensas (ver ResumenExpensas.js). Quien
+// Usa la planilla del resumen de expensas (ver ResumenMensual.js). Quien
 // tiene cero pagado en expensas B y saldo mayor a cero recibe el
 // recordatorio, con la cuota del mes y su deuda total. El mail sale al
 // contacto de Propietarios cuya unidad funcional es la de la fila (ver
@@ -31,8 +31,8 @@ const RecordatorioExpensasB = {
   recordar(prueba) {
     const hoy = new Date();
     const mes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-    const bloque = ResumenExpensas.leerBloque(
-      CONFIG.resumenExpensas.idPlanilla,
+    const bloque = ResumenMensual.leerBloque(
+      CONFIG.resumenMensual.idPlanilla,
       String(mes.getFullYear()),
       MESES_[mes.getMonth()],
     );
@@ -40,7 +40,7 @@ const RecordatorioExpensasB = {
     contactosPropietarios_().forEach((c) => {
       if (c.unidad) mails[c.unidad] = c.mail;
     });
-    const cuota = ResumenExpensas.cuotas(bloque).B;
+    const cuota = ResumenMensual.cuotas(bloque).B;
     const sinContacto = [];
     this.deudores(bloque).forEach((deudor) => {
       const destino = prueba ? null : mails[deudor.unidad];
@@ -72,7 +72,7 @@ const RecordatorioExpensasB = {
   // Unidades sin pago de expensas B en el bloque y con saldo a pagar, con
   // su deuda B de meses anteriores.
   deudores(bloque) {
-    return ResumenExpensas.unidades(bloque)
+    return ResumenMensual.unidades(bloque)
       .filter((u) => u.B.pagado <= 0 && u.B.saldo > 0)
       .map((u) => ({
         unidad: u.unidad,

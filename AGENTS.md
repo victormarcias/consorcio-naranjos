@@ -36,7 +36,7 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los
   espacios comunes, enviado por mail el día 1 de cada mes, con el
   aguinaldo en junio y diciembre.
-- `source/resumen-expensas/`: gastos del mes anterior de la planilla de
+- `source/resumen-mensual/`: gastos del mes anterior de la planilla de
   expensas. El día 1 llega por mail a la cuenta del consorcio y queda en un
   borrador de Gmail para los propietarios, que se manda a mano.
 - `source/recordatorio-expensas-a/`: recordatorio por mail de las expensas

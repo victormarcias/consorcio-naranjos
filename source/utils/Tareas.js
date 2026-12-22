@@ -6,7 +6,7 @@
 function tareas_() {
   return [
     CalculoUpacp,
-    ResumenExpensas,
+    ResumenMensual,
     ...RecordatorioExpensasA.tareas(),
     RecordatorioExpensasB,
     Comprobantes,

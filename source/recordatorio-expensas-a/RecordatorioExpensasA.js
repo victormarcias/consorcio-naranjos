@@ -9,7 +9,7 @@ const RECARGO_MES_SIGUIENTE_A = 50; // % desde el mes siguiente
 // que las debe (ver utils/Contactos.js). Si el habitante no tiene mail, no
 // hay aviso.
 //
-// Usa la planilla del resumen de expensas (ver ResumenExpensas.js): la cuota
+// Usa la planilla del resumen de expensas (ver ResumenMensual.js): la cuota
 // está en la fila del mes, y cada unidad tiene lo que debe de meses
 // anteriores, los recargos, lo que pagó en el mes y el saldo, que es lo que
 // falta pagar.
@@ -94,13 +94,13 @@ const RecordatorioExpensasA = {
 
   // Unidades con algo pendiente en el bloque del mes.
   deudores(mes) {
-    const bloque = ResumenExpensas.leerBloque(
-      CONFIG.resumenExpensas.idPlanilla,
+    const bloque = ResumenMensual.leerBloque(
+      CONFIG.resumenMensual.idPlanilla,
       String(mes.getFullYear()),
       MESES_[mes.getMonth()],
     );
-    const cuota = ResumenExpensas.cuotas(bloque).A;
-    return ResumenExpensas.unidades(bloque)
+    const cuota = ResumenMensual.cuotas(bloque).A;
+    return ResumenMensual.unidades(bloque)
       .map((u) => ({ unidad: u.unidad, cuota: cuota, ...u.A }))
       .filter((d) => d.saldo > 0);
   },

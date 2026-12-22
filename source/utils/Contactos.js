@@ -4,12 +4,12 @@ const MAX_CONTACTOS = 100; // contactos que se leen de cada etiqueta
 const MAX_ETIQUETAS = 100; // etiquetas que se leen de Google Contacts
 // ===================================================
 
-// Contactos de la etiqueta de propietarios (CONFIG.resumenExpensas
+// Contactos de la etiqueta de propietarios (CONFIG.resumenMensual
 // .grupoContactos): el primer mail de cada uno y su unidad funcional, que
 // es el número del título de la organización del contacto.
 function contactosPropietarios_() {
   return contactosDeEtiqueta_(
-    CONFIG.resumenExpensas.grupoContactos,
+    CONFIG.resumenMensual.grupoContactos,
     "emailAddresses,organizations",
   )
     .filter((p) => (p.emailAddresses || []).length)

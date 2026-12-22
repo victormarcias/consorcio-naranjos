@@ -4,16 +4,20 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/victormarcias/consorcio-naranjos/tags"><img
+  <a
+    href="https://github.com/victormarcias/consorcio-naranjos/tags"><img
     src="https://img.shields.io/github/v/tag/victormarcias/consorcio-naranjos?label=versi%C3%B3n"
     alt="Última versión"></a>
-  <a href="https://github.com/victormarcias/consorcio-naranjos/commits/main"><img
+  <a
+    href="https://github.com/victormarcias/consorcio-naranjos/commits/main"><img
     src="https://img.shields.io/github/last-commit/victormarcias/consorcio-naranjos?label=%C3%BAltimo%20commit"
     alt="Último commit"></a>
-  <a href="https://github.com/victormarcias/consorcio-naranjos/stargazers"><img
+  <a
+    href="https://github.com/victormarcias/consorcio-naranjos/stargazers"><img
     src="https://img.shields.io/github/stars/victormarcias/consorcio-naranjos?label=estrellas"
     alt="Estrellas"></a>
-  <a href="https://github.com/victormarcias/consorcio-naranjos/actions/workflows/pr_agent.yml"><img
+  <a
+    href="https://github.com/victormarcias/consorcio-naranjos/actions/workflows/pr_agent.yml"><img
     src="https://github.com/victormarcias/consorcio-naranjos/actions/workflows/pr_agent.yml/badge.svg"
     alt="PR Agent"></a>
 </p>
@@ -49,7 +53,7 @@ Las funciones que terminan en `Test` mandan los mails solo a
 
 ```sh
 ./test.sh all                      # todos los mails, de prueba
-./test.sh resumenExpensasTest 11   # una tarea, con parámetro
+./test.sh resumenMensualTest 11    # una tarea, con parámetro
 ```
 
 Los días, horas, montos y columnas de la planilla están al principio de cada

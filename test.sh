@@ -3,7 +3,7 @@
 # código: corre lo último que subió deploy.sh.
 #
 #   ./test.sh <func> [param]   por ejemplo, ./test.sh calculoUpacpTest
-#                              o ./test.sh resumenExpensasTest 11
+#                              o ./test.sh resumenMensualTest 11
 #   ./test.sh all              todos los mails del mes actual, solo a
 #                              CONFIG.testEmail
 set -euo pipefail
@@ -20,7 +20,7 @@ cd "$PROYECTO"
 if [[ "$1" == all ]]; then
   mes="$((10#$(date +%m)))"
   correr calculoUpacpTest
-  correr resumenExpensasTest "$mes"
+  correr resumenMensualTest "$mes"
   correr recordatorioExpensasATest
   correr recordatorioExpensasBTest
   correr comprobantesTest

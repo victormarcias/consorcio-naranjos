@@ -186,7 +186,7 @@ const Comprobantes = {
       ({ pagos, error: motivo } = repartirPago_(
         datos,
         unidades,
-        ResumenExpensas.cuotas(bloqueDelMes_(datos.fecha)),
+        ResumenMensual.cuotas(bloqueDelMes_(datos.fecha)),
       ));
       if (pagos && prueba) {
         const nuevos = pagos.map((p) =>
