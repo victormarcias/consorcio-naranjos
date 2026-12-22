@@ -20,7 +20,8 @@
 
 Automatizaciones del consorcio, en un proyecto de Google Apps Script
 (`source/`), y su web en Netlify (`web/`). Cambios en el
-[CHANGELOG](CHANGELOG.md).
+[CHANGELOG](CHANGELOG.md). Decisiones en
+[docs/adr](docs/adr/).
 
 ![Arquitectura](docs/arquitectura.svg)
 
