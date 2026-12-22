@@ -1,0 +1,33 @@
+#!/bin/sh
+# Frena el commit si el linter, el linter de tests o los tests fallan sobre
+# lo que está en stage.
+
+# Los clientes gráficos de Git arrancan con un PATH corto
+PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+root=$PWD
+staged=$(mktemp -d) || exit 1
+list=$(mktemp) || exit 1
+trap 'rm -rf "$staged" "$list"' EXIT
+# Separados con NUL, para los nombres con espacios o tildes
+git diff --cached -z --name-only --diff-filter=ACMR >"$list" || exit 1
+git checkout-index -a --prefix="$staged/" || exit 1
+for deps in node_modules .venv; do
+  [ -d "$root/$deps" ] && ln -s "$root/$deps" "$staged/$deps"
+done
+# Los comandos de Git que corran los tests no tienen que llegar a este repo
+for var in $(git rev-parse --local-env-vars); do
+  unset "$var"
+done
+cd "$staged" || exit 1
+
+if [ -s "$list" ]; then
+  command -v lint >/dev/null || {
+    echo "Falta el comando lint: hay que linkearlo (ver el skill linter)."
+    exit 1
+  }
+  xargs -0 lint --check <"$list" || exit 1
+fi
+
+npm run lint:tests && npm test

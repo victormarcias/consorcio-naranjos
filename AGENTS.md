@@ -42,8 +42,8 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `source/recordatorio-expensas-a/`: recordatorio por mail de las expensas
   A sin pagar, al habitante, el día del vencimiento y el último del mes,
   con sus recargos.
-- `source/recordatorio-expensas-b/`: una vez por mes, recordatorio por mail de las
-  expensas B sin pagar, al propietario.
+- `source/recordatorio-expensas-b/`: una vez por mes, recordatorio por mail de
+  las expensas B sin pagar, al propietario.
 - `source/recibos-expensas/`: por cada pago anotado desde los comprobantes,
   un mail de confirmación: en expensas A, al habitante y con el recibo en PDF;
   en expensas B, al propietario. Se manda solo si el comprobante llegó de
@@ -52,6 +52,9 @@ incluidos los nombres en el código, los mensajes y los commits.
   transferencia que llegan por mail a la cuenta del consorcio, y avisa de
   los que no cierran.
 
+- `tests/`: los tests, sus dobles de Google en `tests/apoyo/`, el hook de
+  pre-commit en `tests/hooks/` y la configuración de sus herramientas.
+
 Los valores que se ajustan (días, horas, montos, porcentajes, columnas de la
 planilla) van al principio de cada script, en "Valores a ajustar".
 
@@ -59,3 +62,21 @@ Todo mail automático lleva copia oculta a `CONFIG.admin`, que supervisa los
 mails. `enviarMail_` lo hace solo. Los mails sin propietario como
 destino van a la cuenta del consorcio, que los manda y los guarda en
 Enviados.
+
+## Testing
+
+- Los tests, sus dobles y sus scripts viven en `tests/`. `test.sh` no es uno:
+  manda mails de prueba con el proyecto deployado.
+- Los tests usan `vitest` y sus aserciones.
+- Cada test verifica un valor concreto. No cuentan los tests salteados o
+  enfocados, las aserciones triviales ni las que solo revisan que algo exista.
+- Lo que se prueba nunca se simula. Solo se simula lo externo: red, planilla,
+  mails, contactos y reloj.
+- Cada función cubre el camino feliz, los bordes (vacío, faltante, cero,
+  negativo) y los errores (entrada inválida, dependencia que falla).
+- Una tarea está terminada cuando `npm run test:cov` pasa y cada rama nueva
+  está cubierta.
+- Un archivo de `source/` con lógica de montos o fechas se suma a la cobertura
+  (`tests/vitest.config.mjs`) y a la mutación (`tests/stryker.config.json`).
+- Los pisos, las reglas del linter, los hooks y el alcance de la mutación
+  cambian solo si el usuario aprueba ese cambio exacto.

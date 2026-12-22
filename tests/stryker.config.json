@@ -1,0 +1,28 @@
+{
+  "$schema": "../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "tests/vitest.config.mjs" },
+  "mutate": [
+    "source/calculo-upacp/CalculoUpacp.js",
+    "source/comprobantes/AnotarPago.js",
+    "source/comprobantes/Lectura.js",
+    "source/comprobantes/Registro.js",
+    "source/recordatorio-expensas-a/RecordatorioExpensasA.js",
+    "source/utils/Formato.js"
+  ],
+  "ignorePatterns": [
+    "/config",
+    "/web",
+    "/assets",
+    "/public",
+    "/coverage",
+    "source/Config.js",
+    "source/.clasp.json",
+    ".claude",
+    ".gas-sync",
+    ".netlify"
+  ],
+  "thresholds": { "high": 98, "low": 95, "break": 95 },
+  "reporters": ["clear-text", "progress"],
+  "clearTextReporter": { "allowColor": false, "logTests": false }
+}
