@@ -173,6 +173,8 @@ button.copiar.glifo {
   background: none;
   color: var(--color);
   font-size: 15px;
+  line-height: 1;
+  vertical-align: baseline;
 }
 
 /* Unidades: grilla de botones con el detalle de la elegida abajo. */
@@ -220,7 +222,7 @@ button.copiar.glifo {
 .cuentas td {
   padding: 3px 4px;
   text-align: left;
-  vertical-align: top;
+  vertical-align: baseline;
 }
 .cuentas th {
   padding-top: 8px;
