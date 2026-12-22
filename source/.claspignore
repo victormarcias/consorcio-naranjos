@@ -1,5 +1,6 @@
 **/**
+!**/*.js
 !**/*.gs
 !**/*.html
 !appsscript.json
-**/*.example.gs
+**/*.example.js

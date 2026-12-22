@@ -9,10 +9,11 @@ async function unirPdfs_(blobs) {
     // getBytes() devuelve bytes con signo: pdf-lib pide un Uint8Array.
     const origen = await PDFLib.PDFDocument.load(
       new Uint8Array(blob.getBytes()),
-      {parseSpeed: PDFLib.ParseSpeeds.Fastest});
+      { parseSpeed: PDFLib.ParseSpeeds.Fastest },
+    );
     const paginas = await unido.copyPages(origen, origen.getPageIndices());
     paginas.forEach((pagina) => unido.addPage(pagina));
   }
-  const bytes = await unido.save({objectsPerTick: Infinity});
-  return Utilities.newBlob(bytes, 'application/pdf');
+  const bytes = await unido.save({ objectsPerTick: Infinity });
+  return Utilities.newBlob(bytes, "application/pdf");
 }
