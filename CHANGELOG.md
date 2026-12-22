@@ -2,9 +2,12 @@
 
 Los cambios del consorcio, según
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
-La versión es `<años desde 2026>.<mes>.<parche>`.
+Las versiones siguen
+[SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-22
 
 ### Agregado
 
@@ -14,6 +17,7 @@ La versión es `<años desde 2026>.<mes>.<parche>`.
 - Diagrama de arquitectura en el README.
 - Revisión de los pull requests con PR Agent.
 - Tests locales, hook de pre-commit y mutación.
+- Registro de la decisión sobre la plataforma.
 
 ### Cambiado
 
@@ -21,6 +25,8 @@ La versión es `<años desde 2026>.<mes>.<parche>`.
 - El acceso del agente al Drive se limita a la carpeta del consorcio.
 - Scripts adaptados al formato 2027 de la planilla.
 - Archivos de Apps Script en `.js`.
+- La tarea del resumen se llama `resumenMensual`.
+- Etiquetas de Gmail `Comprobante`, `Revisar` y `Procesado`.
 
 ## [0.1.0] - 2026-12-16
 
