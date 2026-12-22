@@ -107,6 +107,86 @@ export function leerCsv(texto) {
   return filas;
 }
 
+// Valores a ajustar
+// Característica de los teléfonos de las planillas de contactos que no la
+// traen.
+const CARACTERISTICA = "261";
+
+// Celular de un contacto en formato internacional, sin "+", o null si no es
+// un celular. Los que vienen sin característica ("15 …") y los que la traen
+// son celulares; los números cortos (emergencias) no.
+function celular(contacto) {
+  const numero = contacto.replace(/\D/g, "");
+  if (numero.startsWith("15") && numero.length === 9) {
+    return "549" + CARACTERISTICA + numero.slice(2);
+  }
+  if (numero.startsWith(CARACTERISTICA) && numero.length === 10) {
+    return "549" + numero;
+  }
+  return null;
+}
+
+// Links de un contacto: su sitio web, o su teléfono para llamar y, si es un
+// celular, su WhatsApp.
+function linksContacto(contacto) {
+  if (/^https?:\/\//.test(contacto)) {
+    return [{ destino: contacto, etiqueta: "Sitio web", nueva: true }];
+  }
+  const movil = celular(contacto);
+  const telefono = movil ? "+" + movil : contacto.replace(/\D/g, "");
+  const links = [{ destino: "tel:" + telefono, etiqueta: contacto }];
+  if (movil) {
+    links.push({
+      destino: "https://wa.me/" + movil,
+      etiqueta: "WhatsApp",
+      nueva: true,
+      clase: "whatsapp",
+    });
+  }
+  return links;
+}
+
+// Arma la lista de contactos de una planilla con las columnas Nombre, Rubro
+// y Contacto, en cualquier orden. La primera fila es el encabezado, y las
+// filas vacías separan grupos.
+export function armarContactos(contenedor, texto) {
+  const [encabezado = [], ...filas] = leerCsv(texto);
+  const [iNombre, iRubro, iContacto] = ["Nombre", "Rubro", "Contacto"].map(
+    (nombre) => encabezado.findIndex((titulo) => titulo.trim() === nombre),
+  );
+  contenedor.textContent = "";
+  let grupo = null;
+  for (const fila of filas) {
+    const [nombre, rubro, contacto] = [iNombre, iRubro, iContacto].map((i) =>
+      (fila[i] || "").trim(),
+    );
+    if (!nombre && !contacto) {
+      grupo = null;
+      continue;
+    }
+    grupo ??= contenedor.appendChild(document.createElement("div"));
+    grupo.className = "grupo";
+    const item = grupo.appendChild(document.createElement("div"));
+    item.className = "contacto";
+    const datos = item.appendChild(document.createElement("div"));
+    datos.appendChild(document.createElement("strong")).textContent = nombre;
+    datos.appendChild(document.createElement("span")).textContent = rubro;
+    if (!contacto) continue;
+    const acciones = item.appendChild(document.createElement("div"));
+    acciones.className = "acciones";
+    for (const datosLink of linksContacto(contacto)) {
+      const link = acciones.appendChild(document.createElement("a"));
+      link.href = datosLink.destino;
+      link.textContent = datosLink.etiqueta;
+      if (datosLink.clase) link.className = datosLink.clase;
+      if (datosLink.nueva) {
+        link.target = "_blank";
+        link.rel = "noopener";
+      }
+    }
+  }
+}
+
 // Cierra un desplegable (<details>) animando el alto.
 function cerrarDesplegable(desplegable) {
   const resumen = desplegable.querySelector(":scope > summary");

@@ -59,7 +59,11 @@ correr() {
 
 # Planillas del consorcio que ./scripts/sync-docs.sh baja a web/, en el
 # .gitignore.
-DOCS_WEB=(inquilinos/contactos.csv propietarios/servicios.csv)
+DOCS_WEB=(
+  inquilinos/contactos.csv
+  propietarios/servicios.csv
+  propietarios/contratistas.csv
+)
 
 # Deja web/ lista para deploy.sh y preview.sh: copia lo que no vive ahí (en
 # el .gitignore) y revisa que estén los textos de expensas y las

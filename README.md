@@ -110,8 +110,8 @@ del Drive; una línea nueva se suma en `LINEAS`, en
 `web/propietarios/expensas-extraordinarias.html`, en el `.gitignore`
 (plantilla: `web/inquilinos/expensas.example.html`).
 `scripts/sync-docs.sh` baja a
-`web/` la planilla de contactos y la de cuentas de las unidades,
-públicas, cuyos IDs van en `config/web.conf` (plantilla:
+`web/` la planilla de contactos, la de cuentas de las unidades y la de
+contratistas, públicas, cuyos IDs van en `config/web.conf` (plantilla:
 `config/web.example.conf`). La planilla de cuentas no tiene datos personales.
 `deploy.sh web` publica la web en
 Netlify (la primera vez loguea y crea el sitio) y `preview.sh` la sirve en

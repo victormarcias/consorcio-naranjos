@@ -25,12 +25,12 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `web/`: la web del consorcio. La home es para todos, con las
   expensas, los contactos útiles y el reglamento, que están en
   `web/inquilinos/`. `web/propietarios/` es la
-  portada de propietarios, con las cuentas de cada unidad y el plano general
-  en `web/propietarios/planos/`. Los textos de expensas son
+  portada de propietarios, con las cuentas de cada unidad, los contratistas
+  y el plano general en `web/propietarios/planos/`. Los textos de expensas son
   `web/inquilinos/expensas.html` y
   `web/propietarios/expensas-extraordinarias.html`, en el `.gitignore`.
   `scripts/sync-docs.sh` baja las planillas públicas que muestra (las cuentas
-  vienen de una aparte, sin datos personales) y `deploy.sh web` la publica en
+  y los contratistas vienen de planillas aparte) y `deploy.sh web` la publica en
   Netlify.
 - `public/`: el favicon y los íconos del proyecto, con su manifest de PWA.
 - `source/calculo-upacp/`: sueldo mensual del encargado de limpieza de los

@@ -17,6 +17,9 @@ source "$RAIZ/config/web.conf"
 [[ -n "${CUENTAS_PLANILLA:-}" ]] ||
   fallar "Falta CUENTAS_PLANILLA en config/web.conf."
 
+[[ -n "${CONTRATISTAS_PLANILLA:-}" ]] ||
+  fallar "Falta CONTRATISTAS_PLANILLA en config/web.conf."
+
 echo "▶ Bajando los contactos útiles"
 planillas="https://docs.google.com/spreadsheets/d"
 curl -fsSL -o "$RAIZ/web/inquilinos/contactos.csv" \
@@ -27,4 +30,10 @@ echo "▶ Bajando las cuentas de las unidades"
 curl -fsSL -o "$RAIZ/web/propietarios/servicios.csv" \
   "$planillas/$CUENTAS_PLANILLA/export?format=csv" ||
   fallar "No se pudo bajar la planilla de cuentas: tiene que ser pública."
+
+echo "▶ Bajando los contratistas"
+contratistas="$planillas/$CONTRATISTAS_PLANILLA/export?format=csv"
+curl -fsSL -o "$RAIZ/web/propietarios/contratistas.csv" \
+  "$contratistas&gid=${CONTRATISTAS_GID:-0}" ||
+  fallar "No se pudo bajar la planilla de contratistas: tiene que ser pública."
 echo "✅ Docs bajados a web/"

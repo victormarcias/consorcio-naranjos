@@ -36,6 +36,18 @@
             </div>
           </details>
         </li>
+        <li>
+          <details>
+            <summary>Contratistas</summary>
+            <div
+              class="texto"
+              data-archivo="contratistas.csv"
+              data-armar="contactos"
+            >
+              Cargando...
+            </div>
+          </details>
+        </li>
         <li><a href="planos/">Plano general del complejo</a></li>
       </ul>
     </main>
@@ -43,6 +55,7 @@
       import {
         animarAlto,
         animarDesplegable,
+        armarContactos,
         armarExpensas,
         botonCopiar,
         cerrarDemas,
@@ -259,7 +272,11 @@
         }
       }
 
-      iniciar({ expensas: armarExpensas, unidades: armarUnidades });
+      iniciar({
+        contactos: armarContactos,
+        expensas: armarExpensas,
+        unidades: armarUnidades,
+      });
     </script>
   </body>
 </html>
