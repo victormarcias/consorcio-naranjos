@@ -13,6 +13,7 @@ La versión es `<años desde 2026>.<mes>.<parche>`.
 - Expensas extraordinarias y contratistas en la web de propietarios.
 - Diagrama de arquitectura en el README.
 - Revisión de los pull requests con PR Agent.
+- Tests locales, hook de pre-commit y mutación.
 
 ### Cambiado
 
@@ -30,6 +31,3 @@ La versión es `<años desde 2026>.<mes>.<parche>`.
 - Recordatorios de expensas A y B sin pagar.
 - Web con expensas, contactos, reglamento, plano y cuentas de las unidades.
 - Scripts de deploy, login, prueba y preview.
-
-[Unreleased]: https://github.com/victormarcias/consorcio-naranjos/compare/0.1.0...HEAD
-[0.1.0]: https://github.com/victormarcias/consorcio-naranjos/releases/tag/0.1.0
