@@ -4,8 +4,8 @@ const MAX_MAILS_COMPROBANTES = 30; // mails que se procesan por corrida
 // Etiquetas de Gmail con el resultado de cada mail ya procesado.
 const ETIQUETAS_COMPROBANTES = {
   anotado: "Comprobante", // además se archiva
-  revisar: "expensas-revisar",
-  ignorado: "expensas-ignorado",
+  revisar: "Revisar",
+  ignorado: "Procesado",
 };
 // ===================================================
 
