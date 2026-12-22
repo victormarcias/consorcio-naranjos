@@ -8,10 +8,12 @@ const MAX_ETIQUETAS = 100; // etiquetas que se leen de Google Contacts
 // .grupoContactos): el primer mail de cada uno y su unidad funcional, que
 // es el número del título de la organización del contacto.
 function contactosPropietarios_() {
-  return contactosDeEtiqueta_(CONFIG.resumenExpensas.grupoContactos,
-    'emailAddresses,organizations')
+  return contactosDeEtiqueta_(
+    CONFIG.resumenExpensas.grupoContactos,
+    "emailAddresses,organizations",
+  )
     .filter((p) => (p.emailAddresses || []).length)
-    .map((p) => ({unidad: unidad_(p), mail: p.emailAddresses[0].value}));
+    .map((p) => ({ unidad: unidad_(p), mail: p.emailAddresses[0].value }));
 }
 
 // Contactos de la etiqueta de habitantes (CONFIG.recibosExpensas
@@ -19,11 +21,13 @@ function contactosPropietarios_() {
 // organización del contacto, su nombre y su primer mail, si tiene. Quien
 // comparte la unidad con otro habitante no tiene título y queda afuera.
 function contactosHabitantes_() {
-  return contactosDeEtiqueta_(CONFIG.recibosExpensas.grupoContactos,
-    'names,emailAddresses,organizations')
+  return contactosDeEtiqueta_(
+    CONFIG.recibosExpensas.grupoContactos,
+    "names,emailAddresses,organizations",
+  )
     .map((p) => ({
       unidad: unidad_(p),
-      nombre: ((p.names || [])[0] || {}).displayName || '',
+      nombre: ((p.names || [])[0] || {}).displayName || "",
       mail: ((p.emailAddresses || [])[0] || {}).value || null,
     }))
     .filter((c) => c.unidad);
@@ -31,7 +35,7 @@ function contactosHabitantes_() {
 
 // Número del título de la organización del contacto, o null si no tiene.
 function unidad_(persona) {
-  const titulo = ((persona.organizations || [])[0] || {}).title || '';
+  const titulo = ((persona.organizations || [])[0] || {}).title || "";
   const numero = titulo.match(/\d+/);
   return numero ? Number(numero[0]) : null;
 }
@@ -39,16 +43,16 @@ function unidad_(persona) {
 // Personas de una etiqueta de Google Contacts, con los campos de la People
 // API pedidos.
 function contactosDeEtiqueta_(nombre, campos) {
-  const grupo = (People.ContactGroups.list({pageSize: MAX_ETIQUETAS})
+  const grupo = (People.ContactGroups.list({ pageSize: MAX_ETIQUETAS })
     .contactGroups || []).find((g) => g.name === nombre);
   if (!grupo) {
-    throw new Error('No está la etiqueta ' + nombre + ' en Contactos.');
+    throw new Error("No está la etiqueta " + nombre + " en Contactos.");
   }
   const miembros = People.ContactGroups
-    .get(grupo.resourceName, {maxMembers: MAX_CONTACTOS})
+    .get(grupo.resourceName, { maxMembers: MAX_CONTACTOS })
     .memberResourceNames || [];
   if (!miembros.length) {
-    throw new Error('La etiqueta ' + nombre + ' no tiene contactos.');
+    throw new Error("La etiqueta " + nombre + " no tiene contactos.");
   }
   return People.People.getBatchGet({
     resourceNames: miembros,

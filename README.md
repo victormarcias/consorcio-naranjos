@@ -12,16 +12,16 @@ proyecto. `config/` tiene la cuenta de deploy y el cliente OAuth, y
 
 ## Estructura de `source/`
 
-- `utils/`: lo que comparten las tareas. `Tareas.gs` registra las tareas e
-  instala sus triggers con `configurar()`; `Mail.gs` manda los mails o
-  deja borradores; `Formato.gs` tiene los formatos de pesos y fechas.
+- `utils/`: lo que comparten las tareas. `Tareas.js` registra las tareas e
+  instala sus triggers con `configurar()`; `Mail.js` manda los mails o
+  deja borradores; `Formato.js` tiene los formatos de pesos y fechas.
 - `layout/`: `Layout.html` es la tarjeta de todos los mails, y
   `Logo.html` es `assets/logo.png`, el logo de la firma de los borradores.
 - `<tarea>/`: una carpeta por tarea, con su lógica en un objeto propio
   (todos los archivos comparten el scope global) y el contenido de su mail
   en `Contenido.html`.
-- `Config.gs`: datos privados de cada tarea, en el `.gitignore`, con la
-  plantilla `Config.example.gs`.
+- `Config.js`: datos privados de cada tarea, en el `.gitignore`, con la
+  plantilla `Config.example.js`.
 - `calculo-upacp/`: sueldo mensual del encargado de limpieza de los espacios
   comunes según la escala de UPACP, enviado por mail el día 1 de cada mes,
   con el aguinaldo en junio y diciembre.
@@ -61,20 +61,20 @@ en "Valores a ajustar". Un cambio se aplica con `./deploy.sh`.
 
 ## Agregar una tarea
 
-1. Crear `source/<tarea>/<Tarea>.gs` con un objeto que tenga `funcion`
+1. Crear `source/<tarea>/<Tarea>.js` con un objeto que tenga `funcion`
    (la función global que corre el trigger) y `programar(trigger)` (su
    horario), y esa función global.
-2. Sumar el objeto a `tareas_()` en `source/utils/Tareas.gs`.
-3. Si usa datos privados, agregarlos a `source/Config.gs` y
-   `source/Config.example.gs`.
+2. Sumar el objeto a `tareas_()` en `source/utils/Tareas.js`.
+3. Si usa datos privados, agregarlos a `source/Config.js` y
+   `source/Config.example.js`.
 4. Si necesita scopes nuevos, sumarlos a `source/appsscript.json` y correr
    `./login.sh --force`.
 
 ## Preparación, una vez
 
 1. Copiar `config/deploy.example.conf` a `config/deploy.conf` con la
-   cuenta de Google dueña del proyecto, y `source/Config.example.gs` a
-   `source/Config.gs`.
+   cuenta de Google dueña del proyecto, y `source/Config.example.js` a
+   `source/Config.js`.
 2. Seguir los pasos de [GOOGLE.md](docs/GOOGLE.md): Apps Script API,
    proyecto de Google Cloud, cliente OAuth en `config/credenciales.json`,
    login de clasp y asociación del script al proyecto de Cloud.

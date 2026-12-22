@@ -341,7 +341,7 @@ docker-compose.override.yml
 # 12. Project specific
 # =============================================================================
 
-Config.gs
+source/Config.js
 config/deploy.conf
 config/credenciales.json
 config/drive.conf

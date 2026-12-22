@@ -1,9 +1,16 @@
 // ================ VALORES A AJUSTAR ================
-const PESTANIA_COMPROBANTES = 'Comprobantes';
+const PESTANIA_COMPROBANTES = "Comprobantes";
 // Columnas de la pestaña, desde la A, contadas desde 0.
 const COLUMNAS_COMPROBANTES = {
-  fecha: 0, unidad: 1, tipo: 2, monto: 3, mes: 4, remitente: 5,
-  codigo: 6, mail: 7, anotado: 8,
+  fecha: 0,
+  unidad: 1,
+  tipo: 2,
+  monto: 3,
+  mes: 4,
+  remitente: 5,
+  codigo: 6,
+  mail: 7,
+  anotado: 8,
 };
 // ===================================================
 
@@ -30,28 +37,33 @@ const Registro = {
   // Filas debajo del encabezado.
   leer() {
     const valores = Sheets.Spreadsheets.Values.get(
-      CONFIG.resumenExpensas.idPlanilla, "'" + PESTANIA_COMPROBANTES + "'",
-      {valueRenderOption: 'UNFORMATTED_VALUE'}).values || [];
+      CONFIG.resumenExpensas.idPlanilla,
+      "'" + PESTANIA_COMPROBANTES + "'",
+      { valueRenderOption: "UNFORMATTED_VALUE" },
+    ).values || [];
     return valores.slice(1);
   },
 
   tieneCodigo(codigo) {
     return this.leer().some((fila) =>
-      String(fila[COLUMNAS_COMPROBANTES.codigo] ?? '') === codigo);
+      String(fila[COLUMNAS_COMPROBANTES.codigo] ?? "") === codigo);
   },
 
   // Agrega filas al final. Los datos que faltan quedan vacíos.
   agregar(filas) {
     const valores = filas.map((fila) => {
-      const celdas = Object.keys(COLUMNAS_COMPROBANTES).map(() => '');
+      const celdas = Object.keys(COLUMNAS_COMPROBANTES).map(() => "");
       Object.entries(fila).forEach(([campo, valor]) => {
-        celdas[COLUMNAS_COMPROBANTES[campo]] = valor ?? '';
+        celdas[COLUMNAS_COMPROBANTES[campo]] = valor ?? "";
       });
       return celdas;
     });
-    Sheets.Spreadsheets.Values.append({values: valores},
+    Sheets.Spreadsheets.Values.append(
+      { values: valores },
       CONFIG.resumenExpensas.idPlanilla,
-      "'" + PESTANIA_COMPROBANTES + "'", {valueInputOption: 'RAW'});
+      "'" + PESTANIA_COMPROBANTES + "'",
+      { valueInputOption: "RAW" },
+    );
   },
 
   // Suma a la pestaña del año cada fila completa sin marcar. La que falla
@@ -60,24 +72,27 @@ const Registro = {
     const anotados = [];
     this.leer().forEach((fila, i) => {
       const valor = (campo) => fila[COLUMNAS_COMPROBANTES[campo]];
-      if (valor('anotado')) return;
-      const unidad = Number(valor('unidad'));
-      const tipo = String(valor('tipo') ?? '').trim().toUpperCase();
-      const monto = valor('monto');
-      const serie = valor('mes') || valor('fecha');
-      if (!unidad || !COLUMNAS_PLANILLA[tipo] || !(monto > 0) ||
-        typeof serie !== 'number') {
+      if (valor("anotado")) return;
+      const unidad = Number(valor("unidad"));
+      const tipo = String(valor("tipo") ?? "").trim().toUpperCase();
+      const monto = valor("monto");
+      const serie = valor("mes") || valor("fecha");
+      if (!unidad || !COLUMNAS_PLANILLA[tipo] || !(monto > 0)
+        || typeof serie !== "number") {
         return;
       }
       // i + 2: el encabezado, y las filas de la planilla cuentan desde 1.
-      const marca = "'" + PESTANIA_COMPROBANTES + "'!" +
-        String.fromCharCode(65 + COLUMNAS_COMPROBANTES.anotado) + (i + 2);
+      const marca = "'" + PESTANIA_COMPROBANTES + "'!"
+        + String.fromCharCode(65 + COLUMNAS_COMPROBANTES.anotado) + (i + 2);
       try {
-        const pago = anotarPago_({unidad: unidad, tipo: tipo, monto: monto},
-          mesDeSerie_(serie), marca);
-        anotados.push({...pago, remitente: valor('remitente')});
+        const pago = anotarPago_(
+          { unidad: unidad, tipo: tipo, monto: monto },
+          mesDeSerie_(serie),
+          marca,
+        );
+        anotados.push({ ...pago, remitente: valor("remitente") });
       } catch (error) {
-        console.error(marca + ': ' + error.message);
+        console.error(marca + ": " + error.message);
       }
     });
     return anotados;

@@ -2,9 +2,9 @@
 const DIA_AVISO_SUELDO = 1;
 const HORA_AVISO_SUELDO = 9;
 const HORAS_MENSUALES = 32;
-const URL_ESCALA = 'https://upacp.org.ar/sueldos/';
-const CATEGORIA = 'Quinta categoría (tareas generales), con retiro';
-const CATEGORIA_EN_LA_ESCALA = 'QUINTA CATEGORIA';
+const URL_ESCALA = "https://upacp.org.ar/sueldos/";
+const CATEGORIA = "Quinta categoría (tareas generales), con retiro";
+const CATEGORIA_EN_LA_ESCALA = "QUINTA CATEGORIA";
 // La antigüedad no cuenta antes de esta fecha (los meses van de 0 a 11).
 const INICIO_ANTIGUEDAD = new Date(2020, 8, 1);
 const PORCENTAJE_POR_ANIO = 1;
@@ -21,7 +21,7 @@ const PORCENTAJE_SAC = 50;
 // mejor remuneración mensual del semestre, que es la del mes en curso
 // porque la escala y la antigüedad solo suben.
 // El mail va a la cuenta del consorcio, con CONFIG.admin en copia
-// oculta, y la fecha de ingreso está en CONFIG.calculoUpacp (Config.gs).
+// oculta, y la fecha de ingreso está en CONFIG.calculoUpacp (Config.js).
 
 // Punto de entrada del trigger.
 function calculoUpacp() {
@@ -34,7 +34,7 @@ function calculoUpacpTest() {
 }
 
 const CalculoUpacp = {
-  funcion: 'calculoUpacp',
+  funcion: "calculoUpacp",
   programar: (trigger) =>
     trigger.onMonthDay(DIA_AVISO_SUELDO).atHour(HORA_AVISO_SUELDO),
 
@@ -44,22 +44,24 @@ const CalculoUpacp = {
     const basico = redondear_(escala.valorHora * HORAS_MENSUALES);
     const anios = this.aniosDeAntiguedad(hoy);
     const adicional = redondear_(
-      basico * anios * PORCENTAJE_POR_ANIO / 100);
+      basico * anios * PORCENTAJE_POR_ANIO / 100,
+    );
     const sueldo = redondear_(basico + adicional);
-    const sac = MESES_CON_SAC.includes(hoy.getMonth()) ?
-      redondear_(sueldo * PORCENTAJE_SAC / 100) : 0;
+    const sac = MESES_CON_SAC.includes(hoy.getMonth())
+      ? redondear_(sueldo * PORCENTAJE_SAC / 100)
+      : 0;
     const total = formatearPesos_(redondear_(sueldo + sac));
     const datos = {
       filas: [
         {
-          concepto: 'Básico',
-          detalle: HORAS_MENSUALES + ' h × $' +
-            formatearPesos_(escala.valorHora),
+          concepto: "Básico",
+          detalle: HORAS_MENSUALES + " h × $"
+            + formatearPesos_(escala.valorHora),
           importe: formatearPesos_(basico),
         },
         {
-          concepto: 'Antigüedad',
-          detalle: anios + ' años × ' + PORCENTAJE_POR_ANIO + '%',
+          concepto: "Antigüedad",
+          detalle: anios + " años × " + PORCENTAJE_POR_ANIO + "%",
           importe: formatearPesos_(adicional),
         },
       ],
@@ -70,17 +72,17 @@ const CalculoUpacp = {
     };
     if (sac) {
       datos.filas.push({
-        concepto: 'Aguinaldo (SAC)',
-        detalle: PORCENTAJE_SAC + '% de $' + formatearPesos_(sueldo),
+        concepto: "Aguinaldo (SAC)",
+        detalle: PORCENTAJE_SAC + "% de $" + formatearPesos_(sueldo),
         importe: formatearPesos_(sac),
       });
     }
     enviarMail_({
       prueba: prueba,
-      asunto: (prueba ? 'Prueba: ' : '') + 'Sueldo de limpieza — ' +
-        etiquetaDelMes_(hoy) + ': $' + total,
-      titulo: 'Sueldo de ' + nombreDelMes_(hoy),
-      plantilla: 'calculo-upacp/Contenido',
+      asunto: (prueba ? "Prueba: " : "") + "Sueldo de limpieza — "
+        + etiquetaDelMes_(hoy) + ": $" + total,
+      titulo: "Sueldo de " + nombreDelMes_(hoy),
+      plantilla: "calculo-upacp/Contenido",
       datos: datos,
       texto: this.texto(nombreDelMes_(hoy), datos),
     });
@@ -89,16 +91,16 @@ const CalculoUpacp = {
   // Cuerpo en texto plano, para los clientes de mail sin HTML.
   texto(mes, datos) {
     return [
-      'Sueldo de ' + mes,
-      datos.categoria + '.',
-      '',
+      "Sueldo de " + mes,
+      datos.categoria + ".",
+      "",
       ...datos.filas.map((f) =>
-        f.concepto + ' (' + f.detalle + '): $' + f.importe),
-      'Total: $' + datos.total,
-      '',
-      'Vigencia de la escala: ' + datos.vigencia,
-      'Fuente: ' + datos.fuente,
-    ].join('\n');
+        f.concepto + " (" + f.detalle + "): $" + f.importe),
+      "Total: $" + datos.total,
+      "",
+      "Vigencia de la escala: " + datos.vigencia,
+      "Fuente: " + datos.fuente,
+    ].join("\n");
   },
 
   // Lee el bloque de la quinta categoría y devuelve su primer valor hora,
@@ -109,33 +111,34 @@ const CalculoUpacp = {
 
     const inicio = texto.indexOf(CATEGORIA_EN_LA_ESCALA);
     if (inicio < 0) {
-      throw new Error('No se encontró la quinta categoría en ' +
-        URL_ESCALA);
+      throw new Error("No se encontró la quinta categoría en "
+        + URL_ESCALA);
     }
     const valor = texto.slice(inicio).match(/Hora:?\s*\$\s*([\d.,]+)/i);
     if (!valor) {
-      throw new Error('No se encontró el valor hora en ' + URL_ESCALA);
+      throw new Error("No se encontró el valor hora en " + URL_ESCALA);
     }
 
     const vigencia = texto.match(/A PARTIR DEL[^\n|]*?\d{4}/i);
     return {
       valorHora: leerPesos_(valor[1]),
-      vigencia: vigencia ? vigencia[0].trim() : 'no indicada',
+      vigencia: vigencia ? vigencia[0].trim() : "no indicada",
     };
   },
 
   // Años completos entre el inicio del cómputo y la fecha dada.
   aniosDeAntiguedad(fecha) {
     const [anio, mes, dia] = CONFIG.calculoUpacp.fechaDeIngreso
-      .split('-').map(Number);
+      .split("-").map(Number);
     const ingreso = new Date(anio, mes - 1, dia);
-    const inicio = ingreso > INICIO_ANTIGUEDAD ?
-      ingreso : INICIO_ANTIGUEDAD;
+    const inicio = ingreso > INICIO_ANTIGUEDAD
+      ? ingreso
+      : INICIO_ANTIGUEDAD;
 
     let anios = fecha.getFullYear() - inicio.getFullYear();
-    const cumplioEsteAnio = fecha.getMonth() > inicio.getMonth() ||
-      (fecha.getMonth() === inicio.getMonth() &&
-        fecha.getDate() >= inicio.getDate());
+    const cumplioEsteAnio = fecha.getMonth() > inicio.getMonth()
+      || (fecha.getMonth() === inicio.getMonth()
+        && fecha.getDate() >= inicio.getDate());
     if (!cumplioEsteAnio) anios -= 1;
     return Math.max(anios, 0);
   },

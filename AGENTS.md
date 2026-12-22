@@ -8,7 +8,7 @@ incluidos los nombres en el código, los mensajes y los commits.
 - `source/`: un solo proyecto de Google Apps Script con todas las tareas,
   una carpeta por tarea y el código compartido en `source/utils/` y
   `source/layout/`.
-  `.clasp.json` y `Config.gs` están en el `.gitignore`, con sus plantillas
+  `.clasp.json` y `Config.js` están en el `.gitignore`, con sus plantillas
   al lado.
 - `deploy.sh`, `login.sh`, `test.sh` y `preview.sh` están en la raíz:
   deploya el proyecto y la web, loguea a `clasp`, prueba el proyecto y sirve

@@ -1,6 +1,6 @@
 // ================ VALORES A AJUSTAR ================
 // Cierre del asunto de los avisos a vecinos.
-const FIRMA_ASUNTO = ' - Consorcio Los Naranjos';
+const FIRMA_ASUNTO = " - Consorcio Los Naranjos";
 // ===================================================
 
 // Mails de las tareas, con la versión HTML armada sobre layout/Layout.html y
@@ -16,18 +16,27 @@ const FIRMA_ASUNTO = ' - Consorcio Los Naranjos';
 // - prueba: va solo a CONFIG.testEmail, sin copia.
 // - dePropietarios: firma con el logo de propietarios.
 // CONFIG.admin va en copia oculta en todos los mails, para ver que salieron.
-function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
-  adjuntos, prueba, dePropietarios}) {
+function enviarMail_({
+  para,
+  asunto,
+  titulo,
+  plantilla,
+  datos,
+  texto,
+  adjuntos,
+  prueba,
+  dePropietarios,
+}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
   const destino = prueba ? CONFIG.testEmail : para || cuentaPropia_();
-  const copia = prueba || destino === CONFIG.admin ? '' : CONFIG.admin;
-  MailApp.sendEmail(destino, asunto,
-    texto || titulo + '\n\n' + textoPlano_(contenido), {
-      htmlBody: armarHtml_(titulo, contenido),
-      inlineImages: {logo: logo_(dePropietarios)},
-      attachments: adjuntos,
-      bcc: copia,
-    });
+  const copia = prueba || destino === CONFIG.admin ? "" : CONFIG.admin;
+  const cuerpo = texto || titulo + "\n\n" + textoPlano_(contenido);
+  MailApp.sendEmail(destino, asunto, cuerpo, {
+    htmlBody: armarHtml_(titulo, contenido),
+    inlineImages: { logo: logo_(dePropietarios) },
+    attachments: adjuntos,
+    bcc: copia,
+  });
 }
 
 // Deja el mail en los borradores de la cuenta que corre el script, dirigido
@@ -36,14 +45,22 @@ function enviarMail_({para, asunto, titulo, plantilla, datos, texto,
 // - cco: mails que van en copia oculta.
 // - adjuntos: blobs adjuntos.
 // - dePropietarios: firma con el logo de propietarios.
-function crearBorrador_({para, asunto, titulo, plantilla, datos, cco = [],
-  adjuntos, dePropietarios}) {
+function crearBorrador_({
+  para,
+  asunto,
+  titulo,
+  plantilla,
+  datos,
+  cco = [],
+  adjuntos,
+  dePropietarios,
+}) {
   const contenido = evaluarPlantilla_(plantilla, datos);
-  const texto = titulo + '\n\n' + textoPlano_(contenido);
+  const texto = titulo + "\n\n" + textoPlano_(contenido);
   GmailApp.createDraft(para || cuentaPropia_(), asunto, texto, {
     htmlBody: armarHtml_(titulo, contenido),
-    inlineImages: {logo: logo_(dePropietarios)},
-    bcc: cco.join(','),
+    inlineImages: { logo: logo_(dePropietarios) },
+    bcc: cco.join(","),
     attachments: adjuntos,
   });
 }
@@ -55,7 +72,7 @@ function evaluarPlantilla_(plantilla, datos) {
 }
 
 function armarHtml_(titulo, contenido) {
-  const layout = HtmlService.createTemplateFromFile('layout/Layout');
+  const layout = HtmlService.createTemplateFromFile("layout/Layout");
   layout.titulo = titulo;
   layout.contenido = contenido;
   return layout.evaluate().getContent();
@@ -65,35 +82,36 @@ function armarHtml_(titulo, contenido) {
 // separadas por un espacio.
 function textoPlano_(html) {
   return html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/<\/?(br|tr|div)\b[^>]*>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/<\/?(br|tr|div)\b[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
     .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
-    .split('\n')
-    .map((linea) => linea.replace(/\s+/g, ' ').trim())
-    .join('\n')
-    .replace(/\n{2,}/g, '\n')
+    .replace(/&quot;/g, "\"")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .split("\n")
+    .map((linea) => linea.replace(/\s+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{2,}/g, "\n")
     .trim();
 }
 
 // Logo de la firma de los mails.
 function logo_(dePropietarios) {
   return imagen_(
-    dePropietarios ? 'layout/LogoPropietarios' : 'layout/Logo', 'logo.png');
+    dePropietarios ? "layout/LogoPropietarios" : "layout/Logo",
+    "logo.png",
+  );
 }
 
-// PNG subido como .html en base64: clasp solo sube archivos .gs y .html, y
+// PNG subido como .html en base64: clasp solo sube scripts y .html, y
 // deploy.sh convierte cada imagen.
 function imagen_(archivo, nombre) {
   const base64 = HtmlService.createHtmlOutputFromFile(archivo)
     .getContent().trim();
-  return Utilities.newBlob(Utilities.base64Decode(base64), 'image/png',
-    nombre);
+  return Utilities.newBlob(Utilities.base64Decode(base64), "image/png", nombre);
 }
 
 function cuentaPropia_() {

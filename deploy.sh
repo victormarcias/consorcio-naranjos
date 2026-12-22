@@ -41,14 +41,14 @@ asegurar_implementacion() {
 
 deploy_script() {
   cd "$PROYECTO"
-  [[ -f Config.gs ]] ||
-    fallar "Falta source/Config.gs: copiá source/Config.example.gs."
+  [[ -f Config.js ]] ||
+    fallar "Falta source/Config.js: copiá source/Config.example.js."
 
   "$RAIZ/login.sh"
   [[ -f .clasp.json ]] || crear_proyecto
 
-  # clasp solo sube .gs y .html: las imágenes van en base64, ver imagen_()
-  # en utils/Mail.gs.
+  # clasp solo sube scripts y .html: las imágenes van en base64, ver imagen_()
+  # en utils/Mail.js.
   base64 -i "$RAIZ/assets/logo.png" >layout/Logo.html
   base64 -i "$RAIZ/web/propietarios/logo.png" \
     >layout/LogoPropietarios.html
