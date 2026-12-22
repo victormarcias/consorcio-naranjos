@@ -1,0 +1,19 @@
+{
+  "name": "consorcio-naranjos",
+  "private": true,
+  "scripts": {
+    "prepare": "git config core.hooksPath tests/hooks || true",
+    "lint:tests": "eslint -c tests/eslint.config.mjs --max-warnings=0 tests",
+    "test": "vitest run --config tests/vitest.config.mjs",
+    "test:cov": "npm test -- --coverage",
+    "test:mutation": "stryker run tests/stryker.config.json"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/eslint-plugin": "1.6.28",
+    "eslint": "10.17.0",
+    "vitest": "5.1.2"
+  }
+}

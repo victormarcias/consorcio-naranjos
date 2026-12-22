@@ -135,3 +135,20 @@ Las funciones que terminan en `Test` mandan los mails solo a
 ./test.sh recordatorioExpensasBTest
 ./test.sh comprobantesTest   # qué anotaría y qué mails saldrían
 ```
+
+## Tests
+
+`tests/` prueba en local, sin llamar a Google, la lectura de comprobantes,
+los formatos, el registro de pagos, el sueldo y los recargos de las expensas
+A. `tests/apoyo/` carga los archivos de `source/` y simula los servicios de
+Google.
+
+```sh
+npm install             # una vez: herramientas y hook de pre-commit
+npm test
+npm run test:cov        # con cobertura
+npm run test:mutation   # cambia el código y mide si los tests lo notan
+```
+
+El hook corre el linter y los tests en cada commit. La mutación corre también
+en GitHub, en cada push a `main` y en cada pull request.
