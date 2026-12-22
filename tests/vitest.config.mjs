@@ -16,6 +16,7 @@ export default defineConfig({
       reportsDirectory: "coverage",
       include: [
         "source/calculo-upacp/CalculoUpacp.js",
+        "source/comprobantes/AnotarPago.js",
         "source/comprobantes/Lectura.js",
         "source/comprobantes/Registro.js",
         "source/recordatorio-expensas-a/RecordatorioExpensasA.js",
