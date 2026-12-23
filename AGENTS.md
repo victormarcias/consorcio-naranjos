@@ -52,8 +52,8 @@ incluidos los nombres en el código, los mensajes y los commits.
   transferencia que llegan por mail a la cuenta del consorcio, y avisa de
   los que no cierran.
 
-- `tests/`: los tests, sus dobles de Google en `tests/apoyo/`, el hook de
-  pre-commit en `tests/hooks/` y la configuración de sus herramientas.
+- `tests/`: los tests, sus dobles de Google en `tests/apoyo/`, los hooks
+  de commit y de push en `tests/hooks/` y la configuración de sus herramientas.
 
 Los valores que se ajustan (días, horas, montos, porcentajes, columnas de la
 planilla) van al principio de cada script, en "Valores a ajustar".

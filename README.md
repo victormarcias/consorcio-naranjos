@@ -73,11 +73,12 @@ A. `tests/apoyo/` carga los archivos de `source/` y simula los servicios de
 Google.
 
 ```sh
-npm install             # una vez: herramientas y hook de pre-commit
+npm install             # una vez: herramientas y hooks de Git
 npm test
 npm run test:cov        # con cobertura
 npm run test:mutation   # cambia el código y mide si los tests lo notan
 ```
 
-El hook corre el linter y los tests en cada commit. La mutación corre también
-en GitHub, en cada push a `main` y en cada pull request.
+Los hooks corren el linter y los tests en cada commit, y la mutación en cada
+push que cambia código o tests. La mutación corre también en GitHub, en cada
+push a `main` y en cada pull request.
