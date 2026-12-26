@@ -23,6 +23,7 @@
     ".netlify"
   ],
   "thresholds": { "high": 98, "low": 95, "break": 95 },
-  "reporters": ["clear-text", "progress"],
+  "appendPlugins": ["./tests/apoyo/progreso-mutacion.mjs"],
+  "reporters": ["clear-text", "progress", "avance"],
   "clearTextReporter": { "allowColor": false, "logTests": false }
 }
