@@ -3,8 +3,7 @@
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # La usan los scripts que cargan este archivo.
-# shellcheck disable=SC2034
-PROYECTO="$RAIZ/source"
+export PROYECTO="$RAIZ/source"
 # Usuario con nombre propio de clasp: la sesión no se pisa con la de otras
 # cuentas logueadas en la misma máquina.
 CLASP_USUARIO=consorcio-naranjos
