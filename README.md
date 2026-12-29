@@ -79,6 +79,6 @@ npm run test:cov        # con cobertura
 npm run test:mutation   # cambia el código y mide si los tests lo notan
 ```
 
-Los hooks corren el linter y los tests en cada commit, y la mutación en cada
-push que cambia código o tests. La mutación corre también en GitHub, en cada
-push a `main` y en cada pull request.
+El hook de pre-commit corre el linter y el linter de tests. Los tests corren en
+GitHub, en cada push a `main` y en cada pull request. La mutación se corre a
+mano.

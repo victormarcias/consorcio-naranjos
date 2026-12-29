@@ -1,6 +1,6 @@
 #!/bin/sh
-# Frena el commit si el linter, el linter de tests o los tests fallan sobre
-# lo que está en stage.
+# Frena el commit si el linter o el linter de tests fallan sobre lo que está
+# en stage.
 
 # Los clientes gráficos de Git arrancan con un PATH corto
 PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
@@ -20,10 +20,6 @@ git checkout-index -a --prefix="$staged/" || exit 1
 for deps in node_modules .venv; do
   [ -d "$root/$deps" ] && ln -s "$root/$deps" "$staged/$deps"
 done
-# Los comandos de Git que corran los tests no tienen que llegar a este repo
-for var in $(git rev-parse --local-env-vars); do
-  unset "$var"
-done
 cd "$staged" || exit 1
 
-npm run lint:tests && npm test
+npm run lint:tests
