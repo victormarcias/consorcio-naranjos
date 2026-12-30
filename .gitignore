@@ -346,7 +346,8 @@ config/deploy.conf
 config/credenciales.json
 config/drive.conf
 config/drive-tokens.json
-/.claude
+/.claude/*
+!/.claude/skills/
 source/layout/Logo.html
 source/layout/LogoPropietarios.html
 jsconfig.json

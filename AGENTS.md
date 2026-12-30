@@ -21,6 +21,9 @@ incluidos los nombres en el código, los mensajes y los commits.
   ni archivos, ni carpetas, ni contenido, ni permisos. Trabaja solo dentro
   de la carpeta `DRIVE_CARPETA_ID` de `config/drive.conf`, y nunca con otro
   conector de Google Drive.
+- `.claude/skills/invoice/`: skill que guarda el comprobante de un gasto en el
+  Drive y lo suma en la planilla de expensas. Reduce la foto con
+  `scripts/foto-resize.sh`.
 - `assets/`: las imágenes de los mails y los recibos.
 - `web/`: la web del consorcio. La home es para todos, con las
   expensas, los contactos útiles y el reglamento, que están en

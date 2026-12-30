@@ -7,6 +7,10 @@ Las versiones siguen
 
 ## [Unreleased]
 
+### Agregado
+
+- Skill `invoice`, que carga un gasto desde la foto de su comprobante.
+
 ### Cambiado
 
 - El recibo de expensas A va solo con el saldo en cero. Si falta pagar algo,
