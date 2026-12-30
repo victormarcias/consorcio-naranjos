@@ -53,6 +53,7 @@ describe("anotarPago_", () => {
       celda: "'2026'!E5",
       previo: 50,
       recargos: 20,
+      saldo: 370,
       nombre: "Ana Perez",
     });
     expect(batchUpdate).toHaveBeenCalledExactlyOnceWith(

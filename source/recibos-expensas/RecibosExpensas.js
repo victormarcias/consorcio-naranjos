@@ -17,17 +17,20 @@ const LETRA = 44;
 // ===================================================
 
 // Confirmaciones de pago. Cada pago que se anota desde la pestaña
-// Comprobantes tiene la suya: el de expensas A, para quien habita la unidad y
-// con el recibo en PDF; el de expensas B, para su propietario, sin recibo y
-// con el logo de propietarios. Se manda sola si el pago llegó por mail de
-// alguien de la unidad; si no, queda en los borradores de Gmail.
-// Sin mail del contacto, el borrador queda dirigido a la cuenta del
-// consorcio.
+// Comprobantes tiene la suya: el de expensas A, para quien habita la unidad;
+// el de expensas B, para su propietario, sin recibo y con el logo de
+// propietarios. Se manda sola si el pago llegó por mail de alguien de la
+// unidad; si no, queda en los borradores de Gmail. Sin mail del contacto, el
+// borrador queda dirigido a la cuenta del consorcio.
+//
+// En expensas A, el recibo en PDF va solo si el pago deja el saldo en cero o
+// a favor. Si falta pagar algo, la confirmación dice cuánto.
 //
 // El nombre es el del habitante de la unidad (ver contactosHabitantes_ en
 // utils/Contactos.js), o el de su fila si no hay contacto con nombre. El
-// recibo lleva además el importe del pago, separado en la parte que cubre la
-// columna Recargos y el resto; el mes, y la fecha del día.
+// recibo lleva además el importe, separado en la parte que cubre la columna
+// Recargos y el resto; el mes, y la fecha del día. El importe suma los pagos
+// del mes que todavía no tenían recibo.
 //
 // El fondo es assets/plantilla.png, el recibo en blanco, que deploy.sh
 // sube en base64 como Plantilla.html. Los datos se escriben encima, en las
@@ -75,7 +78,8 @@ const RecibosExpensas = {
   async entregarUno(pago, contacto, prueba) {
     const nombre = contacto.nombre || pago.nombre;
     const mes = nombreDelMes_(pago.mes);
-    const conRecibo = pago.tipo === "A";
+    const ordinaria = pago.tipo === "A";
+    const conRecibo = ordinaria && pago.saldo <= 0;
     const adjuntos = [];
     if (conRecibo) {
       const pdf = await this.armarPdf(this.datos(pago, nombre));
@@ -98,11 +102,12 @@ const RecibosExpensas = {
         nombre: nombre,
         mes: mes,
         importe: this.pesos(pago.monto),
-        expensas: conRecibo ? "ordinarias" : "extraordinarias",
+        expensas: ordinaria ? "ordinarias" : "extraordinarias",
         conRecibo: conRecibo,
+        pendiente: ordinaria && !conRecibo ? this.pesos(pago.saldo) : "",
       },
       adjuntos: adjuntos,
-      dePropietarios: !conRecibo,
+      dePropietarios: !ordinaria,
     };
     if (prueba) return enviarMail_({ ...mail, prueba: true });
     if (pago.enviar && contacto.mail) return enviarMail_(mail);
@@ -114,12 +119,15 @@ const RecibosExpensas = {
     return formatearPesos_(valor).replace(/,00$/, "");
   },
 
-  // Textos del recibo. Sin recargo, su línea queda en blanco. El recargo del
-  // pago es lo que este cubre de la columna Recargos, contando lo ya pagado en
-  // el mes.
-  datos({ unidad, monto, previo, recargos, mes }, nombre) {
-    const recargo = redondear_(Math.min(recargos, previo + monto)
-      - Math.min(recargos, previo));
+  // Textos del recibo. Si antes del pago había saldo, el recibo incluye lo ya
+  // pagado en el mes, que no tenía recibo. Sin recargo, su línea queda en
+  // blanco. El recargo es lo que el importe cubre de la columna Recargos.
+  datos({ unidad, monto, previo, recargos, saldo, mes }, nombre) {
+    const conRecibo = redondear_(saldo + monto) > 0 ? 0 : previo;
+    const pagado = previo + monto;
+    const suma = redondear_(pagado - conRecibo);
+    const recargo = redondear_(Math.min(recargos, pagado)
+      - Math.min(recargos, conRecibo));
     return {
       fecha: Utilities.formatDate(
         new Date(),
@@ -128,8 +136,8 @@ const RecibosExpensas = {
       ),
       nombre: nombre,
       unidad: String(unidad),
-      suma: this.pesos(monto),
-      expensas: this.pesos(monto - recargo),
+      suma: this.pesos(suma),
+      expensas: this.pesos(suma - recargo),
       recargo: recargo > 0 ? this.pesos(recargo) : "",
       mes: capitalizar_(MESES_[mes.getMonth()]),
     };

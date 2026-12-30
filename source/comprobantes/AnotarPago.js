@@ -1,7 +1,8 @@
 // Suma el pago a la celda de la unidad en el bloque del mes de la fecha y
 // devuelve el pago con la celda, lo que ya tenía (previo), los recargos y el
-// nombre de la fila, y el mes. Con marca, escribe además la celda en la
-// marca, en la misma llamada; sin marca, no escribe nada.
+// nombre de la fila, lo que falta pagar después del pago (saldo) y el mes.
+// Con marca, escribe además la celda en la marca, en la misma llamada; sin
+// marca, no escribe nada.
 function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
   const id = CONFIG.resumenMensual.idPlanilla;
   const anio = String(fecha.getFullYear());
@@ -29,7 +30,7 @@ function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
       ],
     }, id);
   }
-  const { recargos, nombre }
+  const { recargos, saldo, nombre }
     = ResumenMensual.unidades(bloque)[unidad - 1][tipo];
   return {
     unidad: unidad,
@@ -39,6 +40,7 @@ function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
     celda: celda,
     previo: actual,
     recargos: recargos,
+    saldo: redondear_(saldo - monto),
     nombre: nombre,
   };
 }

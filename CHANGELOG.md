@@ -7,6 +7,11 @@ Las versiones siguen
 
 ## [Unreleased]
 
+### Cambiado
+
+- El recibo de expensas A va solo con el saldo en cero. Si falta pagar algo,
+  la confirmación dice cuánto.
+
 ## [1.0.0] - 2026-12-22
 
 ### Agregado

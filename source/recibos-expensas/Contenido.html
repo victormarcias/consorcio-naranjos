@@ -1,32 +1,55 @@
 <!-- Filas de la tarjeta de layout/Layout.html para la confirmación de un
      pago de expensas. -->
 <tr>
-  <td style="padding:24px 20px 8px;font-size:15px;line-height:1.5;">
+  <td style="padding: 24px 20px 8px; font-size: 15px; line-height: 1.5">
     Estimado/a
     <?= datos.nombre ?>,
-    <div style="margin-top:12px;">
-      Registramos su pago de expensas <?= datos.expensas ?>.
-      Muchas gracias.
+    <div style="margin-top: 12px">
+      Registramos su pago de expensas
+      <?= datos.expensas ?>. Muchas gracias.
     </div>
   </td>
 </tr>
 <tr>
-  <td style="padding:16px 20px 24px;text-align:center;">
-    <div style="font-size:13px;color:#9a7b62;">Total recibido</div>
-    <div style="font-size:36px;font-weight:800;color:#d9701a;
-      margin-top:4px;">
+  <td style="padding: 16px 20px 24px; text-align: center">
+    <div style="font-size: 13px; color: #9a7b62">Total recibido</div>
+    <div
+      style="font-size: 36px; font-weight: 800; color: #d9701a; margin-top: 4px"
+    >
       $<?= datos.importe ?>
     </div>
-    <div style="font-size:13px;color:#9a7b62;margin-top:6px;">
+    <div style="font-size: 13px; color: #9a7b62; margin-top: 6px">
       <?= datos.mes ?>
     </div>
+    <? if (datos.pendiente) { ?>
+    <div
+      style="
+        font-size: 15px;
+        font-weight: 800;
+        color: #b3261e;
+        margin-top: 12px;
+      "
+    >
+      Saldo pendiente: $<?= datos.pendiente ?>
+    </div>
+    <? } ?>
   </td>
 </tr>
 <tr>
-  <td style="padding:16px 20px 24px;background:#fbf3ea;font-size:13px;
-    color:#9a7b62;line-height:1.5;">
+  <td
+    style="
+      padding: 16px 20px 24px;
+      background: #fbf3ea;
+      font-size: 13px;
+      color: #9a7b62;
+      line-height: 1.5;
+    "
+  >
     <? if (datos.conRecibo) { ?>
     Va adjunto el recibo en PDF.
+    <? } ?>
+    <? if (datos.pendiente) { ?>
+    El recibo se envía cuando el saldo queda en cero.
     <? } ?>
     Ante cualquier duda, puede responder este mail.
   </td>

@@ -19,6 +19,7 @@ export default defineConfig({
         "source/comprobantes/AnotarPago.js",
         "source/comprobantes/Lectura.js",
         "source/comprobantes/Registro.js",
+        "source/recibos-expensas/RecibosExpensas.js",
         "source/recordatorio-expensas-a/RecordatorioExpensasA.js",
         "source/utils/Formato.js",
       ],
