@@ -17,7 +17,8 @@ const COLUMNAS_COMPROBANTES = {
 // Registro de comprobantes: una fila por pago en la pestaña Comprobantes de
 // la planilla de expensas. Una fila con unidad, tipo, monto y fecha o mes,
 // cargada por el script o a mano, se suma a la pestaña del año y queda con
-// la celda en "Anotado". Una fila marcada no se vuelve a sumar.
+// la celda en "Anotado". Una fila marcada no se vuelve a sumar. Sin mes, el
+// pago va al primero con saldo desde el de la fecha, que queda en "Mes".
 
 // Las fechas van a la planilla como número de serie.
 const DIA_CERO_PLANILLA_ = Date.UTC(1899, 11, 30);
@@ -76,23 +77,26 @@ const Registro = {
       const unidad = Number(valor("unidad"));
       const tipo = String(valor("tipo") ?? "").trim().toUpperCase();
       const monto = valor("monto");
-      const serie = valor("mes") || valor("fecha");
+      const mes = valor("mes");
+      const serie = mes || valor("fecha");
       if (!unidad || !COLUMNAS_PLANILLA[tipo] || !(monto > 0)
         || typeof serie !== "number") {
         return;
       }
       // i + 2: el encabezado, y las filas de la planilla cuentan desde 1.
-      const marca = "'" + PESTANIA_COMPROBANTES + "'!"
-        + String.fromCharCode(65 + COLUMNAS_COMPROBANTES.anotado) + (i + 2);
+      const rango = (campo) => "'" + PESTANIA_COMPROBANTES + "'!"
+        + String.fromCharCode(65 + COLUMNAS_COMPROBANTES[campo]) + (i + 2);
       try {
+        const datos = { unidad: unidad, tipo: tipo, monto: monto };
+        const fecha = mesDeSerie_(serie);
         const pago = anotarPago_(
-          { unidad: unidad, tipo: tipo, monto: monto },
-          mesDeSerie_(serie),
-          marca,
+          datos,
+          mes ? fecha : mesAPagar_(datos, fecha),
+          { anotado: rango("anotado"), mes: rango("mes") },
         );
         anotados.push({ ...pago, remitente: valor("remitente") });
       } catch (error) {
-        console.error(marca + ": " + error.message);
+        console.error(rango("anotado") + ": " + error.message);
       }
     });
     return anotados;

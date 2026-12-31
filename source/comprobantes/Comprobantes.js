@@ -20,10 +20,12 @@ const ETIQUETAS_COMPROBANTES = {
 //
 // Un pago se anota solo si todo cierra: se conoce la unidad, la cuenta
 // destino es del consorcio, hay un único importe y el comprobante no se cargó
-// antes. Si algo no cierra, la fila queda sin unidad, para completar a mano, y
-// llega un aviso a la cuenta del consorcio con el link al mail. La
-// confirmación de un pago se manda sola si el remitente es de esa unidad; si
-// no, queda en borradores (RecibosExpensas.js). Los adjuntos no se copian.
+// antes. Va al mes de la fecha o, si ya está pago, al primero con saldo
+// (mesAPagar_ en AnotarPago.js). Si algo no cierra, la fila queda sin unidad,
+// para completar a mano, y llega un aviso a la cuenta del consorcio con el
+// link al mail. La confirmación de un pago se manda sola si el remitente es de
+// esa unidad; si no, queda en borradores (RecibosExpensas.js). Los adjuntos no
+// se copian.
 //
 // CONFIG.comprobantes tiene las cuentas de destino, la fecha desde la que se
 // leen los mails y "activo": en false, el trigger no hace nada y solo corre
@@ -190,7 +192,10 @@ const Comprobantes = {
       ));
       if (pagos && prueba) {
         const nuevos = pagos.map((p) =>
-          ({ ...anotarPago_(p, datos.fecha), remitente }));
+          ({
+            ...anotarPago_(p, mesAPagar_(p, datos.fecha)),
+            remitente,
+          }));
         simulados.push(...nuevos);
         motivo = "Se anotaría en "
           + nuevos.map((p) => p.celda).join(", ") + ".";
@@ -223,7 +228,6 @@ const Comprobantes = {
         fecha.getMonth(),
         fecha.getDate(),
       ),
-      mes: fechaASerie_(fecha.getFullYear(), fecha.getMonth(), 1),
       remitente: remitente,
       codigo: operacion,
       mail: link,

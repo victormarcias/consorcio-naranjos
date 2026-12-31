@@ -1,9 +1,10 @@
 // Suma el pago a la celda de la unidad en el bloque del mes de la fecha y
 // devuelve el pago con la celda, lo que ya tenía (previo), los recargos y el
 // nombre de la fila, lo que falta pagar después del pago (saldo) y el mes.
-// Con marca, escribe además la celda en la marca, en la misma llamada; sin
-// marca, no escribe nada.
-function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
+// Con marcas, los rangos de "Anotado" y "Mes" de la fila del pago, escribe
+// además la celda y el mes en ellos, en la misma llamada; sin marcas, no
+// escribe nada.
+function anotarPago_({ unidad, tipo, monto }, fecha, marcas) {
   const id = CONFIG.resumenMensual.idPlanilla;
   const anio = String(fecha.getFullYear());
   const bloque = bloqueDelMes_(fecha);
@@ -21,12 +22,16 @@ function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
   }
   const celda = "'" + anio + "'!" + String.fromCharCode(65 + columna)
     + (fila + 1);
-  if (marca) {
+  if (marcas) {
     Sheets.Spreadsheets.Values.batchUpdate({
       valueInputOption: "RAW",
       data: [
         { range: celda, values: [[actual + monto]] },
-        { range: marca, values: [[celda]] },
+        { range: marcas.anotado, values: [[celda]] },
+        {
+          range: marcas.mes,
+          values: [[fechaASerie_(fecha.getFullYear(), fecha.getMonth(), 1)]],
+        },
       ],
     }, id);
   }
@@ -43,6 +48,23 @@ function anotarPago_({ unidad, tipo, monto }, fecha, marca) {
     saldo: redondear_(saldo - monto),
     nombre: nombre,
   };
+}
+
+// Primer mes, desde el de la fecha, en el que la unidad tiene saldo a pagar.
+// Si están todos pagos hasta el último de la planilla, es el de la fecha.
+function mesAPagar_({ unidad, tipo }, fecha) {
+  const inicial = new Date(fecha.getFullYear(), fecha.getMonth(), 1);
+  const mes = new Date(inicial);
+  try {
+    while (ResumenMensual.unidades(bloqueDelMes_(mes))[unidad - 1]
+      ?.[tipo].saldo <= 0) {
+      mes.setMonth(mes.getMonth() + 1);
+    }
+    return mes;
+  } catch (error) {
+    if (!error.faltanDatos) throw error;
+    return inicial;
+  }
 }
 
 function bloqueDelMes_(fecha) {

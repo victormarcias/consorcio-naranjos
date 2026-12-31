@@ -7,6 +7,7 @@ import {
 
 const ENCABEZADO = ["Fecha"];
 const SERIE = 46372; // 16/12/2026
+const ENERO = new Date(2027, 0, 1);
 let valores;
 let append;
 let get;
@@ -16,8 +17,9 @@ beforeEach(() => {
   get = vi.fn(() => ({ values: valores }));
   append = vi.fn();
   vi.stubGlobal("Sheets", { Spreadsheets: { Values: { get, append } } });
-  vi.stubGlobal("anotarPago_", vi.fn((pago, mes, marca) =>
-    ({ ...pago, mes, marca })));
+  vi.stubGlobal("anotarPago_", vi.fn((pago, mes, marcas) =>
+    ({ ...pago, mes, marcas })));
+  vi.stubGlobal("mesAPagar_", vi.fn(() => ENERO));
 });
 
 describe("fechas de la planilla", () => {
@@ -92,19 +94,35 @@ describe("Registro.anotarPendientes", () => {
     valores.push(fila(), fila({ unidad: "4", tipo: " b " }));
     expect(Registro.anotarPendientes()).toEqual([
       {
-        unidad: 3, tipo: "A", monto: 100, mes: new Date(2026, 11, 1),
-        marca: "'Comprobantes'!I2", remitente: "vecino",
+        unidad: 3, tipo: "A", monto: 100, mes: ENERO,
+        marcas: {
+          anotado: "'Comprobantes'!I2", mes: "'Comprobantes'!E2",
+        },
+        remitente: "vecino",
       },
       {
-        unidad: 4, tipo: "B", monto: 100, mes: new Date(2026, 11, 1),
-        marca: "'Comprobantes'!I3", remitente: "vecino",
+        unidad: 4, tipo: "B", monto: 100, mes: ENERO,
+        marcas: {
+          anotado: "'Comprobantes'!I3", mes: "'Comprobantes'!E3",
+        },
+        remitente: "vecino",
       },
     ]);
   });
 
-  it("prefiere el mes de la fila al de la fecha", () => {
+  it("sin mes, lo busca desde el de la fecha", () => {
+    valores.push(fila());
+    Registro.anotarPendientes();
+    expect(globalThis.mesAPagar_).toHaveBeenCalledExactlyOnceWith(
+      { unidad: 3, tipo: "A", monto: 100 },
+      new Date(2026, 11, 1),
+    );
+  });
+
+  it("respeta el mes de la fila", () => {
     valores.push(fila({ mes: fechaASerie_(2026, 9, 1) }));
     expect(Registro.anotarPendientes()[0].mes).toEqual(new Date(2026, 9, 1));
+    expect(globalThis.mesAPagar_).toHaveBeenCalledTimes(0);
   });
 
   it.each([

@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   anotarPago_,
   bloqueDelMes_,
+  mesAPagar_,
 } from "../source/comprobantes/AnotarPago.js";
+import "../source/comprobantes/Registro.js";
 
 const FECHA = new Date(2026, 11, 16);
-const MARCA = "'Comprobantes'!I2";
+const MARCAS = { anotado: "'Comprobantes'!I2", mes: "'Comprobantes'!E2" };
 let filas;
 let get;
 let batchUpdate;
@@ -39,11 +41,11 @@ beforeEach(() => {
   });
 });
 
-const anotar = (cambios = {}, marca = MARCA) =>
-  anotarPago_({ unidad: 3, tipo: "A", monto: 100, ...cambios }, FECHA, marca);
+const anotar = (cambios = {}, marcas = MARCAS) =>
+  anotarPago_({ unidad: 3, tipo: "A", monto: 100, ...cambios }, FECHA, marcas);
 
 describe("anotarPago_", () => {
-  it("suma el monto y escribe la marca en la misma llamada", () => {
+  it("suma el monto y escribe las marcas en la misma llamada", () => {
     filas[4] = fila("Perez, Ana", [500, 20, 50, 470]);
     expect(anotar()).toEqual({
       unidad: 3,
@@ -61,7 +63,8 @@ describe("anotarPago_", () => {
         valueInputOption: "RAW",
         data: [
           { range: "'2026'!E5", values: [[150]] },
-          { range: MARCA, values: [["'2026'!E5"]] },
+          { range: "'Comprobantes'!I2", values: [["'2026'!E5"]] },
+          { range: "'Comprobantes'!E2", values: [[46357]] },
         ],
       },
       "planilla",
@@ -81,7 +84,7 @@ describe("anotarPago_", () => {
     expect(batchUpdate.mock.calls[0][0].data[0].values).toEqual([[100]]);
   });
 
-  it("sin marca no escribe nada", () => {
+  it("sin marcas no escribe nada", () => {
     expect(anotar({}, null).celda).toBe("'2026'!E5");
     expect(batchUpdate).toHaveBeenCalledTimes(0);
   });
@@ -111,6 +114,69 @@ describe("anotarPago_", () => {
     });
     expect(() => anotar()).toThrow("sin conexión");
     expect(batchUpdate).toHaveBeenCalledTimes(0);
+  });
+});
+
+describe("mesAPagar_", () => {
+  const PAGO = { unidad: 3, tipo: "A" };
+  const DICIEMBRE = new Date(2026, 11, 1);
+  let saldos;
+
+  // Pestañas de 2026 y 2027, con el saldo A de la unidad 3 en cada mes. El
+  // saldo B es siempre 50.
+  beforeEach(() => {
+    saldos = { diciembre: 0, enero: 0, febrero: 100 };
+    const bloque = (mes) => {
+      const filasDelMes = planilla().slice(1);
+      filasDelMes[0] = fila(mes);
+      filasDelMes[3] = fila(
+        "Perez, Ana",
+        [0, 0, 0, saldos[mes]],
+        ["Gil, Luis", 0, 0, 0, 50],
+      );
+      return filasDelMes;
+    };
+    Sheets.Spreadsheets.get = () => ({
+      sheets: ["2026", "2027"].map((title) => ({ properties: { title } })),
+    });
+    get.mockImplementation((_, pestania) => ({
+      values: pestania === "'2026'"
+        ? bloque("diciembre")
+        : [...bloque("enero"), ...bloque("febrero")],
+    }));
+  });
+
+  it.each([
+    ["el de la fecha si debe algo", { diciembre: 1 }, DICIEMBRE],
+    ["el siguiente si está pago", { enero: 100 }, new Date(2027, 0, 1)],
+    ["el siguiente si tiene saldo a favor",
+      { diciembre: -5, enero: 100 }, new Date(2027, 0, 1)],
+    ["el primero con saldo", {}, new Date(2027, 1, 1)],
+    ["el de la fecha si no hay más meses", { febrero: 0 }, DICIEMBRE],
+  ])("es %s", (_, cambios, mes) => {
+    Object.assign(saldos, cambios);
+    expect(mesAPagar_(PAGO, FECHA)).toEqual(mes);
+  });
+
+  it("avanza bien desde el último día de un mes", () => {
+    saldos.enero = 100;
+    expect(mesAPagar_(PAGO, new Date(2026, 11, 31)))
+      .toEqual(new Date(2027, 0, 1));
+  });
+
+  it("mira el saldo de la expensa del pago", () => {
+    expect(mesAPagar_({ ...PAGO, tipo: "B" }, FECHA)).toEqual(DICIEMBRE);
+  });
+
+  it("es el de la fecha si no existe la unidad", () => {
+    expect(mesAPagar_({ ...PAGO, unidad: 99 }, FECHA)).toEqual(DICIEMBRE);
+  });
+
+  it("falla si la planilla no responde", () => {
+    get.mockImplementation(() => {
+      throw new Error("sin conexión");
+    });
+    expect(() => mesAPagar_(PAGO, FECHA)).toThrow("sin conexión");
   });
 });
 
