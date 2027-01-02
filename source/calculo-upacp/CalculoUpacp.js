@@ -12,9 +12,6 @@ const MESES_CON_SAC = [5, 11]; // junio y diciembre
 const PORCENTAJE_SAC = 50;
 // El sueldo y el SAC van al múltiplo más cercano de este monto.
 const REDONDEO_SUELDO = 1000;
-// Comienzo del concepto de cada fila de gastos de la planilla.
-const FILA_SUELDO = /^sueldo\b/i;
-const FILA_SAC = /^sac\b/i;
 // ===================================================
 
 // Sueldo mensual del encargado de limpieza de los espacios comunes, según
@@ -116,7 +113,7 @@ const CalculoUpacp = {
     try {
       const bloque = bloqueDelMes_(fecha);
       const columna = COLUMNAS_PLANILLA.A.pagado;
-      const vacias = [
+      const gastos = [
         { patron: FILA_SUELDO, nombre: "sueldo", importe: sueldo },
         { patron: FILA_SAC, nombre: "SAC", importe: sac },
       ].filter((gasto) => gasto.importe).map(({ patron, nombre, importe }) => {
@@ -125,7 +122,9 @@ const CalculoUpacp = {
           && patron.test(String(f[COLUMNAS_PLANILLA.etiqueta] ?? "").trim()));
         if (fila < 0) throw new Error("No está la fila del " + nombre + ".");
         return { fila: fila, importe: importe };
-      }).filter(({ fila }) => (bloque.filas[fila][columna] ?? "") === "");
+      });
+      const vacias = gastos.filter(({ fila }) =>
+        (bloque.filas[fila][columna] ?? "") === "");
       if (!vacias.length) {
         return "La planilla ya tenía el monto cargado y no se cambió.";
       }
@@ -137,7 +136,9 @@ const CalculoUpacp = {
           values: [[importe]],
         })),
       }, CONFIG.resumenMensual.idPlanilla);
-      return "Anotado en la planilla de expensas.";
+      return vacias.length < gastos.length
+        ? "Anotado en la planilla, salvo lo que ya tenía un monto cargado."
+        : "Anotado en la planilla de expensas.";
     } catch (error) {
       console.error(error);
       return "No se pudo anotar en la planilla, hay que cargarlo a mano: "

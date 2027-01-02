@@ -223,7 +223,8 @@ describe("anotar", () => {
 
   it("escribe solo el aguinaldo si el sueldo está cargado", () => {
     filas = planilla("junio", [...SUELDO, "", "", 30000], SAC);
-    expect(CalculoUpacp.anotar(JUNIO, 33000, 17000)).toBe(ANOTADO);
+    expect(CalculoUpacp.anotar(JUNIO, 33000, 17000)).toBe(
+      "Anotado en la planilla, salvo lo que ya tenía un monto cargado.");
     expect(escrito()).toEqual([{ range: "'2026'!E5", values: [[17000]] }]);
   });
 

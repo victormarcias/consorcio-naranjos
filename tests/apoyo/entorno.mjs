@@ -2,6 +2,7 @@
 // renuevan antes de cada test, que ajusta los que necesita.
 import { afterEach, beforeEach, vi } from "vitest";
 import "../../source/utils/Formato.js";
+import "../../source/utils/Planilla.js";
 import "../../source/resumen-mensual/ResumenMensual.js";
 
 beforeEach(() => {
