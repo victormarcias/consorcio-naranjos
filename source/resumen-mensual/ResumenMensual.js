@@ -22,8 +22,9 @@ const COLUMNAS_PDF = 12;
 // Los propietarios van en copia oculta y el borrador se manda a mano, el
 // día que se elija después de revisarlo. El mismo resumen llega por mail a
 // la cuenta del consorcio, con CONFIG.admin en copia oculta. Si la
-// planilla no tiene el mes o sus gastos de expensas A están en cero, en
-// lugar del resumen manda un aviso de la misma forma.
+// planilla no tiene el mes, o no tiene gastos de expensas A además del sueldo
+// y el SAC, que se anotan solos, en lugar del resumen manda un aviso de la
+// misma forma.
 //
 // La planilla tiene una pestaña por año, con el año como nombre. Cada mes
 // es un bloque que empieza con el nombre del mes en la columna B, con la
@@ -97,11 +98,9 @@ const ResumenMensual = {
       if (!error.faltanDatos) throw error;
       return this.avisar(mes, error.message, prueba);
     }
-    const gastosA
-      = bloque.filas[bloque.subtotalGastos][COLUMNAS_PLANILLA.A.pagado];
-    if (!(Number(gastosA) > 0)) {
-      return this.avisar(mes, "Los gastos de expensas A de "
-        + MESES_[mes.getMonth()] + " están en cero.", prueba);
+    if (!this.hayGastosCargados(bloque)) {
+      return this.avisar(mes, "No hay gastos de expensas A de "
+        + MESES_[mes.getMonth()] + " además del sueldo.", prueba);
     }
     const datos = {
       mes: MESES_[mes.getMonth()] + " de " + mes.getFullYear(),
@@ -213,6 +212,16 @@ const ResumenMensual = {
       saldo: buscar(/^saldo a favor$/),
       saldoTotal: buscar(/^balance total$/),
     };
+  },
+
+  // Si hay algún gasto de expensas A además del sueldo y el SAC.
+  hayGastosCargados(bloque) {
+    return bloque.filas.slice(bloque.subtotal + 1, bloque.subtotalGastos)
+      .some((f) => {
+        const concepto = String(f[COLUMNAS_PLANILLA.etiqueta] ?? "").trim();
+        return Number(f[COLUMNAS_PLANILLA.A.pagado]) > 0
+          && !FILA_SUELDO.test(concepto) && !FILA_SAC.test(concepto);
+      });
   },
 
   // Total adeudado y unidades con saldo mayor a cero. Null si nadie debe.
