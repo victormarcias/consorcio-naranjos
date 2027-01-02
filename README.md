@@ -80,5 +80,5 @@ npm run test:mutation   # cambia el código y mide si los tests lo notan
 ```
 
 El hook de pre-commit corre el linter y el linter de tests. Los tests corren en
-GitHub, en cada push a `main` y en cada pull request. La mutación se corre a
-mano.
+GitHub, en cada push a `main` y a `develop`, y en cada pull request. La mutación
+se corre a mano.

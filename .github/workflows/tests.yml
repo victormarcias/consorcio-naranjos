@@ -1,10 +1,10 @@
 name: Tests
 
-# Corre el linter de tests y los tests en cada push a main y en cada pull
-# request.
+# Corre el linter de tests y los tests en cada push a main y a develop, y en
+# cada pull request.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 permissions:
