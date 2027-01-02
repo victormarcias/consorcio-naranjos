@@ -10,6 +10,11 @@ const INICIO_ANTIGUEDAD = new Date(2020, 8, 1);
 const PORCENTAJE_POR_ANIO = 1;
 const MESES_CON_SAC = [5, 11]; // junio y diciembre
 const PORCENTAJE_SAC = 50;
+// El sueldo y el SAC van al múltiplo más cercano de este monto.
+const REDONDEO_SUELDO = 1000;
+// Comienzo del concepto de cada fila de gastos de la planilla.
+const FILA_SUELDO = /^sueldo\b/i;
+const FILA_SAC = /^sac\b/i;
 // ===================================================
 
 // Sueldo mensual del encargado de limpieza de los espacios comunes, según
@@ -20,6 +25,9 @@ const PORCENTAJE_SAC = 50;
 // junio y diciembre se suma el aguinaldo (SAC, Ley 26.844): la mitad de la
 // mejor remuneración mensual del semestre, que es la del mes en curso
 // porque la escala y la antigüedad solo suben.
+// El sueldo y el aguinaldo se anotan en sus filas de gastos de expensas A
+// del mes, en la planilla de CONFIG.resumenMensual, si están vacías. El mail
+// dice si quedaron anotados, y sale aunque la planilla falle.
 // El mail va a la cuenta del consorcio, con CONFIG.admin en copia
 // oculta, y la fecha de ingreso está en CONFIG.calculoUpacp (Config.js).
 
@@ -28,7 +36,7 @@ function calculoUpacp() {
   CalculoUpacp.enviar(false);
 }
 
-// Prueba: el mismo mail, solo a CONFIG.testEmail.
+// Prueba: el mismo mail, solo a CONFIG.testEmail y sin tocar la planilla.
 function calculoUpacpTest() {
   CalculoUpacp.enviar(true);
 }
@@ -46,11 +54,12 @@ const CalculoUpacp = {
     const adicional = redondear_(
       basico * anios * PORCENTAJE_POR_ANIO / 100,
     );
-    const sueldo = redondear_(basico + adicional);
+    const exacto = redondear_(basico + adicional);
+    const sueldo = this.redondearSueldo(exacto);
     const sac = MESES_CON_SAC.includes(hoy.getMonth())
-      ? redondear_(sueldo * PORCENTAJE_SAC / 100)
+      ? this.redondearSueldo(sueldo * PORCENTAJE_SAC / 100)
       : 0;
-    const total = formatearPesos_(redondear_(sueldo + sac));
+    const total = formatearPesos_(sueldo + sac);
     const datos = {
       filas: [
         {
@@ -64,16 +73,24 @@ const CalculoUpacp = {
           detalle: anios + " años × " + PORCENTAJE_POR_ANIO + "%",
           importe: formatearPesos_(adicional),
         },
+        {
+          concepto: "Redondeo",
+          detalle: "Al múltiplo más cercano de $"
+            + formatearPesos_(REDONDEO_SUELDO),
+          importe: formatearPesos_(redondear_(sueldo - exacto)),
+        },
       ],
       total: total,
       categoria: CATEGORIA,
       vigencia: escala.vigencia,
       fuente: URL_ESCALA,
+      planilla: prueba ? "" : this.anotar(hoy, sueldo, sac),
     };
     if (sac) {
       datos.filas.push({
         concepto: "Aguinaldo (SAC)",
-        detalle: PORCENTAJE_SAC + "% de $" + formatearPesos_(sueldo),
+        detalle: PORCENTAJE_SAC + "% de $" + formatearPesos_(sueldo)
+          + ", redondeado",
         importe: formatearPesos_(sac),
       });
     }
@@ -88,6 +105,46 @@ const CalculoUpacp = {
     });
   },
 
+  redondearSueldo(monto) {
+    return Math.round(monto / REDONDEO_SUELDO) * REDONDEO_SUELDO;
+  },
+
+  // Anota el sueldo y, si hay, el aguinaldo en el bloque del mes. Solo
+  // escribe en celdas vacías, y nada si falta alguna fila. Devuelve el
+  // resultado en palabras, para el mail.
+  anotar(fecha, sueldo, sac) {
+    try {
+      const bloque = bloqueDelMes_(fecha);
+      const columna = COLUMNAS_PLANILLA.A.pagado;
+      const vacias = [
+        { patron: FILA_SUELDO, nombre: "sueldo", importe: sueldo },
+        { patron: FILA_SAC, nombre: "SAC", importe: sac },
+      ].filter((gasto) => gasto.importe).map(({ patron, nombre, importe }) => {
+        const fila = bloque.filas.findIndex((f, i) => i > bloque.subtotal
+          && i < bloque.subtotalGastos
+          && patron.test(String(f[COLUMNAS_PLANILLA.etiqueta] ?? "").trim()));
+        if (fila < 0) throw new Error("No está la fila del " + nombre + ".");
+        return { fila: fila, importe: importe };
+      }).filter(({ fila }) => (bloque.filas[fila][columna] ?? "") === "");
+      if (!vacias.length) {
+        return "La planilla ya tenía el monto cargado y no se cambió.";
+      }
+      Sheets.Spreadsheets.Values.batchUpdate({
+        valueInputOption: "RAW",
+        data: vacias.map(({ fila, importe }) => ({
+          range: "'" + fecha.getFullYear() + "'!"
+            + String.fromCharCode(65 + columna) + (fila + 1),
+          values: [[importe]],
+        })),
+      }, CONFIG.resumenMensual.idPlanilla);
+      return "Anotado en la planilla de expensas.";
+    } catch (error) {
+      console.error(error);
+      return "No se pudo anotar en la planilla, hay que cargarlo a mano: "
+        + error.message;
+    }
+  },
+
   // Cuerpo en texto plano, para los clientes de mail sin HTML.
   texto(mes, datos) {
     return [
@@ -97,6 +154,7 @@ const CalculoUpacp = {
       ...datos.filas.map((f) =>
         f.concepto + " (" + f.detalle + "): $" + f.importe),
       "Total: $" + datos.total,
+      ...(datos.planilla ? [datos.planilla] : []),
       "",
       "Vigencia de la escala: " + datos.vigencia,
       "Fuente: " + datos.fuente,
